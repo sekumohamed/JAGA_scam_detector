@@ -5,8 +5,8 @@
 //      hand it to the page IN MEMORY, once. The text is never written to storage or sent anywhere.
 //   3. receipt: log every request this worker sends to the network (IndexedDB "netlog"), so the
 //      Privacy Receipt can list it.
-const ASSETS = ["./","assets/browserBridge-ChEOLEgg.js","assets/index-D624zfpF.js","assets/index-D9JHJ-sX.css","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","manifest.webmanifest"]
-const VERSION = "4872ef129733"
+const ASSETS = ["./","assets/browserBridge-CXPPgPps.js","assets/handoff-BOBaFce1.js","assets/index-CkX2Fyo8.js","assets/index-CzNStbah.css","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","manifest.webmanifest"]
+const VERSION = "4e0a970f20b5"
 const CACHE = 'jaga-' + VERSION
 const DB_NAME = 'jaga'          // same as web/src/web/db.ts
 const DB_VERSION = 1
@@ -74,7 +74,9 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       const form = await req.formData()
       const parts = ['title', 'text', 'url'].map((k) => form.get(k)).filter((v) => typeof v === 'string' && v.trim())
-      shared = parts.join('\n').slice(0, 4000)
+      const joined = parts.join('\n')
+      // a signed hand-off from the JAGA phone app (masked text only) may be longer than a message
+      shared = joined.startsWith('JAGA-HANDOFF/1 ') ? joined.slice(0, 400000) : joined.slice(0, 4000)
       return Response.redirect(new URL('./#/check/shared', self.registration.scope).href, 303)
     })())
     // stay alive until the page takes the text, or 30 s; then forget it
