@@ -1,0 +1,20 @@
+{
+  "artifact": "jaga-hashed-classifier",
+  "version": "0.1.0",
+  "status": "FIXTURE for runtime parity tests only. Trained on 97 synthetic dev messages. Never shipped, never evaluated, says nothing about accuracy.",
+  "trained_on": "rules/golden/cases.jsonl",
+  "classes": [
+    "INSUFFICIENT",
+    "ELEVATED",
+    "HIGH"
+  ],
+  "ngrams": [
+    2,
+    3,
+    4
+  ],
+  "buckets": 4096,
+  "input": "normalised masked text",
+  "weights": "fixture.bin",
+  "sha256": "bc8deaba659e775ba5dd8e8969ba6bf33065f64846ae77e59122a8d5510b87d2"
+}

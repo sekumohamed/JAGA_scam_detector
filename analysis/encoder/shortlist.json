@@ -1,0 +1,43 @@
+{
+  "artifact": "jaga-encoder-shortlist",
+  "date": "2026-12-23",
+  "status": "Shortlist only. The final choice needs human-written Malaysian dev data (REQ-ML-05): compare these on the DEV split, never on test.",
+  "requirements": "On-device (no network), Malay, Tamil script, Chinese, English and code-mixing; licence allows commercial use and redistribution inside an APK; small enough for a mid-range phone.",
+  "licence_checked": "Licence read from each model's Hugging Face card metadata on 23 Dec 2026 at the pinned revision. Re-check before release; the training data of each base model has its own terms, summarised on its card.",
+  "candidates": [
+    {
+      "id": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "licence": "MIT",
+      "params": 117654272,
+      "layers": 12, "hidden": 384,
+      "card_languages_include": ["ms", "ta", "zh", "en"],
+      "why": "Smallest hidden size with Malay, Tamil and Chinese; strong sentence embeddings; MIT. About 82% of its parameters are the 250k-token embedding table, so pruning the vocabulary to tokens seen in Malaysian text could cut the file size several times.",
+      "export": "analysis/encoder/export_onnx.py"
+    },
+    {
+      "id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+      "licence": "Apache-2.0",
+      "params": 117654272,
+      "layers": 12, "hidden": 384,
+      "card_languages_include": ["ms", "zh", "en"],
+      "why": "Same size as e5-small, paraphrase-tuned. Tamil is NOT in its card language list, so Tamil would need checking before use."
+    },
+    {
+      "id": "distilbert/distilbert-base-multilingual-cased",
+      "revision": "45c032ab32cc946ad88a166f7cb282f58c753c2e",
+      "licence": "Apache-2.0",
+      "params": 135445755,
+      "layers": 6, "hidden": 768,
+      "card_languages_include": ["ms", "ta", "zh", "en"],
+      "why": "Half the layers (faster per token), wider hidden size. Cased WordPiece vocabulary handles SMS-speak less well."
+    }
+  ],
+  "considered_not_shortlisted": [
+    { "id": "FacebookAI/xlm-roberta-base", "licence": "MIT", "params": 278885778, "why": "Too large for the phone budget (about 280M parameters)." },
+    { "id": "sentence-transformers/LaBSE", "licence": "Apache-2.0", "why": "About 470M parameters; too large." },
+    { "id": "google/muril-base-cased", "licence": "Apache-2.0", "why": "Indian languages only: no Malay or Chinese." },
+    { "id": "microsoft/Multilingual-MiniLM-L12-H384", "licence": "MIT", "why": "Card lists 16 languages without Malay or Tamil." }
+  ]
+}

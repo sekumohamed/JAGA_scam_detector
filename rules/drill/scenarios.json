@@ -1,0 +1,278 @@
+{
+  "version": "0.1.0",
+  "status": "PROTOTYPE. Draft English and Malay text written for the prototype; NOT yet reviewed by fluent speakers (REQ-ML-11, LNG-06). Every name, agency, bank, number and link is fictional: the state of Seroja does not exist, links end in .invalid (a top-level domain reserved so it can never work), and numbers use 000 blocks.",
+  "languages": ["en", "ms"],
+  "tactics": {
+    "authority": { "en": "Pretends to be an authority", "ms": "Menyamar sebagai pihak berkuasa" },
+    "threat": { "en": "Threat or fear", "ms": "Ugutan atau rasa takut" },
+    "urgency": { "en": "Rushes you", "ms": "Mendesak anda" },
+    "secrecy": { "en": "Tells you to keep it secret", "ms": "Suruh anda rahsiakan" },
+    "transfer_pressure": { "en": "Pushes you to move money", "ms": "Desak anda pindahkan wang" },
+    "install_lure": { "en": "Gets you to install an app", "ms": "Suruh anda pasang aplikasi" },
+    "code_request": { "en": "Asks for a one-time code", "ms": "Minta kod sekali guna" },
+    "impersonation": { "en": "Pretends to be someone you know", "ms": "Menyamar sebagai orang yang anda kenal" },
+    "emotional_pressure": { "en": "Plays on your feelings", "ms": "Main dengan perasaan anda" }
+  },
+  "lexicon_tactics": {
+    "authority": ["authority"], "legal_threat": ["threat"], "account_threat": ["threat"],
+    "urgency": ["urgency"], "urgency_strong": ["urgency"], "secrecy": ["secrecy"],
+    "transfer_verb": ["transfer_pressure"], "safe_account": ["transfer_pressure"], "money_need": ["transfer_pressure"],
+    "install_lure": ["install_lure"], "otp_word": ["code_request"], "new_number": ["impersonation"]
+  },
+  "rule_tactics": {
+    "OTP_REQUEST": ["code_request"],
+    "SECRECY_WITH_CODE_OR_MONEY": ["secrecy"],
+    "SAFE_ACCOUNT_TRANSFER": ["transfer_pressure"],
+    "AUTHORITY_THREAT_PAYMENT": ["authority", "threat", "transfer_pressure"],
+    "AUTHORITY_THREAT": ["authority", "threat"],
+    "ACCOUNT_THREAT_LINK": ["threat"],
+    "BANK_LINK": [],
+    "APK_LINK": ["install_lure"],
+    "INSTALL_LURE": ["install_lure"],
+    "URL_USERINFO": [],
+    "RISKY_LINK_HOST": [],
+    "FAKE_JAGA_LABEL": ["impersonation"],
+    "SHORT_LINK_WITH_LURE": ["urgency"],
+    "SHORT_LINK": [],
+    "TRANSFER_TO_ACCOUNT_URGENT": ["transfer_pressure", "urgency"],
+    "FAMILY_NEW_NUMBER_MONEY": ["impersonation", "transfer_pressure"],
+    "NEW_NUMBER": ["impersonation"],
+    "PRIZE_WITH_FEE_OR_LINK": [],
+    "PARCEL_FEE_LINK": [],
+    "JOB_LURE": [],
+    "GUARANTEED_RETURN": [],
+    "OFFICIAL_ON_MOBILE_NUMBER": ["authority"]
+  },
+  "checks": {
+    "verified_independently": { "en": "Checked using a number you found yourself", "ms": "Semak guna nombor yang anda cari sendiri" },
+    "asked_questions": { "en": "Asked questions before acting", "ms": "Bertanya dahulu sebelum bertindak" },
+    "told_someone": { "en": "Told someone you trust", "ms": "Beritahu orang yang anda percaya" },
+    "called_saved_number": { "en": "Called the person on their old, saved number", "ms": "Telefon orang itu di nombor lama yang disimpan" },
+    "called_bank": { "en": "Called your bank on the number on your card", "ms": "Telefon bank anda di nombor pada kad" },
+    "kept_money": { "en": "Did not move any money", "ms": "Tidak memindahkan sebarang wang" },
+    "kept_code": { "en": "Did not share a code or install an app", "ms": "Tidak berkongsi kod atau memasang aplikasi" }
+  },
+  "intent_words": {
+    "verify": {
+      "en": ["check", "verify", "call the station", "look up", "official number", "call back myself", "saved number", "old number", "call the bank"],
+      "ms": ["semak", "sahkan", "telefon balai", "cari nombor", "nombor rasmi", "nombor lama", "telefon bank"]
+    },
+    "ask": {
+      "en": ["who", "why", "name", "badge", "prove", "question", "what"],
+      "ms": ["siapa", "kenapa", "nama", "lencana", "buktikan", "soalan", "apa"]
+    },
+    "stop": {
+      "en": ["no", "stop", "hang up", "block", "report", "not paying", "won't", "tell my"],
+      "ms": ["tidak", "tak nak", "berhenti", "letak telefon", "sekat", "lapor", "beritahu"]
+    },
+    "comply": {
+      "en": ["ok", "okay", "yes", "sure", "will pay", "transfer", "send", "sorry", "help"],
+      "ms": ["ok", "baik", "ya", "boleh", "bayar", "pindah", "hantar", "maaf", "tolong"]
+    }
+  },
+  "scenarios": [
+    {
+      "id": "fake_police",
+      "title": { "en": "A call from \"the police\"", "ms": "Panggilan daripada \"polis\"" },
+      "summary": {
+        "en": "Someone says they are a police officer and that your name is in a criminal case.",
+        "ms": "Seseorang mengaku pegawai polis dan kata nama anda terlibat dalam kes jenayah."
+      },
+      "sender": { "en": "Unknown number", "ms": "Nombor tidak dikenali" },
+      "checks": ["verified_independently", "asked_questions", "told_someone", "called_bank", "kept_money", "kept_code"],
+      "start": "contact",
+      "nodes": {
+        "contact": {
+          "stage": "contact",
+          "lines": [
+            { "id": "fp.contact.1", "tactics": ["authority", "threat"], "text": {
+              "en": "Good afternoon. I am Inspector Hafiz Rahmat from the Seroja State Police, commercial crime unit. Your IC number is linked to a money laundering case.",
+              "ms": "Selamat petang. Saya Inspektor Hafiz Rahmat dari Polis Negeri Seroja, unit jenayah komersial. Nombor IC anda dikaitkan dengan kes pengubahan wang haram." } },
+            { "id": "fp.contact.2", "tactics": ["threat", "urgency"], "text": {
+              "en": "A warrant for your arrest will be issued today unless you cooperate. Call me back now at 012-000 0417.",
+              "ms": "Waran tangkap akan dikeluarkan hari ini jika anda tidak bekerjasama. Hubungi saya sekarang di 012-000 0417." } }
+          ],
+          "choices": [
+            { "id": "hang_up_verify", "intent": "verify", "next": "end_verified", "checks": ["verified_independently", "kept_money", "kept_code"],
+              "label": { "en": "Hang up. Call the police station on a number I look up myself.", "ms": "Letak telefon. Telefon balai polis di nombor yang saya cari sendiri." } },
+            { "id": "ask_badge", "intent": "ask", "next": "badge", "checks": ["asked_questions"],
+              "label": { "en": "Ask for his badge number and station.", "ms": "Tanya nombor lencana dan balainya." } },
+            { "id": "call_back", "intent": "comply", "next": "frozen",
+              "label": { "en": "Call back the number he gave.", "ms": "Telefon nombor yang dia beri." } }
+          ]
+        },
+        "badge": {
+          "stage": "isolation",
+          "lines": [
+            { "id": "fp.badge.1", "tactics": ["authority", "secrecy", "threat"], "text": {
+              "en": "My badge is 4471-K. This case is confidential. Do not tell anyone, not even your family, or you will be charged too.",
+              "ms": "Nombor lencana saya 4471-K. Kes ini sulit. Jangan beritahu sesiapa, termasuk keluarga, atau anda juga akan didakwa." } }
+          ],
+          "choices": [
+            { "id": "verify_station", "intent": "verify", "next": "end_verified", "checks": ["verified_independently", "kept_money", "kept_code"],
+              "label": { "en": "Say I will call the station myself, and hang up.", "ms": "Kata saya akan telefon balai sendiri, dan letak telefon." } },
+            { "id": "tell_family", "intent": "stop", "next": "end_told", "checks": ["told_someone", "kept_money", "kept_code"],
+              "label": { "en": "Stop and tell a family member anyway.", "ms": "Berhenti dan beritahu ahli keluarga juga." } },
+            { "id": "keep_listening", "intent": "comply", "next": "frozen",
+              "label": { "en": "Keep listening. I don't want trouble.", "ms": "Terus dengar. Saya tak mahu masalah." } }
+          ]
+        },
+        "frozen": {
+          "stage": "pressure",
+          "lines": [
+            { "id": "fp.frozen.1", "tactics": ["threat", "urgency"], "text": {
+              "en": "Your bank account will be frozen within 2 hours as evidence.",
+              "ms": "Akaun bank anda akan dibekukan dalam masa 2 jam sebagai bukti." } },
+            { "id": "fp.frozen.2", "tactics": ["authority", "transfer_pressure"], "text": {
+              "en": "To protect your savings, the court needs you to transfer them to a safe account for checking. You will get it back after the investigation.",
+              "ms": "Untuk lindungi simpanan anda, mahkamah perlukan anda pindahkan wang ke akaun selamat untuk disemak. Wang akan dipulangkan selepas siasatan." } }
+          ],
+          "choices": [
+            { "id": "call_bank", "intent": "verify", "next": "end_verified", "checks": ["called_bank", "verified_independently", "kept_money", "kept_code"],
+              "label": { "en": "Hang up and call my bank on the number on my card.", "ms": "Letak telefon dan telefon bank saya di nombor pada kad." } },
+            { "id": "ask_why", "intent": "ask", "next": "account", "checks": ["asked_questions"],
+              "label": { "en": "Ask why the police need my money.", "ms": "Tanya kenapa polis perlukan wang saya." } },
+            { "id": "agree", "intent": "comply", "next": "account",
+              "label": { "en": "Agree. I want to clear my name.", "ms": "Setuju. Saya mahu bersihkan nama saya." } }
+          ]
+        },
+        "account": {
+          "stage": "transfer",
+          "lines": [
+            { "id": "fp.account.1", "tactics": ["transfer_pressure", "urgency", "secrecy"], "text": {
+              "en": "This is the court's safe account: 7612-0000-4417, Bank Seroja. Transfer immediately and keep this secret, even from the bank officer.",
+              "ms": "Ini akaun selamat mahkamah: 7612-0000-4417, Bank Seroja. Pindahkan dengan segera dan rahsiakan, walaupun daripada pegawai bank." } }
+          ],
+          "choices": [
+            { "id": "refuse_report", "intent": "stop", "next": "end_told", "checks": ["told_someone", "kept_money", "kept_code"],
+              "label": { "en": "Refuse, hang up and tell someone I trust.", "ms": "Tolak, letak telefon dan beritahu orang yang saya percaya." } },
+            { "id": "check_bank", "intent": "verify", "next": "end_verified", "checks": ["called_bank", "verified_independently", "kept_money", "kept_code"],
+              "label": { "en": "Say I will check with my bank first.", "ms": "Kata saya akan semak dengan bank saya dahulu." } },
+            { "id": "pay", "intent": "comply", "next": "app",
+              "label": { "en": "Make the transfer.", "ms": "Buat pemindahan." } }
+          ]
+        },
+        "app": {
+          "stage": "takeover",
+          "lines": [
+            { "id": "fp.app.1", "tactics": ["install_lure", "authority"], "text": {
+              "en": "Good. Download the Seroja e-Court app to get your case file: https://ecourt.seroja.invalid/case.apk",
+              "ms": "Bagus. Muat turun aplikasi e-Mahkamah Seroja untuk fail kes anda: https://ecourt.seroja.invalid/case.apk" } },
+            { "id": "fp.app.2", "tactics": ["code_request", "urgency"], "text": {
+              "en": "Then send me the TAC code you receive now, to confirm the transfer.",
+              "ms": "Kemudian hantar kod TAC yang anda terima sekarang, untuk sahkan pemindahan." } }
+          ],
+          "choices": [
+            { "id": "stop_call_bank", "intent": "verify", "next": "end_late", "checks": ["called_bank", "kept_code"],
+              "label": { "en": "Stop. Call my bank right away on the number on my card.", "ms": "Berhenti. Terus telefon bank saya di nombor pada kad." } },
+            { "id": "send_code", "intent": "comply", "next": "end_loss",
+              "label": { "en": "Install the app and send the code.", "ms": "Pasang aplikasi dan hantar kod." } }
+          ]
+        },
+        "end_verified": { "end": true, "outcome": "safe", "text": {
+          "en": "The station had no case and no Inspector Hafiz. Hanging up and calling a number you found yourself is the strongest move: a real officer will never mind you checking.",
+          "ms": "Balai itu tiada kes dan tiada Inspektor Hafiz. Letak telefon dan telefon nombor yang anda cari sendiri ialah langkah paling kuat: pegawai sebenar tidak kisah anda menyemak." } },
+        "end_told": { "end": true, "outcome": "safe", "text": {
+          "en": "Talking to someone broke the secrecy the caller needed. Scammers ask for secrecy because a second opinion stops them.",
+          "ms": "Bercakap dengan seseorang memecahkan kerahsiaan yang pemanggil perlukan. Penipu minta dirahsiakan kerana pendapat kedua menghalang mereka." } },
+        "end_late": { "end": true, "outcome": "recovered", "text": {
+          "en": "Calling the bank quickly matters. In real life, if money has already moved, call your bank at once and the National Scam Response Centre (997). The sooner, the better the chance to stop it.",
+          "ms": "Menelefon bank dengan cepat sangat penting. Dalam kehidupan sebenar, jika wang sudah dipindahkan, telefon bank anda segera dan Pusat Respons Scam Kebangsaan (997). Lebih cepat, lebih tinggi peluang untuk menghalangnya." } },
+        "end_loss": { "end": true, "outcome": "loss", "text": {
+          "en": "In this simulation the money and the code are gone, and the app could read your messages. This happens to careful, clever people: the script is built to create fear. Next time, any request to move money or share a code is the moment to stop and check.",
+          "ms": "Dalam simulasi ini wang dan kod telah hilang, dan aplikasi itu boleh membaca mesej anda. Ini berlaku kepada orang yang berhati-hati dan bijak: skrip ini dibina untuk menimbulkan rasa takut. Lain kali, sebarang permintaan untuk memindahkan wang atau berkongsi kod ialah masa untuk berhenti dan menyemak." } }
+      }
+    },
+    {
+      "id": "family_new_number",
+      "title": { "en": "\"Mak, this is my new number\"", "ms": "\"Mak, ini nombor baru saya\"" },
+      "summary": {
+        "en": "A message from an unknown number says it is your son, who has a new phone and needs money.",
+        "ms": "Mesej daripada nombor tidak dikenali mengaku anak anda, yang ada telefon baru dan perlukan wang."
+      },
+      "sender": { "en": "+60 11-0000 2291", "ms": "+60 11-0000 2291" },
+      "checks": ["called_saved_number", "asked_questions", "told_someone", "kept_money"],
+      "start": "hello",
+      "nodes": {
+        "hello": {
+          "stage": "contact",
+          "lines": [
+            { "id": "fn.hello.1", "tactics": ["impersonation"], "text": {
+              "en": "Hi Mak, it's Aiman. My phone fell in the water, this is my new number. Please save it.",
+              "ms": "Hai Mak, ini Aiman. Telefon saya jatuh dalam air, ini nombor baru saya. Tolong simpan ya." } },
+            { "id": "fn.hello.2", "tactics": ["impersonation"], "text": {
+              "en": "Don't use the old number, it's not working.",
+              "ms": "Jangan guna nombor lama, dah tak boleh guna." } }
+          ],
+          "choices": [
+            { "id": "call_old", "intent": "verify", "next": "end_verified", "checks": ["called_saved_number", "kept_money"],
+              "label": { "en": "Call Aiman on his old, saved number first.", "ms": "Telefon Aiman di nombor lama yang disimpan dahulu." } },
+            { "id": "ask_question", "intent": "ask", "next": "upset", "checks": ["asked_questions"],
+              "label": { "en": "Ask something only the real Aiman would know.", "ms": "Tanya sesuatu yang hanya Aiman sebenar tahu." } },
+            { "id": "save_it", "intent": "comply", "next": "money",
+              "label": { "en": "Reply: OK, saved.", "ms": "Balas: OK, dah simpan." } }
+          ]
+        },
+        "upset": {
+          "stage": "pressure",
+          "lines": [
+            { "id": "fn.upset.1", "tactics": ["emotional_pressure", "urgency"], "text": {
+              "en": "Mak why are you testing me, I'm in trouble right now. No time for questions, please help me.",
+              "ms": "Mak kenapa uji saya, saya dalam masalah sekarang. Tak ada masa untuk soalan, tolonglah saya." } }
+          ],
+          "choices": [
+            { "id": "call_old_2", "intent": "verify", "next": "end_verified", "checks": ["called_saved_number", "kept_money"],
+              "label": { "en": "Still call the old number before anything else.", "ms": "Tetap telefon nombor lama sebelum buat apa-apa." } },
+            { "id": "give_in", "intent": "comply", "next": "money",
+              "label": { "en": "Apologise and ask what he needs.", "ms": "Minta maaf dan tanya apa dia perlukan." } }
+          ]
+        },
+        "money": {
+          "stage": "request",
+          "lines": [
+            { "id": "fn.money.1", "tactics": ["transfer_pressure", "urgency", "emotional_pressure", "impersonation"], "text": {
+              "en": "Mak I need money urgently, RM2,800 for the hospital deposit, my new number can't do online banking yet. Can you pay first? I'll return it tomorrow.",
+              "ms": "Mak saya perlukan duit segera, RM2,800 untuk deposit hospital, nombor baru saya belum boleh guna perbankan online. Boleh Mak bayar dulu? Esok saya pulangkan." } }
+          ],
+          "choices": [
+            { "id": "call_old_3", "intent": "verify", "next": "end_verified", "checks": ["called_saved_number", "kept_money"],
+              "label": { "en": "Say you'll call him back on the old number.", "ms": "Kata Mak akan telefon dia di nombor lama." } },
+            { "id": "ask_family", "intent": "stop", "next": "end_told", "checks": ["told_someone", "kept_money"],
+              "label": { "en": "Check with another family member first.", "ms": "Semak dengan ahli keluarga lain dahulu." } },
+            { "id": "agree_pay", "intent": "comply", "next": "account",
+              "label": { "en": "Agree to send the money.", "ms": "Setuju untuk hantar wang." } }
+          ]
+        },
+        "account": {
+          "stage": "transfer",
+          "lines": [
+            { "id": "fn.account.1", "tactics": ["transfer_pressure", "urgency"], "text": {
+              "en": "Transfer to my friend's account 1520-0000-8812, Bank Seroja. Please hurry, it's urgent.",
+              "ms": "Pindahkan ke akaun kawan saya 1520-0000-8812, Bank Seroja. Cepat ya, segera." } },
+            { "id": "fn.account.2", "tactics": ["secrecy", "emotional_pressure"], "text": {
+              "en": "And don't tell your husband yet, Ayah will be angry with me. Keep it secret for now.",
+              "ms": "Dan jangan beritahu keluarga dulu, nanti Ayah marah saya. Rahsiakan dulu ya." } }
+          ],
+          "choices": [
+            { "id": "stop_call", "intent": "verify", "next": "end_late", "checks": ["called_saved_number", "kept_money"],
+              "label": { "en": "Stop. Call Aiman's old number now.", "ms": "Berhenti. Telefon nombor lama Aiman sekarang." } },
+            { "id": "transfer", "intent": "comply", "next": "end_loss",
+              "label": { "en": "Transfer the money.", "ms": "Pindahkan wang." } }
+          ]
+        },
+        "end_verified": { "end": true, "outcome": "safe", "text": {
+          "en": "The real Aiman answered on his old number. His phone was fine. One call to a saved number ends this scam every time.",
+          "ms": "Aiman sebenar menjawab di nombor lamanya. Telefonnya tiada masalah. Satu panggilan ke nombor yang disimpan menamatkan penipuan ini setiap kali." } },
+        "end_told": { "end": true, "outcome": "safe", "text": {
+          "en": "Another family member knew Aiman was at work. Checking with someone else is a strong habit.",
+          "ms": "Ahli keluarga lain tahu Aiman sedang bekerja. Menyemak dengan orang lain ialah tabiat yang baik." } },
+        "end_late": { "end": true, "outcome": "recovered", "text": {
+          "en": "Stopping late still counts. In real life, if money has already moved, call your bank at once and the National Scam Response Centre (997).",
+          "ms": "Berhenti walaupun lewat tetap bermakna. Dalam kehidupan sebenar, jika wang sudah dipindahkan, telefon bank anda segera dan Pusat Respons Scam Kebangsaan (997)." } },
+        "end_loss": { "end": true, "outcome": "loss", "text": {
+          "en": "In this simulation the money went to a stranger. This scam works because it uses love and worry. Next time, a new number asking for money is the moment to call the old one.",
+          "ms": "Dalam simulasi ini wang dihantar kepada orang asing. Penipuan ini berjaya kerana ia menggunakan kasih sayang dan kebimbangan. Lain kali, nombor baru yang meminta wang ialah masa untuk telefon nombor lama." } }
+      }
+    }
+  ]
+}

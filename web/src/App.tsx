@@ -1,0 +1,64 @@
+import { useState } from 'react'
+import { hasNative } from './bridge'
+import { Check } from './screens/Check'
+import { SAMPLE_SMS } from './data'
+import { DrillHome, DrillPlay } from './screens/Drill'
+import { EventView, SampleView } from './screens/EventView'
+import { History } from './screens/History'
+import { Home } from './screens/Home'
+import { ReceiptView } from './screens/ReceiptView'
+import { Setup } from './screens/Setup'
+import { Transfer } from './screens/Transfer'
+import type { Lang } from './types'
+import { BottomNav, Shield, useRoute } from './ui'
+
+function initialLang(): Lang {
+  try {
+    const raw = window.JagaNative?.status()
+    const l = raw ? JSON.parse(raw).uiLang : 'en'
+    return l === 'ms' ? 'ms' : 'en'
+  } catch { return 'en' }
+}
+
+export function App() {
+  const route = useRoute()
+  const [lang, setLang] = useState<Lang>(initialLang)
+  const [gentle, setGentle] = useState(false)
+  const [spot, setSpot] = useState(false)
+
+  if (!hasNative()) {
+    return (
+      <main className="app">
+        <section className="hero"><Shield size={40} /><h2 className="hero-title">JAGA could not start</h2>
+          <p className="muted">This browser blocked JAGA's on-device storage. Try a normal (not private) window, or another browser.</p></section>
+      </main>
+    )
+  }
+
+  const [a, b, c, d] = route
+  let screen
+  let nav = a ?? ''
+  if (!a) screen = <Home />
+  else if (a === 'history') screen = <History />
+  else if (a === 'check') { screen = <Check key={b ?? 'paste'} shared={b === 'shared'} />; nav = 'check' }
+  else if (a === 'event' && b) { screen = <EventView key={b} id={Number(b)} />; nav = 'history' }
+  else if (a === 'receipt') { screen = <ReceiptView key={b ?? 'all'} id={b ? Number(b) : undefined} /> }
+  else if (a === 'transfer') { screen = <Transfer initialLang={lang} />; nav = '' }
+  else if (a === 'setup') screen = <Setup />
+  else if (a === 'sample') { screen = <SampleView text={SAMPLE_SMS} />; nav = 'drill' }
+  else if (a === 'drill' && b === 'play' && c) {
+    const l: Lang = d === 'ms' ? 'ms' : d === 'en' ? 'en' : lang
+    screen = <DrillPlay key={route.join('/')} scenarioId={c} initialLang={l} gentle={gentle} spot={spot} />
+    nav = 'drill'
+  }
+  else if (a === 'drill') screen = <DrillHome lang={lang} setLang={setLang} gentle={gentle} setGentle={setGentle} spot={spot} setSpot={setSpot} />
+  else screen = <Home />
+
+  const playing = a === 'drill' && b === 'play'
+  return (
+    <>
+      <main className={`app ${playing ? 'app-drill' : ''}`}>{screen}</main>
+      {!playing && <BottomNav current={nav} />}
+    </>
+  )
+}

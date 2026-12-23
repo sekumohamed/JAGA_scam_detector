@@ -1,0 +1,175 @@
+// The browser side of the bridge (web-first, TBD-16). Same interface as the Android app's
+// WebBridge.kt, so every screen works unchanged. Everything runs in this browser:
+//   * analysis: the TypeScript port of the shared rules (parity-tested against Python and Kotlin)
+//   * storage: IndexedDB, holding only MASKED text, categories, rule ids, spans, lengths, times
+//   * nothing is sent anywhere: the page's content policy blocks all connections (connect-src 'none')
+// The raw text of a checked message lives only in memory for the moment it is analysed.
+import spec from '../../../rules/spec/jaga-rules.json'
+import { Analyzer, type Analysis, type RulesSpec } from '../analysis/analyzer'
+import type { Native } from '../bridge'
+import { clearAll, kvGetAll, kvPut, netAdd, netAll, openDb, type NetEntry } from './db'
+
+const MAX_TEXT = 2000
+const DRILLS_PER_HOUR = 12
+const MAX_EVENTS = 500
+
+interface WebEvent {
+  id: number
+  app: string
+  receiveTime: number
+  entryTime: number
+  state: 'NEW' | 'TRUNCATED'
+  status: 'DONE'
+  length: number
+  category: string
+  rules: string[]
+  alerted: false
+  demo: boolean
+  masked: string
+  evidence: [number, number, string][]
+  signals: [number, number, string][]
+  features: string[]
+}
+interface DrillSession { id: number; started: number; ended: number | null; scenario: string; lang: string; outcome: string | null; log: unknown }
+
+const SOURCES: Record<string, string> = { paste: 'Pasted', share: 'Shared to JAGA', demo: 'Demo sample' }
+
+export async function browserBridge(): Promise<Native> {
+  const analyzer = new Analyzer(spec as unknown as RulesSpec)
+  const rulesById = new Map((spec as unknown as RulesSpec).rules.map((r) => [r.id, r as unknown as { id: string; category: string; reason: string; playbook: string }]))
+  const db = await openDb().catch(() => null)
+  const kv = db ? await kvGetAll(db).catch(() => new Map<string, unknown>()) : new Map<string, unknown>()
+  let events = (kv.get('events') as WebEvent[] | undefined) ?? []
+  let drills = (kv.get('drills') as DrillSession[] | undefined) ?? []
+  let settings = (kv.get('settings') as Record<string, unknown> | undefined) ?? {}
+  let netlog: NetEntry[] = db ? await netAll(db).catch(() => []) : []
+  const firstUse = (settings.firstUse as number | undefined) ?? Date.now()
+  if (!settings.firstUse) settings = { ...settings, firstUse }
+
+  const save = (key: string, value: unknown) => { if (db) kvPut(db, key, value).catch(() => undefined) }
+  const refreshNet = () => { if (db) netAll(db).then((n) => { netlog = n }).catch(() => undefined) }
+  save('settings', settings)
+  watchPageRequests(db, refreshNet)
+  navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.type === 'netlog') refreshNet() })
+
+  const ok = (extra: object = {}) => JSON.stringify({ ok: true, ...extra })
+  const err = (error: string) => JSON.stringify({ ok: false, error })
+  const ruleJson = (id: string) => {
+    const r = rulesById.get(id)
+    return r ? { id, category: r.category, reason: r.reason, playbook: r.playbook } : { id, category: 'CAUTION', reason: id, playbook: '' }
+  }
+  const analysisJson = (a: Analysis) => ({ masked: a.masked, category: a.category, rules: a.rules.map(ruleJson), evidence: a.evidence, signals: a.signals })
+  const row = (e: WebEvent) => ({ id: e.id, app: e.app, receiveTime: e.receiveTime, entryTime: e.entryTime, state: e.state, status: e.status,
+    length: e.length, category: e.category, rules: e.rules, alerted: false, demo: e.demo })
+  const emit = (o: object) => setTimeout(() => window.jagaNative?.(JSON.stringify(o)), 0)
+  const receiptJson = (since: number) => ({
+    mode: 'LOCAL_ONLY', processedOn: 'browser', platform: 'web', rulesVersion: analyzer.spec.version, internetPermission: true,
+    networkCalls: netlog.filter((n) => n.at >= since).map((n) => ({ at: n.at, host: n.host, purpose: `${n.purpose} (${n.path}, by the ${n.by})`, bytesOut: n.bytesOut, bytesIn: n.bytesIn, ok: n.ok })),
+    exports: [], expiry: null,
+  })
+
+  return {
+    status: () => {
+      const counters: Record<string, number> = {}
+      for (const e of events) counters[`checked_${e.category.toLowerCase()}`] = (counters[`checked_${e.category.toLowerCase()}`] ?? 0) + 1
+      return JSON.stringify({
+        platform: 'web', enabled: true, activationTime: firstUse, access: false, connected: false, canAlert: false,
+        clockChangedAt: null, demoMode: !!settings.demoMode, lockScreenText: '', rulesVersion: analyzer.spec.version,
+        rulesStatus: (spec as { status?: string }).status ?? '', internetPermission: true, apps: [],
+        lastConnect: null, lastDisconnect: null, lastEvent: events[0]?.receiveTime ?? null, pending: 0, held: 0,
+        states: {}, counters, uiLang: settings.uiLang === 'ms' ? 'ms' : 'en',
+        installed: matchMedia('(display-mode: standalone)').matches, offlineReady: !!navigator.serviceWorker?.controller,
+      })
+    },
+    setApps: () => err('not_on_web'),
+    enable: () => ok(),
+    pause: () => ok(),
+    wipe: () => {
+      events = []; drills = []; netlog = []; settings = { firstUse: Date.now() }
+      if (db) clearAll(db).then(() => save('settings', settings)).catch(() => undefined)
+      emit({ type: 'wiped' })
+      return ok()
+    },
+    setDemoMode: (on: boolean) => { settings = { ...settings, demoMode: on }; save('settings', settings); return ok() },
+    setLanguage: (lang: string) => {
+      if (lang !== 'en' && lang !== 'ms') return err('unsupported')
+      settings = { ...settings, uiLang: lang }; save('settings', settings); return ok()
+    },
+    open: () => err('not_on_web'),
+    requestAlerts: () => err('not_on_web'),
+    events: (limit: number, demo: boolean) => JSON.stringify(events.filter((e) => e.demo === demo).slice(0, Math.max(1, Math.min(limit, 500))).map(row)),
+    event: (id: number) => {
+      const e = events.find((x) => x.id === id)
+      if (!e) return err('not_found')
+      return JSON.stringify({ ...row(e), rules: e.rules.map(ruleJson), evidence: e.evidence, signals: e.signals, masked: e.masked, features: e.features })
+    },
+    receipt: (id: number) => {
+      const e = events.find((x) => x.id === id)
+      if (!e) return err('not_found')
+      return JSON.stringify({ ...receiptJson(e.receiveTime), eventId: e.id, app: e.app, receiveTime: e.receiveTime, state: e.state,
+        category: e.category, demo: e.demo, maskedKept: true })
+    },
+    receiptOverall: () => { refreshNet(); return JSON.stringify({ ...receiptJson(0), since: firstUse }) },
+    analyse: (text: string) => text.length > MAX_TEXT ? err('too_long') : JSON.stringify(analysisJson(analyzer.analyse(text))),
+    check: (text: string, source: string) => {
+      if (!text.trim()) return err('empty')
+      const truncated = text.length > MAX_TEXT
+      const a = analyzer.analyse(truncated ? text.slice(0, MAX_TEXT) : text)
+      const now = Date.now()
+      const e: WebEvent = {
+        id: (events[0]?.id ?? 0) + 1, app: SOURCES[source] ?? 'Pasted', receiveTime: now, entryTime: now,
+        state: truncated ? 'TRUNCATED' : 'NEW', status: 'DONE', length: [...text].length, category: a.category, rules: a.rules,
+        alerted: false, demo: !!settings.demoMode, masked: a.masked, evidence: a.evidence, signals: a.signals, features: a.features,
+      }
+      events = [e, ...events].slice(0, MAX_EVENTS)
+      save('events', events)
+      return ok({ id: e.id })
+    },
+    drillCanStart: () => {
+      const n = drills.filter((d) => d.started > Date.now() - 3_600_000).length
+      return JSON.stringify({ ok: n < DRILLS_PER_HOUR, startedLastHour: n, limit: DRILLS_PER_HOUR })
+    },
+    drillSave: (json: string) => {
+      const o = JSON.parse(json)
+      for (const s of o.steps ?? []) if (typeof s.reply === 'string') s.reply = analyzer.detector.extract(s.reply.slice(0, 500)).masked
+      const d: DrillSession = { id: (drills[0]?.id ?? 0) + 1, started: Number(o.started), ended: o.ended ? Number(o.ended) : null,
+        scenario: String(o.scenario).slice(0, 64), lang: String(o.lang).slice(0, 8), outcome: o.outcome ? String(o.outcome).slice(0, 16) : null, log: o }
+      drills = [d, ...drills].slice(0, 200)
+      save('drills', drills)
+      return ok({ id: d.id })
+    },
+    drillSessions: (limit: number) => JSON.stringify(drills.slice(0, Math.max(1, Math.min(limit, 100)))
+      .map(({ id, started, ended, scenario, lang, outcome }) => ({ id, started, ended, scenario, lang, outcome }))),
+  }
+}
+
+/**
+ * Logs every request this page made itself (Resource Timing). When the service worker controls
+ * the page, the page's requests go through it and the worker logs any that reach the network,
+ * so the page logs only while no worker is in control (the first visit). Requests the browser
+ * makes on its own (service worker update checks, the manifest and its icons) are listed on the
+ * receipt as a fixed note, because a page cannot observe them.
+ */
+function watchPageRequests(db: IDBDatabase | null, done: () => void) {
+  if (!db || typeof PerformanceObserver === 'undefined') return
+  const seen = new Set<string>()
+  const log = (list: PerformanceEntryList) => {
+    if (navigator.serviceWorker?.controller) return
+    for (const en of list as PerformanceResourceTiming[]) {
+      const key = en.name + en.startTime
+      if (seen.has(key)) continue
+      seen.add(key)
+      let u: URL
+      try { u = new URL(en.name) } catch { continue }
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') continue
+      netAdd(db, {
+        at: Math.round(performance.timeOrigin + en.startTime), host: u.host, path: u.pathname, by: 'page',
+        purpose: en.entryType === 'navigation' ? 'load the app page' : 'load an app file',
+        bytesOut: 0, bytesIn: en.transferSize ?? 0, ok: (en.responseStatus ?? 200) < 400,
+      }).then(done).catch(() => undefined)
+    }
+  }
+  for (const type of ['navigation', 'resource']) {
+    try { new PerformanceObserver((l) => log(l.getEntries())).observe({ type, buffered: true }) } catch { /* unsupported */ }
+  }
+}

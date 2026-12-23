@@ -1,0 +1,14 @@
+{
+  "artifact": "jaga-support-thresholds",
+  "version": "0.1.0",
+  "status": "PROPOSED from REQUIREMENTS_AND_EXPECTED_OUTCOMES.md section 4.2, recorded in Git on 23 Dec 2026 before any test result exists (REQ-ML-09, LNG-03). Do not change after seeing results: analysis/tests/test_data.py fails if this file differs from the one used by any test-split run.",
+  "positive_category": "ELEVATED",
+  "supported": { "min_precision": 0.85, "min_recall": 0.85, "max_hard_negative_fp_rate": 0.05, "min_human_test_items": 100 },
+  "high_miss_rate_max": 0.10,
+  "conformal": { "alpha": 0.10, "alpha_high": 0.10, "min_cell": 30 },
+  "tiers": {
+    "Supported": "Met every Supported condition on human-written held-out test data",
+    "Experimental": "Tested on human-written held-out data, but misses a Supported condition or the test set is small",
+    "Unsupported": "Not benchmarked on human-written held-out data"
+  }
+}

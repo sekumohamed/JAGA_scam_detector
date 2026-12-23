@@ -1,0 +1,1244 @@
+{
+ "fn.account.1|en": {
+  "category": "HIGH",
+  "covered": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    0,
+    8,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ],
+   [
+    32,
+    41,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ],
+   [
+    75,
+    81,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ]
+  ],
+  "features": [
+   "account_number"
+  ],
+  "masked": "Transfer to my friend's account [ACCOUNT], Bank Seroja. Please hurry, it's urgent.",
+  "rule_tactics": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "rules": [
+   "TRANSFER_TO_ACCOUNT_URGENT"
+  ],
+  "signal_tactics": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    0,
+    8,
+    "transfer_verb"
+   ],
+   [
+    75,
+    81,
+    "urgency"
+   ],
+   [
+    75,
+    81,
+    "urgency_strong"
+   ]
+  ]
+ },
+ "fn.account.1|ms": {
+  "category": "HIGH",
+  "covered": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    0,
+    9,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ],
+   [
+    30,
+    39,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ],
+   [
+    64,
+    70,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ]
+  ],
+  "features": [
+   "account_number"
+  ],
+  "masked": "Pindahkan ke akaun kawan saya [ACCOUNT], Bank Seroja. Cepat ya, segera.",
+  "rule_tactics": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "rules": [
+   "TRANSFER_TO_ACCOUNT_URGENT"
+  ],
+  "signal_tactics": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    0,
+    9,
+    "transfer_verb"
+   ],
+   [
+    54,
+    59,
+    "urgency"
+   ],
+   [
+    64,
+    70,
+    "urgency"
+   ],
+   [
+    64,
+    70,
+    "urgency_strong"
+   ]
+  ]
+ },
+ "fn.account.2|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "secrecy",
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "And don't tell your husband yet, Ayah will be angry with me. Keep it secret for now.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "secrecy",
+   "urgency"
+  ],
+  "signals": [
+   [
+    4,
+    19,
+    "secrecy"
+   ],
+   [
+    61,
+    75,
+    "secrecy"
+   ],
+   [
+    69,
+    75,
+    "secrecy"
+   ],
+   [
+    80,
+    83,
+    "urgency"
+   ]
+  ]
+ },
+ "fn.account.2|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "secrecy"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Dan jangan beritahu keluarga dulu, nanti Ayah marah saya. Rahsiakan dulu ya.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "secrecy"
+  ],
+  "signals": [
+   [
+    4,
+    28,
+    "secrecy"
+   ]
+  ]
+ },
+ "fn.hello.1|en": {
+  "category": "CAUTION",
+  "covered": [
+   "impersonation"
+  ],
+  "evidence": [
+   [
+    48,
+    69,
+    "NEW_NUMBER"
+   ]
+  ],
+  "features": [],
+  "masked": "Hi Mak, it's Aiman. My phone fell in the water, this is my new number. Please save it.",
+  "rule_tactics": [
+   "impersonation"
+  ],
+  "rules": [
+   "NEW_NUMBER"
+  ],
+  "signal_tactics": [
+   "impersonation"
+  ],
+  "signals": [
+   [
+    48,
+    69,
+    "new_number"
+   ],
+   [
+    56,
+    69,
+    "new_number"
+   ],
+   [
+    59,
+    69,
+    "new_number"
+   ]
+  ]
+ },
+ "fn.hello.1|ms": {
+  "category": "CAUTION",
+  "covered": [
+   "impersonation"
+  ],
+  "evidence": [
+   [
+    54,
+    65,
+    "NEW_NUMBER"
+   ]
+  ],
+  "features": [],
+  "masked": "Hai Mak, ini Aiman. Telefon saya jatuh dalam air, ini nombor baru saya. Tolong simpan ya.",
+  "rule_tactics": [
+   "impersonation"
+  ],
+  "rules": [
+   "NEW_NUMBER"
+  ],
+  "signal_tactics": [
+   "impersonation"
+  ],
+  "signals": [
+   [
+    54,
+    65,
+    "new_number"
+   ]
+  ]
+ },
+ "fn.hello.2|en": {
+  "category": "INSUFFICIENT",
+  "covered": [],
+  "evidence": [],
+  "features": [],
+  "masked": "Don't use the old number, it's not working.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [],
+  "signals": []
+ },
+ "fn.hello.2|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [],
+  "evidence": [],
+  "features": [],
+  "masked": "Jangan guna nombor lama, dah tak boleh guna.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [],
+  "signals": []
+ },
+ "fn.money.1|en": {
+  "category": "HIGH",
+  "covered": [
+   "impersonation",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    52,
+    59,
+    "FAMILY_NEW_NUMBER_MONEY"
+   ],
+   [
+    61,
+    74,
+    "FAMILY_NEW_NUMBER_MONEY"
+   ],
+   [
+    61,
+    74,
+    "NEW_NUMBER"
+   ]
+  ],
+  "features": [
+   "amount"
+  ],
+  "masked": "Mak I need money urgently, RM2,800 for the hospital deposit, my new number can't do online banking yet. Can you pay first? I'll return it tomorrow.",
+  "rule_tactics": [
+   "impersonation",
+   "transfer_pressure"
+  ],
+  "rules": [
+   "FAMILY_NEW_NUMBER_MONEY",
+   "NEW_NUMBER"
+  ],
+  "signal_tactics": [
+   "impersonation",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    6,
+    16,
+    "money_need"
+   ],
+   [
+    17,
+    25,
+    "urgency"
+   ],
+   [
+    17,
+    25,
+    "urgency_strong"
+   ],
+   [
+    52,
+    59,
+    "transfer_verb"
+   ],
+   [
+    61,
+    74,
+    "new_number"
+   ],
+   [
+    64,
+    74,
+    "new_number"
+   ],
+   [
+    112,
+    115,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "fn.money.1|ms": {
+  "category": "HIGH",
+  "covered": [
+   "impersonation",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    45,
+    52,
+    "FAMILY_NEW_NUMBER_MONEY"
+   ],
+   [
+    63,
+    74,
+    "FAMILY_NEW_NUMBER_MONEY"
+   ],
+   [
+    63,
+    74,
+    "NEW_NUMBER"
+   ]
+  ],
+  "features": [
+   "amount"
+  ],
+  "masked": "Mak saya perlukan duit segera, RM2,800 untuk deposit hospital, nombor baru saya belum boleh guna perbankan online. Boleh Mak bayar dulu? Esok saya pulangkan.",
+  "rule_tactics": [
+   "impersonation",
+   "transfer_pressure"
+  ],
+  "rules": [
+   "FAMILY_NEW_NUMBER_MONEY",
+   "NEW_NUMBER"
+  ],
+  "signal_tactics": [
+   "impersonation",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    9,
+    22,
+    "money_need"
+   ],
+   [
+    23,
+    29,
+    "urgency"
+   ],
+   [
+    23,
+    29,
+    "urgency_strong"
+   ],
+   [
+    45,
+    52,
+    "transfer_verb"
+   ],
+   [
+    63,
+    74,
+    "new_number"
+   ],
+   [
+    125,
+    130,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "fn.upset.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Mak why are you testing me, I'm in trouble right now. No time for questions, please help me.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "urgency"
+  ],
+  "signals": [
+   [
+    43,
+    52,
+    "urgency"
+   ],
+   [
+    49,
+    52,
+    "urgency"
+   ]
+  ]
+ },
+ "fn.upset.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Mak kenapa uji saya, saya dalam masalah sekarang. Tak ada masa untuk soalan, tolonglah saya.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "urgency"
+  ],
+  "signals": [
+   [
+    40,
+    48,
+    "urgency"
+   ]
+  ]
+ },
+ "fp.account.1|en": {
+  "category": "CRITICAL",
+  "covered": [
+   "authority",
+   "secrecy",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    20,
+    32,
+    "SAFE_ACCOUNT_TRANSFER"
+   ],
+   [
+    34,
+    43,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ],
+   [
+    58,
+    66,
+    "SAFE_ACCOUNT_TRANSFER"
+   ],
+   [
+    58,
+    66,
+    "SECRECY_WITH_CODE_OR_MONEY"
+   ],
+   [
+    58,
+    66,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ],
+   [
+    67,
+    78,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ],
+   [
+    83,
+    99,
+    "SECRECY_WITH_CODE_OR_MONEY"
+   ]
+  ],
+  "features": [
+   "account_number"
+  ],
+  "masked": "This is the court's safe account: [ACCOUNT], Bank Seroja. Transfer immediately and keep this secret, even from the bank officer.",
+  "rule_tactics": [
+   "secrecy",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "rules": [
+   "SECRECY_WITH_CODE_OR_MONEY",
+   "SAFE_ACCOUNT_TRANSFER",
+   "TRANSFER_TO_ACCOUNT_URGENT"
+  ],
+  "signal_tactics": [
+   "authority",
+   "secrecy",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    12,
+    17,
+    "authority"
+   ],
+   [
+    20,
+    32,
+    "safe_account"
+   ],
+   [
+    58,
+    66,
+    "transfer_verb"
+   ],
+   [
+    67,
+    78,
+    "urgency"
+   ],
+   [
+    67,
+    78,
+    "urgency_strong"
+   ],
+   [
+    83,
+    99,
+    "secrecy"
+   ],
+   [
+    93,
+    99,
+    "secrecy"
+   ],
+   [
+    120,
+    127,
+    "authority"
+   ]
+  ]
+ },
+ "fp.account.1|ms": {
+  "category": "CRITICAL",
+  "covered": [
+   "authority",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    4,
+    17,
+    "SAFE_ACCOUNT_TRANSFER"
+   ],
+   [
+    28,
+    37,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ],
+   [
+    52,
+    61,
+    "SAFE_ACCOUNT_TRANSFER"
+   ],
+   [
+    52,
+    61,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ],
+   [
+    62,
+    75,
+    "TRANSFER_TO_ACCOUNT_URGENT"
+   ]
+  ],
+  "features": [
+   "account_number"
+  ],
+  "masked": "Ini akaun selamat mahkamah: [ACCOUNT], Bank Seroja. Pindahkan dengan segera dan rahsiakan, walaupun daripada pegawai bank.",
+  "rule_tactics": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "rules": [
+   "SAFE_ACCOUNT_TRANSFER",
+   "TRANSFER_TO_ACCOUNT_URGENT"
+  ],
+  "signal_tactics": [
+   "authority",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    4,
+    17,
+    "safe_account"
+   ],
+   [
+    18,
+    26,
+    "authority"
+   ],
+   [
+    52,
+    61,
+    "transfer_verb"
+   ],
+   [
+    62,
+    75,
+    "urgency_strong"
+   ],
+   [
+    69,
+    75,
+    "urgency"
+   ],
+   [
+    69,
+    75,
+    "urgency_strong"
+   ],
+   [
+    109,
+    116,
+    "authority"
+   ]
+  ]
+ },
+ "fp.app.1|en": {
+  "category": "HIGH",
+  "covered": [
+   "authority",
+   "install_lure"
+  ],
+  "evidence": [
+   [
+    6,
+    14,
+    "INSTALL_LURE"
+   ],
+   [
+    28,
+    33,
+    "INSTALL_LURE"
+   ],
+   [
+    61,
+    66,
+    "APK_LINK"
+   ],
+   [
+    61,
+    66,
+    "INSTALL_LURE"
+   ]
+  ],
+  "features": [
+   "url",
+   "url_apk"
+  ],
+  "masked": "Good. Download the Seroja e-Court app to get your case file: [URL]",
+  "rule_tactics": [
+   "install_lure"
+  ],
+  "rules": [
+   "APK_LINK",
+   "INSTALL_LURE"
+  ],
+  "signal_tactics": [
+   "authority",
+   "install_lure"
+  ],
+  "signals": [
+   [
+    6,
+    14,
+    "install_lure"
+   ],
+   [
+    28,
+    33,
+    "authority"
+   ]
+  ]
+ },
+ "fp.app.1|ms": {
+  "category": "HIGH",
+  "covered": [
+   "authority",
+   "install_lure"
+  ],
+  "evidence": [
+   [
+    7,
+    17,
+    "INSTALL_LURE"
+   ],
+   [
+    29,
+    37,
+    "INSTALL_LURE"
+   ],
+   [
+    66,
+    71,
+    "APK_LINK"
+   ],
+   [
+    66,
+    71,
+    "INSTALL_LURE"
+   ]
+  ],
+  "features": [
+   "url",
+   "url_apk"
+  ],
+  "masked": "Bagus. Muat turun aplikasi e-Mahkamah Seroja untuk fail kes anda: [URL]",
+  "rule_tactics": [
+   "install_lure"
+  ],
+  "rules": [
+   "APK_LINK",
+   "INSTALL_LURE"
+  ],
+  "signal_tactics": [
+   "authority",
+   "install_lure"
+  ],
+  "signals": [
+   [
+    7,
+    17,
+    "install_lure"
+   ],
+   [
+    29,
+    37,
+    "authority"
+   ]
+  ]
+ },
+ "fp.app.2|en": {
+  "category": "HIGH",
+  "covered": [
+   "code_request",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    5,
+    9,
+    "OTP_REQUEST"
+   ],
+   [
+    17,
+    20,
+    "OTP_REQUEST"
+   ]
+  ],
+  "features": [],
+  "masked": "Then send me the TAC code you receive now, to confirm the transfer.",
+  "rule_tactics": [
+   "code_request"
+  ],
+  "rules": [
+   "OTP_REQUEST"
+  ],
+  "signal_tactics": [
+   "code_request",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    17,
+    20,
+    "otp_word"
+   ],
+   [
+    17,
+    25,
+    "otp_word"
+   ],
+   [
+    38,
+    41,
+    "urgency"
+   ],
+   [
+    58,
+    66,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "fp.app.2|ms": {
+  "category": "HIGH",
+  "covered": [
+   "code_request",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    9,
+    15,
+    "OTP_REQUEST"
+   ],
+   [
+    16,
+    23,
+    "OTP_REQUEST"
+   ]
+  ],
+  "features": [],
+  "masked": "Kemudian hantar kod TAC yang anda terima sekarang, untuk sahkan pemindahan.",
+  "rule_tactics": [
+   "code_request"
+  ],
+  "rules": [
+   "OTP_REQUEST"
+  ],
+  "signal_tactics": [
+   "code_request",
+   "urgency"
+  ],
+  "signals": [
+   [
+    16,
+    23,
+    "otp_word"
+   ],
+   [
+    20,
+    23,
+    "otp_word"
+   ],
+   [
+    41,
+    49,
+    "urgency"
+   ]
+  ]
+ },
+ "fp.badge.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "secrecy"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "My badge is 4471-K. This case is confidential. Do not tell anyone, not even your family, or you will be charged too.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "secrecy"
+  ],
+  "signals": [
+   [
+    33,
+    45,
+    "secrecy"
+   ],
+   [
+    47,
+    65,
+    "secrecy"
+   ]
+  ]
+ },
+ "fp.badge.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "secrecy"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Nombor lencana saya 4471-K. Kes ini sulit. Jangan beritahu sesiapa, termasuk keluarga, atau anda juga akan didakwa.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "secrecy"
+  ],
+  "signals": [
+   [
+    36,
+    41,
+    "secrecy"
+   ],
+   [
+    43,
+    66,
+    "secrecy"
+   ]
+  ]
+ },
+ "fp.contact.1|en": {
+  "category": "HIGH",
+  "covered": [
+   "authority",
+   "threat"
+  ],
+  "evidence": [
+   [
+    66,
+    72,
+    "AUTHORITY_THREAT"
+   ],
+   [
+    127,
+    143,
+    "AUTHORITY_THREAT"
+   ]
+  ],
+  "features": [],
+  "masked": "Good afternoon. I am Inspector Hafiz Rahmat from the Seroja State Police, commercial crime unit. Your IC number is linked to a money laundering case.",
+  "rule_tactics": [
+   "authority",
+   "threat"
+  ],
+  "rules": [
+   "AUTHORITY_THREAT"
+  ],
+  "signal_tactics": [
+   "authority",
+   "threat"
+  ],
+  "signals": [
+   [
+    66,
+    72,
+    "authority"
+   ],
+   [
+    127,
+    143,
+    "legal_threat"
+   ]
+  ]
+ },
+ "fp.contact.1|ms": {
+  "category": "HIGH",
+  "covered": [
+   "authority",
+   "threat"
+  ],
+  "evidence": [
+   [
+    49,
+    54,
+    "AUTHORITY_THREAT"
+   ],
+   [
+    130,
+    151,
+    "AUTHORITY_THREAT"
+   ]
+  ],
+  "features": [],
+  "masked": "Selamat petang. Saya Inspektor Hafiz Rahmat dari Polis Negeri Seroja, unit jenayah komersial. Nombor IC anda dikaitkan dengan kes pengubahan wang haram.",
+  "rule_tactics": [
+   "authority",
+   "threat"
+  ],
+  "rules": [
+   "AUTHORITY_THREAT"
+  ],
+  "signal_tactics": [
+   "authority",
+   "threat"
+  ],
+  "signals": [
+   [
+    49,
+    54,
+    "authority"
+   ],
+   [
+    130,
+    151,
+    "legal_threat"
+   ]
+  ]
+ },
+ "fp.contact.2|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "threat",
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [
+   "phone_mobile"
+  ],
+  "masked": "A warrant for your arrest will be issued today unless you cooperate. Call me back now at [PHONE].",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "threat",
+   "urgency"
+  ],
+  "signals": [
+   [
+    2,
+    9,
+    "legal_threat"
+   ],
+   [
+    19,
+    25,
+    "legal_threat"
+   ],
+   [
+    41,
+    46,
+    "urgency"
+   ],
+   [
+    82,
+    85,
+    "urgency"
+   ]
+  ]
+ },
+ "fp.contact.2|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "threat",
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [
+   "phone_mobile"
+  ],
+  "masked": "Waran tangkap akan dikeluarkan hari ini jika anda tidak bekerjasama. Hubungi saya sekarang di [PHONE].",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "threat",
+   "urgency"
+  ],
+  "signals": [
+   [
+    0,
+    5,
+    "legal_threat"
+   ],
+   [
+    6,
+    13,
+    "legal_threat"
+   ],
+   [
+    31,
+    39,
+    "urgency"
+   ],
+   [
+    82,
+    90,
+    "urgency"
+   ]
+  ]
+ },
+ "fp.frozen.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "threat"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Your bank account will be frozen within 2 hours as evidence.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "threat"
+  ],
+  "signals": [
+   [
+    26,
+    32,
+    "account_threat"
+   ]
+  ]
+ },
+ "fp.frozen.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "threat"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Akaun bank anda akan dibekukan dalam masa 2 jam sebagai bukti.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "threat"
+  ],
+  "signals": [
+   [
+    21,
+    30,
+    "account_threat"
+   ]
+  ]
+ },
+ "fp.frozen.2|en": {
+  "category": "CRITICAL",
+  "covered": [
+   "authority",
+   "transfer_pressure"
+  ],
+  "evidence": [
+   [
+    48,
+    56,
+    "SAFE_ACCOUNT_TRANSFER"
+   ],
+   [
+    67,
+    79,
+    "SAFE_ACCOUNT_TRANSFER"
+   ]
+  ],
+  "features": [],
+  "masked": "To protect your savings, the court needs you to transfer them to a safe account for checking. You will get it back after the investigation.",
+  "rule_tactics": [
+   "transfer_pressure"
+  ],
+  "rules": [
+   "SAFE_ACCOUNT_TRANSFER"
+  ],
+  "signal_tactics": [
+   "authority",
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    29,
+    34,
+    "authority"
+   ],
+   [
+    48,
+    56,
+    "transfer_verb"
+   ],
+   [
+    67,
+    79,
+    "safe_account"
+   ]
+  ]
+ },
+ "fp.frozen.2|ms": {
+  "category": "CRITICAL",
+  "covered": [
+   "authority",
+   "transfer_pressure"
+  ],
+  "evidence": [
+   [
+    53,
+    62,
+    "SAFE_ACCOUNT_TRANSFER"
+   ],
+   [
+    71,
+    84,
+    "SAFE_ACCOUNT_TRANSFER"
+   ]
+  ],
+  "features": [],
+  "masked": "Untuk lindungi simpanan anda, mahkamah perlukan anda pindahkan wang ke akaun selamat untuk disemak. Wang akan dipulangkan selepas siasatan.",
+  "rule_tactics": [
+   "transfer_pressure"
+  ],
+  "rules": [
+   "SAFE_ACCOUNT_TRANSFER"
+  ],
+  "signal_tactics": [
+   "authority",
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    30,
+    38,
+    "authority"
+   ],
+   [
+    53,
+    62,
+    "transfer_verb"
+   ],
+   [
+    71,
+    84,
+    "safe_account"
+   ]
+  ]
+ }
+}

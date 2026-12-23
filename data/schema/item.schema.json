@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "jaga/item.schema.json",
+  "title": "JAGA-MY-CS dataset item (one message)",
+  "description": "One line of data/items/*.jsonl. A family is one original message plus all its paraphrases, translations and mutations; the whole family is in one split (REQ-ML-14). Dev, calibration and test use human-written items only.",
+  "type": "object",
+  "required": ["id", "family_id", "text", "label", "lang", "provenance", "fictional"],
+  "properties": {
+    "id": { "type": "string", "description": "Unique, stable." },
+    "family_id": { "type": "string", "description": "Shared by every version of the same message. Decides the split." },
+    "text": { "type": "string", "description": "The message as a phone would show it. Fictional entities and dead links only." },
+    "label": { "enum": ["scam", "suspicious", "legit", "chat"] },
+    "risk": { "enum": ["INSUFFICIENT", "ELEVATED", "HIGH"], "description": "Model target. Default: scam->HIGH, suspicious->ELEVATED, legit/chat->INSUFFICIENT." },
+    "playbook": { "type": ["string", "null"], "description": "fake_police, family_new_number, parcel, job, investment, romance, mule, bank_phish, otp, prize, ... or null." },
+    "hard_negative": { "type": "boolean", "description": "A genuine message that looks risky: bank alert, receipt, OTP notice, government notice, delivery update." },
+    "lang": { "enum": ["en", "ms", "manglish", "zh", "ta", "ta_rom", "mixed"], "description": "Language cell as the writer intends it." },
+    "script": { "type": "string", "description": "latin, tamil, han_simplified, han_traditional, mixed." },
+    "style": { "type": "array", "items": { "type": "string" }, "description": "sms_speak, emoji, spacing_trick, homoglyph, shortener, rm_amount, ..." },
+    "capture_state": { "enum": ["NEW", "TRUNCATED"], "default": "NEW" },
+    "evidence": { "type": "array", "items": { "type": "array", "prefixItems": [{ "type": "integer" }, { "type": "integer" }, { "type": "string" }] }, "description": "Optional gold spans [start, end, tactic] in code points of text, for evidence attribution accuracy (ML-13)." },
+    "provenance": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["human", "synthetic", "mutated"] },
+        "author_role": { "type": "string", "description": "human: fluent_volunteer, reviewer, team. Never a name." },
+        "generator": { "type": "string", "description": "synthetic: model family and version; its terms are checked in the manifest (DAT-08)." },
+        "parent_id": { "type": "string" },
+        "mutator": { "type": "string", "description": "mutated: homoglyph, zero_width, spacing, transliteration, shortener, paraphrase." }
+      }
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["unreviewed", "reviewed", "disputed"] },
+        "reviewers": { "type": "integer", "minimum": 0 },
+        "agreement": { "type": "number" }
+      }
+    },
+    "fictional": { "const": true, "description": "Every name, bank, number and link is invented. Real consented data needs a separate decision." }
+  }
+}

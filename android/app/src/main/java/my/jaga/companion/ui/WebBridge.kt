@@ -1,0 +1,298 @@
+package my.jaga.companion.ui
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import my.jaga.companion.alert.Alerter
+import my.jaga.companion.analysis.Analysis
+import my.jaga.companion.analysis.Category
+import my.jaga.companion.analysis.Extracted
+import my.jaga.companion.capture.JagaListenerService
+import my.jaga.companion.capture.JagaStore
+import my.jaga.companion.gate.CaptureState
+import my.jaga.companion.gate.EventStatus
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * The only door between the bundled React interface and the phone (REQ-PRV-11, D6). It is added
+ * to a WebView that can load nothing but JAGA's own bundled files, so no other page or app can
+ * call it. Every method returns JSON text. Message text never comes back out except as the
+ * stored MASKED copy; the drill's analyse() stores nothing.
+ */
+class WebBridge(private val activity: Activity, private val web: WebView) {
+    private val store = JagaStore.get(activity)
+    private val analyzer get() = JagaListenerService.sharedAnalyzer(activity)
+
+    // ---------------- status and setup ----------------
+
+    @JavascriptInterface
+    fun status(): String {
+        val p = store.protection()
+        val access = JagaListenerService.accessGranted(activity)
+        val connected = store.listenerConnected() && JagaListenerService.isConnected()
+        val chosen = store.allowlist()
+        val states = store.stateCounts()
+        val counters = store.counters()
+        return JSONObject()
+            .put("enabled", p.enabled)
+            .put("activationTime", if (p.enabled) p.activationTime else JSONObject.NULL)
+            .put("access", access)
+            .put("connected", connected)
+            .put("canAlert", Alerter.canPost(activity))
+            .put("clockChangedAt", store.longSetting(JagaStore.K_CLOCK_CHANGED) ?: JSONObject.NULL)
+            .put("demoMode", store.demoMode())
+            .put("lockScreenText", Alerter.LOCK_SCREEN_TEXT)
+            .put("rulesVersion", analyzer.spec.version)
+            .put("rulesStatus", analyzer.spec.status)
+            .put("internetPermission", hasInternetPermission())
+            .put("apps", JSONArray().apply {
+                MainActivity.SUPPORTED.forEach { (pkg, label) ->
+                    put(JSONObject().put("pkg", pkg).put("label", label)
+                        .put("installed", isInstalled(pkg)).put("chosen", pkg in chosen))
+                }
+            })
+            .put("lastConnect", store.longSetting(JagaStore.K_LAST_CONNECT) ?: JSONObject.NULL)
+            .put("lastDisconnect", store.longSetting(JagaStore.K_LAST_DISCONNECT) ?: JSONObject.NULL)
+            .put("lastEvent", store.longSetting(JagaStore.K_LAST_EVENT) ?: JSONObject.NULL)
+            .put("pending", store.statusCount(EventStatus.PENDING))
+            .put("held", store.statusCount(EventStatus.HELD))
+            .put("states", JSONObject().apply { CaptureState.entries.forEach { put(it.name, states[it] ?: 0) } })
+            .put("counters", JSONObject(counters as Map<*, *>))
+            .put("uiLang", store.setting(JagaStore.K_UI_LANG) ?: "en")
+            .toString()
+    }
+
+    @JavascriptInterface
+    fun setApps(json: String): String {
+        if (store.protection().enabled) return err("pause_first")
+        val supported = MainActivity.SUPPORTED.map { it.first }.toSet()
+        val arr = JSONArray(json)
+        store.setAllowlist(List(arr.length()) { arr.getString(it) }.filter { it in supported && isInstalled(it) }.toSet())
+        return ok()
+    }
+
+    /** REQ-INP-05: the result (how many existing messages were marked seen) arrives as an event. */
+    @JavascriptInterface
+    fun enable(): String = when {
+        store.allowlist().isEmpty() -> err("no_apps")
+        !JagaListenerService.accessGranted(activity) -> err("no_access")
+        !JagaListenerService.enableProtection { n -> emit(JSONObject().put("type", "enabled").put("seen", n)) } -> err("connecting")
+        else -> ok()
+    }
+
+    @JavascriptInterface
+    fun pause(): String {
+        JagaListenerService.pause(activity) { emit(JSONObject().put("type", "paused")) }
+        return ok()
+    }
+
+    @JavascriptInterface
+    fun wipe(): String {
+        JagaListenerService.wipe(activity) { emit(JSONObject().put("type", "wiped")) }
+        return ok()
+    }
+
+    @JavascriptInterface
+    fun setDemoMode(on: Boolean): String { store.setDemoMode(on); return ok() }
+
+    @JavascriptInterface
+    fun setLanguage(lang: String): String {
+        if (lang !in setOf("en", "ms")) return err("unsupported")
+        store.putSettings(mapOf(JagaStore.K_UI_LANG to lang)); return ok()
+    }
+
+    /** Opens a system screen. Only these fixed targets; the page cannot open arbitrary intents. */
+    @JavascriptInterface
+    fun open(target: String): String {
+        val pkgUri = Uri.parse("package:${activity.packageName}")
+        val intent = when (target) {
+            "access" -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+            "appinfo" -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri)
+            "battery" -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            "alerts" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+            "basic" -> Intent(activity, StatusActivity::class.java)
+            else -> return err("unknown")
+        }
+        activity.runOnUiThread { runCatching { activity.startActivity(intent) } }
+        return ok()
+    }
+
+    @JavascriptInterface
+    fun requestAlerts(): String {
+        activity.runOnUiThread {
+            if (Build.VERSION.SDK_INT >= 33) activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+            else runCatching { activity.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)) }
+        }
+        return ok()
+    }
+
+    // ---------------- history (REQ-PRV-11, ALR-05) ----------------
+
+    @JavascriptInterface
+    fun events(limit: Int, demo: Boolean): String = JSONArray().apply {
+        store.recentEvents(limit.coerceIn(1, 500), demo).forEach { r ->
+            put(JSONObject()
+                .put("id", r.id).put("app", MainActivity.label(r.pkg)).put("receiveTime", r.receiveTime)
+                .put("entryTime", r.entryTime ?: JSONObject.NULL)
+                .put("state", r.state.name).put("status", r.status.name).put("length", r.textLength)
+                .put("category", r.category ?: JSONObject.NULL)
+                .put("rules", JSONArray(r.rules?.split(",")?.filter { it.isNotBlank() }.orEmpty()))
+                .put("alerted", r.alerted).put("demo", r.demo))
+        }
+    }.toString()
+
+    /** One event: masked text, the stored rule result, and the rules' plain reasons (ALR-04). */
+    @JavascriptInterface
+    fun event(id: Long): String {
+        val r = store.event(id) ?: return err("not_found")
+        val rules = analyzer.spec.rules.associateBy { it.id }
+        val fired = r.rules?.split(",")?.filter { it.isNotBlank() }.orEmpty()
+        val o = JSONObject()
+            .put("id", r.id).put("app", MainActivity.label(r.pkg)).put("receiveTime", r.receiveTime)
+            .put("entryTime", r.entryTime ?: JSONObject.NULL)
+            .put("state", r.state.name).put("status", r.status.name).put("length", r.textLength)
+            .put("category", r.category ?: JSONObject.NULL).put("alerted", r.alerted).put("demo", r.demo)
+            .put("rules", JSONArray().apply {
+                fired.forEach { rid -> rules[rid]?.let { put(ruleJson(it.id, it.category, it.reason, it.playbook)) } }
+            })
+            .put("evidence", JSONArray(r.evidence ?: "[]"))
+        if (r.extracted != null) {
+            val ex = Extracted.fromJson(r.extracted)
+            o.put("masked", ex.masked).put("features", JSONArray(ex.features))
+            // Warning-sign words are recomputed from the stored masked copy; they never change the category.
+            o.put("signals", signalsJson(analyzer.evaluate(ex)))
+        } else o.put("masked", JSONObject.NULL)
+        return o.toString()
+    }
+
+    // ---------------- Privacy Receipt (REQ-PRV-02, ALR-06) ----------------
+
+    @JavascriptInterface
+    fun receipt(id: Long): String {
+        val r = store.event(id) ?: return err("not_found")
+        return receiptJson(since = r.receiveTime)
+            .put("eventId", r.id).put("app", MainActivity.label(r.pkg)).put("receiveTime", r.receiveTime)
+            .put("state", r.state.name).put("category", r.category ?: JSONObject.NULL).put("demo", r.demo)
+            .put("maskedKept", r.extracted != null)
+            .toString()
+    }
+
+    /** The receipt for the protection period as a whole, shown on the home screen (demo step 1). */
+    @JavascriptInterface
+    fun receiptOverall(): String {
+        val p = store.protection()
+        val since = if (p.enabled) p.activationTime else 0L
+        return receiptJson(since).put("since", if (p.enabled) since else JSONObject.NULL).toString()
+    }
+
+    private fun receiptJson(since: Long): JSONObject {
+        val calls = store.networkCallsSince(since)
+        return JSONObject()
+            .put("mode", "LOCAL_ONLY")
+            .put("processedOn", "phone")
+            .put("rulesVersion", analyzer.spec.version)
+            .put("internetPermission", hasInternetPermission())
+            .put("networkCalls", JSONArray().apply {
+                calls.forEach { c ->
+                    put(JSONObject().put("at", c.at).put("host", c.host).put("purpose", c.purpose)
+                        .put("bytesOut", c.bytesOut).put("bytesIn", c.bytesIn).put("ok", c.ok))
+                }
+            })
+            .put("exports", JSONArray()) // Evidence Pack export is not built yet (PRV-10, Phase 6)
+            .put("expiry", JSONObject.NULL) // no automatic expiry yet: kept until "Delete all JAGA data"
+    }
+
+    // ---------------- analysis for the drill coach (REQ-DRL-03) ----------------
+
+    /** Runs the real analyser on fictional drill text or a player's reply. Nothing is stored. */
+    @JavascriptInterface
+    fun analyse(text: String): String {
+        if (text.length > 2000) return err("too_long")
+        val a = analyzer.analyse(text)
+        return analysisJson(a).toString()
+    }
+
+    private fun analysisJson(a: Analysis): JSONObject {
+        val rules = analyzer.spec.rules.associateBy { it.id }
+        return JSONObject()
+            .put("masked", a.masked)
+            .put("category", a.category.name)
+            .put("rules", JSONArray().apply { a.rules.forEach { rid -> rules[rid]?.let { put(ruleJson(it.id, it.category, it.reason, it.playbook)) } } })
+            .put("evidence", JSONArray().apply { a.evidence.forEach { put(JSONArray().put(it.start).put(it.end).put(it.rule)) } })
+            .put("signals", signalsJson(a))
+    }
+
+    private fun signalsJson(a: Analysis) = JSONArray().apply {
+        a.signals.forEach { put(JSONArray().put(it.start).put(it.end).put(it.lexicon)) }
+    }
+
+    private fun ruleJson(id: String, category: Category, reason: String, playbook: String) =
+        JSONObject().put("id", id).put("category", category.name).put("reason", reason).put("playbook", playbook)
+
+    // ---------------- drill store (DRL-13, DRL-16) ----------------
+
+    /** DRL-09: a local limit on how many drills start per hour. */
+    @JavascriptInterface
+    fun drillCanStart(): String {
+        val n = store.drillSessionsSince(System.currentTimeMillis() - 3_600_000L)
+        return JSONObject().put("ok", n < DRILLS_PER_HOUR).put("startedLastHour", n).put("limit", DRILLS_PER_HOUR).toString()
+    }
+
+    /**
+     * Saves a finished or stopped drill session. Any free-text reply is masked again here, so a
+     * real-looking number, code or link a player typed is never stored as typed (DRL-10).
+     */
+    @JavascriptInterface
+    fun drillSave(json: String): String {
+        val o = JSONObject(json)
+        val steps = o.optJSONArray("steps") ?: JSONArray()
+        for (i in 0 until steps.length()) {
+            val s = steps.getJSONObject(i)
+            if (s.has("reply")) s.put("reply", analyzer.extract(s.getString("reply").take(500)).masked)
+        }
+        val id = store.saveDrillSession(
+            started = o.getLong("started"), ended = if (o.has("ended")) o.getLong("ended") else null,
+            scenario = o.getString("scenario").take(64), lang = o.getString("lang").take(8),
+            outcome = o.optString("outcome").takeIf { it.isNotBlank() }?.take(16), log = o.toString(),
+        )
+        return JSONObject().put("ok", true).put("id", id).toString()
+    }
+
+    @JavascriptInterface
+    fun drillSessions(limit: Int): String = JSONArray().apply {
+        store.drillSessions(limit.coerceIn(1, 100)).forEach {
+            put(JSONObject().put("id", it.id).put("started", it.started).put("ended", it.ended ?: JSONObject.NULL)
+                .put("scenario", it.scenario).put("lang", it.lang).put("outcome", it.outcome ?: JSONObject.NULL))
+        }
+    }.toString()
+
+    // ---------------- helpers ----------------
+
+    private fun emit(o: JSONObject) {
+        val js = "window.jagaNative && window.jagaNative(${JSONObject.quote(o.toString())})"
+        activity.runOnUiThread { web.evaluateJavascript(js, null) }
+    }
+
+    private fun hasInternetPermission(): Boolean = try {
+        val info = activity.packageManager.getPackageInfo(activity.packageName, PackageManager.GET_PERMISSIONS)
+        info.requestedPermissions?.contains(Manifest.permission.INTERNET) == true
+    } catch (e: Exception) { true } // unknown: never claim "no internet"
+
+    private fun isInstalled(pkg: String) = try {
+        activity.packageManager.getPackageInfo(pkg, 0); true
+    } catch (e: PackageManager.NameNotFoundException) { false }
+
+    private fun ok() = """{"ok":true}"""
+    private fun err(code: String) = JSONObject().put("ok", false).put("error", code).toString()
+
+    companion object {
+        const val DRILLS_PER_HOUR = 12
+    }
+}

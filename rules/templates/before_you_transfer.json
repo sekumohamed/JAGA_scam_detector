@@ -1,0 +1,42 @@
+{
+  "template": "before_you_transfer",
+  "version": "0.1.0",
+  "status": "DRAFT. Written for the prototype; NOT yet reviewed by fluent speakers or a Malaysian fraud adviser (REQ-ML-11, ALR-07). The 997 hotline must be re-checked before any release.",
+  "languages": ["en", "ms"],
+  "title": { "en": "Before you transfer", "ms": "Sebelum anda pindahkan wang" },
+  "intro": {
+    "en": "Take a minute. Go through these before you move any money or share any code.",
+    "ms": "Ambil masa seminit. Semak perkara ini sebelum memindahkan wang atau berkongsi kod."
+  },
+  "steps": [
+    { "id": "pause", "text": {
+      "en": "Pause. A real bank, agency or family member can wait ten minutes while you check.",
+      "ms": "Berhenti sejenak. Bank, agensi atau ahli keluarga sebenar boleh tunggu sepuluh minit semasa anda menyemak." } },
+    { "id": "own_number", "text": {
+      "en": "Call back using a number you already have: the back of your card, the official website you type yourself, or the person's old saved number. Not the number in the message.",
+      "ms": "Telefon semula menggunakan nombor yang anda sudah ada: belakang kad anda, laman web rasmi yang anda taip sendiri, atau nombor lama yang disimpan. Bukan nombor dalam mesej." } },
+    { "id": "safe_account", "text": {
+      "en": "No police, court or bank will ask you to move money to a \"safe account\".",
+      "ms": "Polis, mahkamah atau bank tidak akan meminta anda memindahkan wang ke \"akaun selamat\"." } },
+    { "id": "codes", "text": {
+      "en": "Never share a TAC or one-time code, and do not install an app sent in a message.",
+      "ms": "Jangan sekali-kali berkongsi TAC atau kod sekali guna, dan jangan pasang aplikasi yang dihantar dalam mesej." } },
+    { "id": "someone", "text": {
+      "en": "Tell someone you trust. If you are asked to keep it secret, that is a warning sign.",
+      "ms": "Beritahu orang yang anda percaya. Jika anda diminta merahsiakannya, itu tanda amaran." } },
+    { "id": "recipient", "text": {
+      "en": "Check who will receive the money. A stranger's or a \"friend's\" account is a warning sign.",
+      "ms": "Semak siapa yang akan menerima wang. Akaun orang asing atau akaun \"kawan\" ialah tanda amaran." } }
+  ],
+  "already_paid": {
+    "title": { "en": "If you already paid or shared a code", "ms": "Jika anda sudah membayar atau berkongsi kod" },
+    "text": {
+      "en": "Call your bank at once on the number on your card, and the National Scam Response Centre on 997. The sooner you call, the better the chance to stop the money.",
+      "ms": "Telefon bank anda segera di nombor pada kad, dan Pusat Respons Scam Kebangsaan di 997. Lebih cepat anda telefon, lebih tinggi peluang untuk menahan wang itu."
+    }
+  },
+  "footer": {
+    "en": "JAGA helps you pause and verify messages it can see. It cannot confirm that a person or account is genuine.",
+    "ms": "JAGA membantu anda berhenti seketika dan menyemak mesej yang dapat dilihatnya. JAGA tidak dapat mengesahkan sama ada seseorang atau akaun itu tulen."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "artifact": "jaga-runtime-speed-test",
+  "date": "2026-12-23",
+  "device": "Samsung Galaxy M31 (SM-M315F), Exynos 9611, Android 12, on USB power",
+  "model": "intfloat/multilingual-e5-small @614241f + untrained 3-class head (speed only, no accuracy)",
+  "method": "android/bench (my.jaga.bench, built with -Pjaga.bench=1): fixed token ids, 4 threads, 3 warm-up runs, then median and 90th percentile of 30 runs. Run 3 times; the table is the last run, the only one with no throttling or background load. Earlier runs were 2 to 10 times slower for every file, so a single run on this phone is not reliable.",
+  "results_ms": [
+    { "file": "ONNX int8 (dynamic quantisation)", "runtime": "onnxruntime-android 1.32.0", "mb": 118, "load": 703, "median_64": 66, "p90_64": 68, "median_128": 144, "p90_128": 148 },
+    { "file": "ONNX fp32", "runtime": "onnxruntime-android 1.32.0", "mb": 470, "load": 2410, "median_64": 104, "p90_64": 106, "median_128": 222, "p90_128": 223 },
+    { "file": "TFLite fp32 (onnx2tf, fixed 64 / 128 tokens)", "runtime": "litert 1.4.2", "mb": 470, "load": 98, "median_64": 260, "p90_64": 265, "median_128": 548, "p90_128": 554 }
+  ],
+  "not_measured": "TFLite int8: the onnx2tf dynamic-range model gave NaN outputs on the PC, so it was not timed. The official PyTorch->LiteRT converter (litert-converter) has no Windows build; a Linux machine or container could retry it.",
+  "decision": "ONNX Runtime. At the same precision it was about 2.5 times faster than TFLite on this phone, takes dynamic input lengths, and its int8 file is a quarter of the size. TFLite loads faster (memory-mapped), which matters less because the model loads once per listener start.",
+  "correctness": "ONNX fp32 vs PyTorch max difference 3e-8; ONNX int8 0.006; TFLite fp32 vs ONNX 3e-8 (PC)."
+}

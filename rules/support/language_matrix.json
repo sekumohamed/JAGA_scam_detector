@@ -1,0 +1,100 @@
+{
+  "artifact": "jaga-language-matrix",
+  "generated": "2026-12-23",
+  "thresholds": {
+    "artifact": "jaga-support-thresholds",
+    "version": "0.1.0",
+    "status": "PROPOSED from REQUIREMENTS_AND_EXPECTED_OUTCOMES.md section 4.2, recorded in Git on 23 Dec 2026 before any test result exists (REQ-ML-09, LNG-03). Do not change after seeing results: analysis/tests/test_data.py fails if this file differs from the one used by any test-split run.",
+    "positive_category": "ELEVATED",
+    "supported": {
+      "min_precision": 0.85,
+      "min_recall": 0.85,
+      "max_hard_negative_fp_rate": 0.05,
+      "min_human_test_items": 100
+    },
+    "high_miss_rate_max": 0.1,
+    "conformal": {
+      "alpha": 0.1,
+      "alpha_high": 0.1,
+      "min_cell": 30
+    },
+    "tiers": {
+      "Supported": "Met every Supported condition on human-written held-out test data",
+      "Experimental": "Tested on human-written held-out data, but misses a Supported condition or the test set is small",
+      "Unsupported": "Not benchmarked on human-written held-out data"
+    }
+  },
+  "note": "Synthetic messages are used for development only and never produce a number in this matrix.",
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "tier": "Unsupported",
+      "reason": "no human-written test data yet",
+      "human_test_items": 0,
+      "metrics": null,
+      "evaluated_with": null,
+      "today": "synthetic dev cases only"
+    },
+    {
+      "lang": "ms",
+      "name": "Malay (Bahasa Melayu)",
+      "tier": "Unsupported",
+      "reason": "no human-written test data yet",
+      "human_test_items": 0,
+      "metrics": null,
+      "evaluated_with": null,
+      "today": "synthetic dev cases only; lexicon not reviewed by a fluent speaker"
+    },
+    {
+      "lang": "manglish",
+      "name": "Manglish (English-Malay mix with particles)",
+      "tier": "Unsupported",
+      "reason": "no human-written test data yet",
+      "human_test_items": 0,
+      "metrics": null,
+      "evaluated_with": null,
+      "today": "synthetic dev cases only"
+    },
+    {
+      "lang": "zh",
+      "name": "Chinese (Simplified and Traditional)",
+      "tier": "Unsupported",
+      "reason": "no human-written test data yet",
+      "human_test_items": 0,
+      "metrics": null,
+      "evaluated_with": null,
+      "today": "synthetic dev cases only; Traditional characters barely covered"
+    },
+    {
+      "lang": "ta",
+      "name": "Tamil (Tamil script)",
+      "tier": "Unsupported",
+      "reason": "no human-written test data yet",
+      "human_test_items": 0,
+      "metrics": null,
+      "evaluated_with": null,
+      "today": "synthetic dev cases only; lexicon not reviewed by a fluent speaker"
+    },
+    {
+      "lang": "ta_rom",
+      "name": "Tamil in Latin letters (Tanglish)",
+      "tier": "Unsupported",
+      "reason": "no human-written test data yet",
+      "human_test_items": 0,
+      "metrics": null,
+      "evaluated_with": null,
+      "today": "no cases at all; language ID lists are a first draft"
+    },
+    {
+      "lang": "mixed",
+      "name": "Mixed scripts in one message",
+      "tier": "Unsupported",
+      "reason": "no human-written test data yet",
+      "human_test_items": 0,
+      "metrics": null,
+      "evaluated_with": null,
+      "today": "no cases at all"
+    }
+  ]
+}

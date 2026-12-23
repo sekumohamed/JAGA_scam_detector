@@ -1,0 +1,51 @@
+{
+  "artifact": "jaga-conformal",
+  "model": "fixture:bc8deaba659e",
+  "alpha": 0.1,
+  "alpha_high": 0.1,
+  "min_cell": 9,
+  "classes": [
+    "INSUFFICIENT",
+    "ELEVATED",
+    "HIGH"
+  ],
+  "cells": {
+    "*|full": {
+      "n": 107,
+      "n_high": 59,
+      "qhat": 0.2703314829085397,
+      "lambda_high": 0.7284513881394101
+    },
+    "en|full": {
+      "n": 54,
+      "n_high": 28,
+      "qhat": 0.25664020969138324,
+      "lambda_high": 0.7450928590776716
+    },
+    "latin|full": {
+      "n": 84,
+      "n_high": 45,
+      "qhat": 0.27276758044383465,
+      "lambda_high": 0.7074156454487225
+    },
+    "ms|full": {
+      "n": 23,
+      "n_high": 12,
+      "qhat": 0.33803022382844405,
+      "lambda_high": 0.6529702892873162
+    },
+    "ta|full": {
+      "n": 20,
+      "n_high": 12,
+      "qhat": 0.2374744464137486,
+      "lambda_high": 0.7943451514718333
+    },
+    "zh|full": {
+      "n": 26,
+      "n_high": 16,
+      "qhat": 0.2703314829085397,
+      "lambda_high": 0.8022500280410325
+    }
+  },
+  "status": "FIXTURE: calibrated on its own training data, so its coverage means nothing."
+}

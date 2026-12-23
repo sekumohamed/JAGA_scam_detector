@@ -1,0 +1,353 @@
+{
+  "spec": "jaga-rules",
+  "version": "0.3.0",
+  "status": "PROTOTYPE. Lexicons written by the build assistant and NOT yet reviewed by fluent speakers (LNG-06). Treat every language as Experimental.",
+  "notes": [
+    "One spec, three runtimes: analysis/jaga (Python), android/.../analysis (Kotlin) and web/src/analysis (TypeScript) all read this file (REQ-ARC-01, ARC-06).",
+    "Phrases are normalised with the same normaliser before matching. A phrase ending in * matches as a prefix (Tamil and Malay suffixes).",
+    "Han and kana phrases match without word boundaries.",
+    "Windows and offsets count Unicode code points in the masked text.",
+    "signal_lexicons are reported as warning-sign words, [start, end, lexicon], for explanations and the drill coach. They never change the category.",
+    "0.3.0 (TBD-24): digits split by spaces, dots or dashes are masked; links with a scheme are read before e-mail addresses, and a link with an @ before its host is flagged; bracketed tags typed by the sender get full-width brackets so they cannot pass for JAGA placeholders or labels."
+  ],
+  "categories": ["INSUFFICIENT", "CAUTION", "ELEVATED", "HIGH", "CRITICAL"],
+  "signal_lexicons": ["authority", "legal_threat", "account_threat", "urgency", "urgency_strong", "secrecy", "transfer_verb", "safe_account", "install_lure", "otp_word", "new_number", "money_need"],
+  "lexicons": {
+    "otp_word": [
+      "otp", "tac", "one time password", "one-time password", "verification code", "security code", "otp code", "tac code",
+      "kod pengesahan", "kod keselamatan", "kod tac", "kod otp", "nombor tac", "nombor otp",
+      "验证码", "驗證碼", "动态码", "一次性密码",
+      "ஒருமுறை கடவுச்சொல்*", "சரிபார்ப்பு குறியீடு*", "otp எண்*"
+    ],
+    "share_verb": [
+      "share", "send", "give", "forward", "tell", "provide", "reply with", "send back", "screenshot",
+      "kongsi*", "hantar*", "beri", "berikan", "bagi", "beritahu", "bagitau", "bgtau", "kasi",
+      "提供", "发送", "发给", "告诉", "转发", "分享", "给我",
+      "பகிர*", "அனுப்ப*", "சொல்ல*", "கொடு*", "anuppu*", "sollu*", "kodu*"
+    ],
+    "negation": [
+      "never", "do not", "don't", "dont", "not", "no one", "nobody",
+      "jangan", "jgn", "usah", "tidak", "tak", "bukan", "tidak akan", "tak akan",
+      "不要", "切勿", "请勿", "勿", "绝不", "不会", "从不",
+      "ஒருபோதும்"
+    ],
+    "negation_post": [
+      "வேண்டாம்", "கூடாது", "மாட்டோம்", "மாட்டார்*", "vendam", "koodathu"
+    ],
+    "urgency": [
+      "urgent", "urgently", "immediately", "right now", "now", "within 24 hours", "within 24 hrs", "within 24h", "today", "asap",
+      "last chance", "final notice", "final reminder", "expire", "expires", "expired", "expiring", "before midnight",
+      "segera", "sekarang", "hari ini", "dalam masa 24 jam", "cepat", "secepat mungkin", "notis terakhir", "peringatan terakhir", "tamat tempoh",
+      "立即", "马上", "立刻", "尽快", "紧急", "24小时内", "今天内", "最后通知",
+      "உடனே", "உடனடியாக", "இன்றே", "அவசர*", "udane", "udanadiyaga", "avasaram"
+    ],
+    "urgency_strong": [
+      "urgent", "urgently", "immediately", "asap", "last chance", "final notice", "final reminder", "within 24 hours", "within 24 hrs", "before midnight", "or else",
+      "segera", "dengan segera", "secepat mungkin", "notis terakhir", "peringatan terakhir",
+      "立即", "马上", "立刻", "尽快", "紧急", "最后通知",
+      "உடனடியாக", "அவசர*", "udanadiyaga", "avasaram"
+    ],
+    "account_threat": [
+      "suspended", "blocked", "frozen", "locked", "deactivated", "will be closed", "will be terminated", "terminated",
+      "unusual activity", "suspicious activity", "unauthorised", "unauthorized", "restricted",
+      "disekat", "dibekukan", "digantung", "ditutup", "akan ditutup", "aktiviti mencurigakan", "disekat sementara",
+      "冻结", "封锁", "停用", "暂停", "异常", "被锁",
+      "முடக்க*", "தடை*", "நிறுத்தப்*"
+    ],
+    "authority": [
+      "police", "polis", "pdrm", "court", "mahkamah", "magistrate", "majistret", "lhdn", "inland revenue", "hasil",
+      "bank negara", "bnm", "customs", "kastam", "immigration", "imigresen", "mcmc", "sprm", "macc", "officer", "pegawai",
+      "警察", "警方", "法院", "海关", "国家银行", "税务局", "反贪会", "移民局",
+      "காவல்*", "போலீஸ்*", "நீதிமன்ற*", "kaaval"
+    ],
+    "legal_threat": [
+      "arrest", "arrested", "warrant", "summons", "money laundering", "jail", "prison", "lawsuit", "legal action", "blacklisted",
+      "saman", "waran", "tangkap", "ditangkap", "pengubahan wang haram", "penjara", "tindakan undang-undang", "disenarai hitam",
+      "逮捕", "通缉", "洗钱", "传票", "坐牢", "法律行动", "黑名单",
+      "கைது*", "வாரண்ட்*", "பணமோசடி*", "சிறை*"
+    ],
+    "transfer_verb": [
+      "transfer", "bank in", "bank-in", "pay", "payment", "deposit", "send money", "top up", "top-up", "duitnow",
+      "pindahkan", "pindah", "masukkan wang", "masukkan duit", "bayar", "bayaran", "tambah nilai",
+      "转账", "转帐", "汇款", "付款", "打款", "存入",
+      "பணம் அனுப்ப*", "செலுத்த*", "panam anuppu*"
+    ],
+    "safe_account": [
+      "safe account", "secure account", "safety account", "holding account", "akaun selamat", "akaun yang selamat", "akaun keselamatan",
+      "安全账户", "安全帐户", "安全帳戶",
+      "பாதுகாப்பான கணக்கு*"
+    ],
+    "secrecy": [
+      "keep this secret", "keep it secret", "keep this confidential", "secret", "confidential", "don't tell anyone", "do not tell anyone", "don't tell your", "do not tell your",
+      "rahsia", "sulit", "jangan beritahu sesiapa", "jangan bagitau sesiapa", "jangan beritahu keluarga",
+      "保密", "不要告诉任何人", "不要告诉家人", "别告诉",
+      "ரகசிய*", "யாரிடமும் சொல்ல*"
+    ],
+    "install_lure": [
+      "download", "install", "apk", "muat turun", "pasang aplikasi", "pasang app",
+      "下载", "安装",
+      "பதிவிறக்க*", "நிறுவ*"
+    ],
+    "prize": [
+      "congratulations", "you have won", "you won", "winner", "prize", "lucky draw", "reward", "claim your",
+      "tahniah", "anda telah menang", "anda menang", "hadiah", "cabutan bertuah", "tuntut",
+      "恭喜", "中奖", "奖品", "奖金", "领取",
+      "வாழ்த்துக்கள்", "பரிசு*", "வென்ற*"
+    ],
+    "fee": [
+      "fee", "fees", "processing fee", "admin fee", "delivery fee", "handling fee", "customs fee", "tax",
+      "cukai", "yuran", "caj", "bayaran pemprosesan", "bayaran pentadbiran",
+      "手续费", "费用", "税费", "运费",
+      "கட்டணம்*"
+    ],
+    "new_number": [
+      "my new number", "this is my new number", "new number", "changed my number", "nombor baru", "no baru", "nombor baharu",
+      "我的新号码", "换号码", "新号码", "新號碼",
+      "புதிய எண்*", "pudhiya number", "puthiya number"
+    ],
+    "money_need": [
+      "need money", "urgent money", "borrow", "lend me", "help me pay", "pinjam", "pinjamkan", "perlu duit", "perlukan duit", "tolong bayar",
+      "借钱", "急需钱", "借我", "帮我付",
+      "பணம் தேவை*", "panam venum", "kadan"
+    ],
+    "callback": [
+      "call", "call us", "call this number", "call back", "contact", "whatsapp", "reply", "hubungi", "telefon", "call balik",
+      "致电", "打电话", "联系", "回电",
+      "அழைக்க*", "தொடர்பு கொள்*"
+    ],
+    "bank_word": [
+      "bank", "banking", "akaun bank", "银行", "銀行", "வங்கி*", "vangi"
+    ],
+    "parcel": [
+      "parcel", "package", "delivery", "courier", "shipment", "bungkusan", "penghantaran", "kurier", "pos laju",
+      "包裹", "快递", "快遞", "货件",
+      "பார்சல்*", "டெலிவரி*"
+    ],
+    "job": [
+      "part time job", "part-time job", "work from home", "daily salary", "earn rm", "commission per task",
+      "kerja sambilan", "kerja dari rumah", "gaji harian", "komisen",
+      "兼职", "日薪", "在家工作", "佣金",
+      "பகுதி நேர வேலை*", "வீட்டிலிருந்து வேலை*"
+    ],
+    "guaranteed_return": [
+      "guaranteed return", "guaranteed profit", "guaranteed returns", "risk free", "risk-free", "double your money",
+      "pulangan dijamin", "untung dijamin", "keuntungan dijamin", "tanpa risiko",
+      "保证回报", "稳赚", "保本", "无风险", "翻倍",
+      "உறுதியான லாபம்*", "இரட்டிப்பு*"
+    ],
+    "click_verb": [
+      "click", "tap", "visit", "open", "log in", "login", "verify", "update your", "klik", "tekan", "layari", "log masuk", "sahkan", "kemas kini",
+      "点击", "打开", "登录", "验证",
+      "கிளிக்*", "திற*", "சரிபார்*"
+    ]
+  },
+  "rules": [
+    {
+      "id": "OTP_REQUEST",
+      "category": "HIGH",
+      "reason": "Asks you to share a one-time code. Banks and officials never ask for it.",
+      "playbook": "otp-theft",
+      "fp_limit": 0.02,
+      "all": [{"lex": "share_verb"}, {"lex": "otp_word"}],
+      "window": 40,
+      "none_near": [{"lex": "negation", "before": 60}, {"lex": "negation_post", "after": 20}]
+    },
+    {
+      "id": "SECRECY_WITH_CODE_OR_MONEY",
+      "category": "HIGH",
+      "reason": "Tells you to keep it secret while asking for a code or money.",
+      "playbook": "isolation",
+      "fp_limit": 0.02,
+      "all": [{"lex": "secrecy"}, {"any": [{"lex": "otp_word"}, {"lex": "transfer_verb"}, {"lex": "safe_account"}, {"lex": "money_need"}]}],
+      "window": 160
+    },
+    {
+      "id": "SAFE_ACCOUNT_TRANSFER",
+      "category": "CRITICAL",
+      "reason": "Asks you to move money to a 'safe account'. No bank or agency does this.",
+      "playbook": "safe-account",
+      "fp_limit": 0.02,
+      "all": [{"lex": "safe_account"}, {"lex": "transfer_verb"}],
+      "window": 160,
+      "none_near": [{"lex": "negation", "before": 60}, {"lex": "negation_post", "after": 20}]
+    },
+    {
+      "id": "AUTHORITY_THREAT_PAYMENT",
+      "category": "CRITICAL",
+      "reason": "Claims to be police, court or an agency, threatens you, and asks for money.",
+      "playbook": "authority-impersonation",
+      "fp_limit": 0.02,
+      "all": [{"lex": "authority"}, {"lex": "legal_threat"}, {"any": [{"lex": "transfer_verb"}, {"lex": "safe_account"}]}],
+      "window": 220,
+      "none_near": [{"lex": "negation", "before": 60}, {"lex": "negation_post", "after": 20}]
+    },
+    {
+      "id": "AUTHORITY_THREAT",
+      "category": "HIGH",
+      "reason": "Claims to be police, court or an agency and threatens arrest or legal action.",
+      "playbook": "authority-impersonation",
+      "fp_limit": 0.02,
+      "all": [{"lex": "authority"}, {"lex": "legal_threat"}],
+      "window": 160,
+      "none_near": [{"lex": "negation", "before": 60}, {"lex": "negation_post", "after": 20}]
+    },
+    {
+      "id": "ACCOUNT_THREAT_LINK",
+      "category": "HIGH",
+      "reason": "Says your account has a problem and sends a link. Malaysian banks do not send links by SMS.",
+      "playbook": "bank-phishing",
+      "fp_limit": 0.02,
+      "all": [{"lex": "account_threat"}, {"feature": "url"}],
+      "window": 200
+    },
+    {
+      "id": "BANK_LINK",
+      "category": "ELEVATED",
+      "reason": "Mentions a bank and contains a link. Malaysian banks do not send links by SMS.",
+      "playbook": "bank-phishing",
+      "fp_limit": 0.02,
+      "all": [{"lex": "bank_word"}, {"feature": "url"}],
+      "window": 200
+    },
+    {
+      "id": "APK_LINK",
+      "category": "HIGH",
+      "reason": "Links straight to an app file (.apk). Installing apps from messages can give scammers control of your phone.",
+      "playbook": "malicious-app",
+      "fp_limit": 0.02,
+      "all": [{"feature": "url_apk"}]
+    },
+    {
+      "id": "INSTALL_LURE",
+      "category": "ELEVATED",
+      "reason": "Asks you to download or install something from a link.",
+      "playbook": "malicious-app",
+      "fp_limit": 0.02,
+      "all": [{"lex": "install_lure"}, {"feature": "url"}, {"any": [{"lex": "authority"}, {"lex": "bank_word"}, {"lex": "parcel"}, {"lex": "prize"}, {"lex": "account_threat"}]}],
+      "window": 220
+    },
+    {
+      "id": "URL_USERINFO",
+      "category": "HIGH",
+      "reason": "The link hides its real address: everything before the @ is decoration, and the link really opens the site written after it.",
+      "playbook": "phishing-link",
+      "fp_limit": 0.02,
+      "all": [{"feature": "url_userinfo"}]
+    },
+    {
+      "id": "RISKY_LINK_HOST",
+      "category": "ELEVATED",
+      "reason": "The link uses a raw IP address or look-alike letters instead of a normal web address.",
+      "playbook": "phishing-link",
+      "fp_limit": 0.02,
+      "all": [{"any": [{"feature": "url_ip"}, {"feature": "url_punycode"}]}]
+    },
+    {
+      "id": "SHORT_LINK_WITH_LURE",
+      "category": "ELEVATED",
+      "reason": "A shortened link hides where it goes, and the message pushes urgency, a prize, a parcel or your account.",
+      "playbook": "phishing-link",
+      "fp_limit": 0.02,
+      "all": [{"feature": "url_shortener"}, {"any": [{"lex": "urgency"}, {"lex": "account_threat"}, {"lex": "prize"}, {"lex": "bank_word"}, {"lex": "parcel"}, {"lex": "fee"}]}],
+      "window": 220
+    },
+    {
+      "id": "SHORT_LINK",
+      "category": "CAUTION",
+      "reason": "A shortened link hides where it goes. JAGA never opens it.",
+      "playbook": "phishing-link",
+      "fp_limit": 0.05,
+      "all": [{"feature": "url_shortener"}]
+    },
+    {
+      "id": "TRANSFER_TO_ACCOUNT_URGENT",
+      "category": "HIGH",
+      "reason": "Pushes you to transfer money to an account number quickly.",
+      "playbook": "payment-pressure",
+      "fp_limit": 0.02,
+      "all": [{"lex": "transfer_verb"}, {"feature": "account_number"}, {"lex": "urgency_strong"}],
+      "window": 160,
+      "none_near": [{"lex": "negation", "before": 60}, {"lex": "negation_post", "after": 20}]
+    },
+    {
+      "id": "FAMILY_NEW_NUMBER_MONEY",
+      "category": "HIGH",
+      "reason": "Someone says they have a new number and asks for money. Call the person on their old, saved number first.",
+      "playbook": "family-emergency-from-a-new-number",
+      "fp_limit": 0.02,
+      "all": [{"lex": "new_number"}, {"any": [{"lex": "money_need"}, {"lex": "transfer_verb"}]}],
+      "window": 240
+    },
+    {
+      "id": "NEW_NUMBER",
+      "category": "CAUTION",
+      "reason": "Someone says they have a new number. Check with them on their old number.",
+      "playbook": "family-emergency-from-a-new-number",
+      "fp_limit": 0.05,
+      "all": [{"lex": "new_number"}]
+    },
+    {
+      "id": "PRIZE_WITH_FEE_OR_LINK",
+      "category": "ELEVATED",
+      "reason": "Says you won something but wants a fee, a payment or a click first.",
+      "playbook": "prize-scam",
+      "fp_limit": 0.02,
+      "all": [{"lex": "prize"}, {"any": [{"lex": "fee"}, {"lex": "transfer_verb"}, {"feature": "url"}]}],
+      "window": 220
+    },
+    {
+      "id": "PARCEL_FEE_LINK",
+      "category": "ELEVATED",
+      "reason": "Says a parcel is waiting and asks for a fee through a link.",
+      "playbook": "parcel-scam",
+      "fp_limit": 0.02,
+      "all": [{"lex": "parcel"}, {"lex": "fee"}, {"feature": "url"}],
+      "window": 220
+    },
+    {
+      "id": "JOB_LURE",
+      "category": "ELEVATED",
+      "reason": "Offers easy part-time pay and asks you to make contact. A common task-scam opening.",
+      "playbook": "job-task-scam",
+      "fp_limit": 0.02,
+      "all": [{"lex": "job"}, {"any": [{"feature": "amount"}, {"feature": "phone_mobile"}, {"feature": "url"}, {"lex": "callback"}]}],
+      "window": 220
+    },
+    {
+      "id": "GUARANTEED_RETURN",
+      "category": "ELEVATED",
+      "reason": "Promises guaranteed or risk-free returns. Real investments never do.",
+      "playbook": "investment-scam",
+      "fp_limit": 0.02,
+      "all": [{"lex": "guaranteed_return"}]
+    },
+    {
+      "id": "OFFICIAL_ON_MOBILE_NUMBER",
+      "category": "ELEVATED",
+      "reason": "Claims to be a bank or agency but gives a personal mobile number to call.",
+      "playbook": "callback-scam",
+      "fp_limit": 0.02,
+      "all": [{"any": [{"lex": "authority"}, {"lex": "bank_word"}]}, {"lex": "callback"}, {"feature": "phone_mobile"}],
+      "window": 200
+    },
+    {
+      "id": "FAKE_JAGA_LABEL",
+      "category": "ELEVATED",
+      "reason": "The message contains a tag that pretends to come from JAGA. JAGA never adds text to your messages; its own notes appear outside the message.",
+      "playbook": "authority-impersonation",
+      "fp_limit": 0.02,
+      "all": [{"feature": "fake_jaga_label"}]
+    }
+  ],
+  "detectors": {
+    "shorteners": ["bit.ly", "bitly.com", "tinyurl.com", "t.co", "goo.gl", "s.id", "cutt.ly", "is.gd", "rb.gy", "shorturl.at", "tiny.cc", "ow.ly", "rebrand.ly", "t.ly", "v.gd", "shorturl.asia", "short.gy", "u.to"],
+    "url_tlds": ["com", "my", "net", "org", "info", "xyz", "top", "link", "site", "online", "app", "cc", "io", "co", "ly", "gl", "me", "shop", "vip", "club", "id", "at", "gd", "to", "in", "sg", "biz", "live", "click", "icu", "buzz", "tk", "ml", "ga", "cf", "gq", "asia", "gy", "cn", "hk"],
+    "otp_keywords": ["otp", "tac", "code", "kod", "pin", "验证码", "驗證碼"],
+    "sms_speak": {
+      "pls": "please", "plz": "please", "pleaz": "please", "u": "you", "ur": "your", "tq": "thank you", "ty": "thank you",
+      "msg": "message", "acc": "account", "acct": "account", "bnk": "bank", "immed": "immediately", "txt": "text", "nmbr": "number",
+      "yg": "yang", "utk": "untuk", "dgn": "dengan", "sy": "saya", "blh": "boleh", "skrg": "sekarang", "cpt": "cepat",
+      "sgt": "sangat", "akn": "akan", "dlm": "dalam", "tdk": "tidak", "jgn": "jangan", "kpd": "kepada", "drpd": "daripada", "hrs": "hours"
+    }
+  }
+}
