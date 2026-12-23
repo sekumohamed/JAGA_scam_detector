@@ -1,0 +1,1 @@
+# JAGA_scam_detector
