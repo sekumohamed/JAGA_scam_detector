@@ -1,4 +1,6 @@
-import { api } from '../bridge'
+import { api, platform } from '../bridge'
+import { SendToWebButton } from './PhoneLink'
+import { LanguageCard } from './LanguageCard'
 import type { AnalysisResult, Category, EventDetail, RuleInfo, Span } from '../types'
 import { Card, CATEGORY_TITLE, CategoryChip, fmtTime, go, Header, Highlighted, MaskLegend } from '../ui'
 
@@ -20,7 +22,7 @@ export function AlertBody({ category, rules, masked, evidence, signals, eventId,
         <CategoryChip category={category} />
         <h2>{category ? CATEGORY_TITLE[category] : 'Not checked'}</h2>
         {simulated && <p className="tag">[ SIMULATION · RECORDED DEMO ]</p>}
-        <p className="fine">Range: not shown yet. This prototype uses rules only; the uncertainty range comes with the classifier (Phase 4).</p>
+        <p className="fine">Rules-only result. No uncertainty range yet: that needs the AI second opinion, which is off until it is tested on real messages.</p>
       </section>
 
       <Card>
@@ -37,6 +39,7 @@ export function AlertBody({ category, rules, masked, evidence, signals, eventId,
           <MaskLegend />
         </Card>
       )}
+      {masked !== null && <LanguageCard masked={masked} />}
 
       <Card>
         <h3>What to do now</h3>
@@ -47,6 +50,7 @@ export function AlertBody({ category, rules, masked, evidence, signals, eventId,
         {strong
           ? <button className="btn btn-primary" onClick={() => go('transfer')}>Before you transfer →</button>
           : <button className="btn" onClick={() => go('transfer')}>Before you transfer</button>}
+        {eventId !== undefined && platform === 'android' && <SendToWebButton id={eventId} />}
         {eventId !== undefined && <button className="btn btn-ghost" onClick={() => go(`receipt/${eventId}`)}>Privacy Receipt for this message</button>}
       </Card>
     </>

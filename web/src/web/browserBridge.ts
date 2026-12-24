@@ -8,6 +8,7 @@ import spec from '../../../rules/spec/jaga-rules.json'
 import { Analyzer, type Analysis, type RulesSpec } from '../analysis/analyzer'
 import type { Native } from '../bridge'
 import { clearAll, kvGetAll, kvPut, netAdd, netAll, openDb, type NetEntry } from './db'
+import { b64url, fromB64url, keyId, openEnvelope, pairCode, pairLink } from './handoff'
 
 const MAX_TEXT = 2000
 const DRILLS_PER_HOUR = 12
@@ -29,10 +30,14 @@ interface WebEvent {
   evidence: [number, number, string][]
   signals: [number, number, string][]
   features: string[]
+  /** set when the phone app handed this message over (TBD-22) */
+  phoneId?: number
+  phoneCategory?: string | null
 }
 interface DrillSession { id: number; started: number; ended: number | null; scenario: string; lang: string; outcome: string | null; log: unknown }
 
 const SOURCES: Record<string, string> = { paste: 'Pasted', share: 'Shared to JAGA', demo: 'Demo sample' }
+const PAIR_WINDOW = 10 * 60_000 // a pairing must be confirmed on the phone within 10 minutes
 
 export async function browserBridge(): Promise<Native> {
   const analyzer = new Analyzer(spec as unknown as RulesSpec)
@@ -67,6 +72,15 @@ export async function browserBridge(): Promise<Native> {
     networkCalls: netlog.filter((n) => n.at >= since).map((n) => ({ at: n.at, host: n.host, purpose: `${n.purpose} (${n.path}, by the ${n.by})`, bytesOut: n.bytesOut, bytesIn: n.bytesIn, ok: n.ok })),
     exports: [], expiry: null,
   })
+
+  const pairedKey = (): Uint8Array | null => {
+    const k = settings.handoffKey
+    return typeof k === 'string' && settings.handoffConfirmed ? fromB64url(k) : null
+  }
+  const pendingKey = (): Uint8Array | null => {
+    const k = settings.handoffKey
+    return typeof k === 'string' && !settings.handoffConfirmed && Date.now() - Number(settings.handoffAt ?? 0) < PAIR_WINDOW ? fromB64url(k) : null
+  }
 
   return {
     status: () => {
@@ -124,6 +138,51 @@ export async function browserBridge(): Promise<Native> {
       events = [e, ...events].slice(0, MAX_EVENTS)
       save('events', events)
       return ok({ id: e.id })
+    },
+    // ---------------- phone app hand-off (TBD-22) ----------------
+    handoffStatus: () => {
+      const k = pairedKey() ?? pendingKey()
+      return JSON.stringify({
+        paired: !!pairedKey(), pending: !pairedKey() && !!pendingKey(), pairedAt: settings.handoffConfirmed ?? null,
+        code: k ? pairCode(k) : null, keyId: k ? keyId(k) : null,
+        received: events.filter((e) => e.phoneId !== undefined).length,
+      })
+    },
+    handoffPair: () => {
+      const key = crypto.getRandomValues(new Uint8Array(32))
+      settings = { ...settings, handoffKey: b64url(key), handoffAt: Date.now(), handoffConfirmed: null }
+      save('settings', settings)
+      return ok({ code: pairCode(key), link: pairLink(key) })
+    },
+    handoffUnpair: () => {
+      const { handoffKey: _k, handoffAt: _a, handoffConfirmed: _c, ...rest } = settings
+      settings = rest
+      save('settings', settings)
+      return ok()
+    },
+    handoffImport: (text: string) => {
+      // the first envelope signed with a just-made key completes the pairing
+      const key = pairedKey() ?? pendingKey()
+      const r = openEnvelope(text, key)
+      if (!r.ok) return err(r.error)
+      if (!settings.handoffConfirmed) { settings = { ...settings, handoffConfirmed: Date.now() }; save('settings', settings) }
+      let added = 0, skipped = 0, differ = 0, firstId: number | null = null
+      for (const h of [...r.events].sort((a, b) => a.at - b.at)) {
+        if (events.some((e) => e.phoneId === h.id)) { skipped++; continue }
+        const a = analyzer.evaluate({ masked: h.masked, features: h.features, spans: h.spans })
+        if (h.phoneCategory && h.phoneCategory !== a.category) differ++
+        const e: WebEvent = {
+          id: (events[0]?.id ?? 0) + 1, app: `${h.app} · from phone`, receiveTime: h.at, entryTime: h.at,
+          state: 'NEW', status: 'DONE', length: [...h.masked].length, category: a.category, rules: a.rules,
+          alerted: false, demo: h.app === 'Demo', masked: a.masked, evidence: a.evidence, signals: a.signals, features: a.features,
+          phoneId: h.id, phoneCategory: h.phoneCategory,
+        }
+        events = [e, ...events].slice(0, MAX_EVENTS)
+        firstId = e.id
+        added++
+      }
+      if (added) save('events', events)
+      return ok({ added, skipped, differ, id: added === 1 ? firstId : null })
     },
     drillCanStart: () => {
       const n = drills.filter((d) => d.started > Date.now() - 3_600_000).length

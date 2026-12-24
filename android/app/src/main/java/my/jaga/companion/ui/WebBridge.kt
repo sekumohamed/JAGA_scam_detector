@@ -17,6 +17,9 @@ import my.jaga.companion.capture.JagaListenerService
 import my.jaga.companion.capture.JagaStore
 import my.jaga.companion.gate.CaptureState
 import my.jaga.companion.gate.EventStatus
+import my.jaga.companion.handoff.AutoSync
+import my.jaga.companion.handoff.HandOff
+import my.jaga.companion.handoff.Sender
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -118,6 +121,7 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
             "battery" -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
             "alerts" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
             "basic" -> Intent(activity, StatusActivity::class.java)
+            "webapp" -> Intent(Intent.ACTION_VIEW, Uri.parse(HandOff.WEB_APP_URL))
             else -> return err("unknown")
         }
         activity.runOnUiThread { runCatching { activity.startActivity(intent) } }
@@ -205,8 +209,69 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
                         .put("bytesOut", c.bytesOut).put("bytesIn", c.bytesIn).put("ok", c.ok))
                 }
             })
-            .put("exports", JSONArray()) // Evidence Pack export is not built yet (PRV-10, Phase 6)
+            // hand-offs to the JAGA web app on this phone (masked copies only, TBD-22)
+            .put("exports", JSONArray().apply {
+                val log = runCatching { JSONArray(store.setting(JagaStore.K_HANDOFF_LOG) ?: "[]") }.getOrDefault(JSONArray())
+                for (i in 0 until log.length()) log.optJSONObject(i)?.takeIf { it.optLong("at") >= since }?.let { put(it) }
+            })
             .put("expiry", JSONObject.NULL) // no automatic expiry yet: kept until "Delete all JAGA data"
+    }
+
+    // ---------------- hand-off to the JAGA web app (TBD-22) ----------------
+
+    private fun handoffKey(): ByteArray? = AutoSync.key(store)
+
+    @JavascriptInterface
+    fun handoffStatus(): String {
+        val key = handoffKey()
+        return JSONObject()
+            .put("paired", key != null)
+            .put("pairedAt", store.longSetting(JagaStore.K_HANDOFF_AT) ?: JSONObject.NULL)
+            .put("code", key?.let { HandOff.pairCode(it) } ?: JSONObject.NULL)
+            .put("keyId", key?.let { HandOff.keyId(it) } ?: JSONObject.NULL)
+            .put("unsent", AutoSync.pending(store))
+            .put("auto", AutoSync.enabled(store))
+            .put("webAppInstalled", Sender.installedWebApp(activity) != null)
+            .put("webAppUrl", HandOff.WEB_APP_URL)
+            .toString()
+    }
+
+    @JavascriptInterface
+    fun handoffUnpair(): String {
+        store.removeSettings(listOf(JagaStore.K_HANDOFF_KEY, JagaStore.K_HANDOFF_AT, JagaStore.K_HANDOFF_UPTO, JagaStore.K_HANDOFF_AUTO))
+        return ok()
+    }
+
+    /** [what]: "new" (every checked message not sent yet, up to 50) or one event id. */
+    @JavascriptInterface
+    fun handoffSend(what: String): String = try { handoffSendInner(what) } catch (e: Exception) {
+        android.util.Log.w("JagaHandOff", "send failed: ${e.javaClass.simpleName}")
+        err("failed")
+    }
+
+    private fun handoffSendInner(what: String): String {
+        val key = handoffKey() ?: return err("not_paired")
+        if (what == "new") return AutoSync.sendPending(activity, store).toString()
+        val rows = listOfNotNull(what.toLongOrNull()?.let { store.event(it) }
+            ?.takeIf { it.extracted != null && it.id > (store.longSetting(JagaStore.K_NAMEMASK_FROM) ?: Long.MAX_VALUE) })
+        if (rows.isEmpty()) return JSONObject().put("ok", true).put("sent", 0).toString()
+        val items = rows.map { r ->
+            val ex = JSONObject(r.extracted!!)
+            HandOff.Item(r.id, HandOff.appName(r.pkg, r.demo), r.receiveTime, ex.getString("m"), ex.getJSONArray("s"), r.category)
+        }
+        val via = Sender.send(activity, HandOff.envelope(key, items, System.currentTimeMillis())) ?: return err("no_web_app")
+        Sender.log(store, items.size, via)
+        return JSONObject().put("ok", true).put("sent", items.size).put("via", via).toString()
+    }
+
+    /** One-time switch: send automatically from now on. Turning it on sends what is waiting now. */
+    @JavascriptInterface
+    fun handoffAuto(on: Boolean): String {
+        if (handoffKey() == null) return err("not_paired")
+        AutoSync.setEnabled(store, on)
+        if (!on) return ok()
+        val r = if (AutoSync.pending(store) > 0) AutoSync.sendPending(activity, store) else JSONObject().put("ok", true).put("sent", 0)
+        return r.toString()
     }
 
     // ---------------- analysis for the drill coach (REQ-DRL-03) ----------------

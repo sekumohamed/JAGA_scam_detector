@@ -35,7 +35,7 @@ h1, h2, h3, h4 { margin: 0 0 8px; line-height: 1.25; }
 h3 { font-size: 17px; }
 p { margin: 0 0 8px; }
 
-.app { max-width: 640px; margin: 0 auto; padding: 0 14px 96px; }
+.app { max-width: 640px; margin: 0 auto; padding: 0 14px calc(96px + var(--sab)); }
 .app-drill { padding-bottom: 32px; }
 .pad { padding: 0 4px; }
 .col { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
@@ -220,12 +220,12 @@ mark.ev { background: rgba(251, 191, 36, .28); color: #fff3cf; border-radius: 4p
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   display: flex; justify-content: space-around;
   background: rgba(10, 15, 20, .96); border-top: 1px solid var(--line);
-  padding: 6px 4px 8px;
+  padding: 6px max(4px, var(--sar)) calc(8px + var(--sab)) max(4px, var(--sal));
 }
 .bottom a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); min-width: 56px; padding: 4px; border-radius: 10px; }
 .bottom a.on { color: var(--accent); }
 
-.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--card2); border: 1px solid var(--accent); padding: 10px 16px; border-radius: 12px; max-width: 90vw; z-index: 20; }
+.toast { position: fixed; left: 50%; bottom: calc(84px + var(--sab)); transform: translateX(-50%); background: var(--card2); border: 1px solid var(--accent); padding: 10px 16px; border-radius: 12px; max-width: 90vw; z-index: 20; }
 
 @media (min-width: 560px) {
   .rc-row { grid-template-columns: 180px 1fr; gap: 12px; }
@@ -254,3 +254,20 @@ mark.ev { background: rgba(251, 191, 36, .28); color: #fff3cf; border-radius: 4p
 /* JAGA's own placeholders (TBD-24): never plain text, so a sender cannot fake one */
 .jtag { display: inline-block; font-size: .72em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; line-height: 1.5; padding: 0 6px; margin: 0 1px; border: 1.5px dashed var(--accent2); border-radius: 6px; color: var(--accent2); background: transparent; vertical-align: .08em; white-space: nowrap; }
 .jtag::before { content: "\2022 "; }
+.code { font-size: 1.35em; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
+
+/* Safe areas. In the installed web app they come from the browser (viewport-fit=cover). In the phone
+   app the native frame already keeps the page clear of the system bars, so they are zero there
+   (newer Android WebViews also report them, which would count the bars twice). */
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
+html.native { --sat: 0px; --sab: 0px; --sal: 0px; --sar: 0px; }
+
+/* Installed web app drawn edge to edge (viewport-fit=cover): keep clear of the status bar, the
+   navigation buttons or gesture bar, and cutouts. In the phone app the frame already does this. */
+body { padding-top: var(--sat); padding-left: var(--sal); padding-right: var(--sar); }
+
+/* language support tier (REQ-ML-15): text, not colour alone, carries the meaning */
+.tier { display: inline-block; padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--line); font-size: 13px; }
+.tier-supported { border-style: solid; border-color: var(--ok); color: var(--ok); }
+.tier-experimental { border-color: var(--warn, #f5b400); }
+.tier-unsupported { color: var(--muted); }

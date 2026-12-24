@@ -356,6 +356,23 @@ class JagaStore private constructor(context: Context) :
         finally { db.endTransaction() }
     }
 
+    fun removeSettings(keys: Collection<String>) {
+        val db = writableDatabase
+        keys.forEach { db.delete("settings", "k=?", arrayOf(it)) }
+    }
+
+    /** Checked events (with a masked copy) after [afterId], oldest first: what a hand-off may send. */
+    fun handoffCandidates(afterId: Long, limit: Int): List<EventRow> =
+        readableDatabase.rawQuery("SELECT $eventCols FROM events WHERE extracted IS NOT NULL AND id>? ORDER BY id ASC LIMIT ?",
+            arrayOf(afterId.toString(), limit.toString())).use { c -> buildList { while (c.moveToNext()) add(row(c)) } }
+
+    fun maxEventId(): Long =
+        readableDatabase.rawQuery("SELECT COALESCE(MAX(id), 0) FROM events", null).use { it.moveToFirst(); it.getLong(0) }
+
+    fun countHandoffCandidates(afterId: Long): Int =
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM events WHERE extracted IS NOT NULL AND id>?", arrayOf(afterId.toString()))
+            .use { it.moveToFirst(); it.getInt(0) }
+
     fun setting(k: String): String? =
         readableDatabase.rawQuery("SELECT v FROM settings WHERE k=?", arrayOf(k)).use {
             if (it.moveToFirst()) it.getString(0) else null
@@ -386,6 +403,12 @@ class JagaStore private constructor(context: Context) :
         const val K_CLOCK_CHANGED = "clock_changed_at"
         const val K_DEMO = "demo_mode"
         const val K_UI_LANG = "ui_lang"
+        const val K_HANDOFF_KEY = "handoff_key"
+        const val K_HANDOFF_AT = "handoff_paired_at"
+        const val K_HANDOFF_UPTO = "handoff_sent_upto"
+        const val K_HANDOFF_LOG = "handoff_log"
+        const val K_NAMEMASK_FROM = "namemask_from_id"
+        const val K_HANDOFF_AUTO = "handoff_auto"
 
         @Volatile private var instance: JagaStore? = null
         fun get(context: Context): JagaStore =

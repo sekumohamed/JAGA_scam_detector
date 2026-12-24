@@ -13,6 +13,13 @@
 
     <!-- Package visibility, so the enable screen can list only the supported apps that are installed. -->
     <queries>
+        <!-- to find the installed JAGA web app (hand-off, TBD-22). It accepts links to its own site
+             only, so it is visible only through this exact address (HandOff.WEB_APP_URL). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" android:host="sekumohamed.github.io" android:path="/JAGA_scam_detector/" />
+        </intent>
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />
         <package android:name="com.google.android.apps.messaging" />
@@ -30,12 +37,48 @@
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
         <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
 
+        <!-- One JAGA icon (owner, 24 Dec 2026): the web app is the only icon. The phone app has no
+             launcher entry; the web app opens its setup with jaga://setup (a tap in Settings). -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="jaga" android:host="setup" />
+            </intent-filter>
+        </activity>
+
+        <!-- Pairing with the JAGA web app (TBD-22): only shows a confirm dialog; stores nothing until Pair -->
+        <activity
+            android:name=".handoff.PairActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="jaga" android:host="pair" />
+            </intent-filter>
+        </activity>
+
+        <!-- Automatic sending (owner, 24 Dec): forwards waiting masked messages, then shows the web app.
+             jaga://sync is the web app's "Get messages from phone" button. -->
+        <activity
+            android:name=".handoff.SyncActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="jaga" android:host="sync" />
             </intent-filter>
         </activity>
 

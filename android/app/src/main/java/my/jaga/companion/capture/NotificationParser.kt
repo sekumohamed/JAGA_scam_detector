@@ -39,12 +39,14 @@ object NotificationParser {
         val messages = parcelableArray(extras, Notification.EXTRA_MESSAGES)
             ?: return Parsed.Unsupported("no ${Notification.EXTRA_MESSAGES}")
 
+        val group = extras.getBoolean(KEY_IS_GROUP, false)
         val entries = messages.mapNotNull { p ->
             val b = p as? Bundle ?: return@mapNotNull null
+            val label = senderLabel(b) // read here, used for TBD-10 masking, then dropped
             Entry(
                 time = if (b.containsKey(KEY_TIME)) b.getLong(KEY_TIME) else null,
-                text = b.getCharSequence(KEY_TEXT),
-                senderType = senderType(b),
+                text = NameMask.apply(b.getCharSequence(KEY_TEXT), label, group),
+                senderType = senderType(label),
             )
         }
         if (entries.isEmpty()) return Parsed.Unsupported("empty message list")
@@ -52,10 +54,11 @@ object NotificationParser {
     }
 
     /** D8: keep only the type of sender. The label or number itself is read here and dropped. */
-    private fun senderType(b: Bundle): SenderType {
-        val label: CharSequence? = b.getCharSequence(KEY_SENDER)
-            ?: if (Build.VERSION.SDK_INT >= 28) personName(b) else null
-        val s = label?.toString()?.trim().orEmpty()
+    private fun senderLabel(b: Bundle): String? =
+        (b.getCharSequence(KEY_SENDER) ?: if (Build.VERSION.SDK_INT >= 28) personName(b) else null)?.toString()
+
+    private fun senderType(label: String?): SenderType {
+        val s = label?.trim().orEmpty()
         if (s.isEmpty()) return SenderType.UNKNOWN
         val digits = s.count { it.isDigit() }
         val phoneish = s.all { it.isDigit() || it in "+-() " }
@@ -84,4 +87,5 @@ object NotificationParser {
     private const val KEY_TIME = "time"
     private const val KEY_SENDER = "sender"
     private const val KEY_SENDER_PERSON = "sender_person"
+    private const val KEY_IS_GROUP = "android.isGroupConversation"
 }

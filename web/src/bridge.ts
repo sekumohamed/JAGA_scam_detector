@@ -26,6 +26,13 @@ export interface Native {
   drillSessions(limit: number): string
   /** Analyse a pasted or shared message and keep the masked result in history (browser only). */
   check?(text: string, source: string): string
+  /** Phone app -> web app hand-off (TBD-22). Web: pair, import. Android: pair status, send. */
+  handoffStatus?(): string
+  handoffPair?(): string
+  handoffUnpair?(): string
+  handoffImport?(text: string): string
+  handoffSend?(what: string): string
+  handoffAuto?(on: boolean): string
 }
 
 declare global {
@@ -53,6 +60,21 @@ function call<T>(f: (n: Native) => string): T {
 
 export interface Result { ok: boolean; error?: string }
 
+export interface HandoffStatus {
+  paired: boolean
+  pending?: boolean
+  pairedAt: number | null
+  code: string | null
+  keyId: string | null
+  /** web: messages received from the phone; android: messages not sent yet */
+  received?: number
+  unsent?: number
+  webAppInstalled?: boolean
+  /** android: send automatically whenever JAGA is opened */
+  auto?: boolean
+  webAppUrl?: string
+}
+
 export const api = {
   status: () => call<Status>(n => n.status()),
   setApps: (pkgs: string[]) => call<Result>(n => n.setApps(JSON.stringify(pkgs))),
@@ -61,7 +83,7 @@ export const api = {
   wipe: () => call<Result>(n => n.wipe()),
   setDemoMode: (on: boolean) => call<Result>(n => n.setDemoMode(on)),
   setLanguage: (lang: string) => call<Result>(n => n.setLanguage(lang)),
-  open: (target: 'access' | 'appinfo' | 'battery' | 'alerts' | 'basic') => call<Result>(n => n.open(target)),
+  open: (target: 'access' | 'appinfo' | 'battery' | 'alerts' | 'basic' | 'webapp') => call<Result>(n => n.open(target)),
   requestAlerts: () => call<Result>(n => n.requestAlerts()),
   events: (limit: number, demo = false) => call<EventRow[]>(n => n.events(limit, demo)),
   event: (id: number) => call<EventDetail & Partial<Result>>(n => n.event(id)),
@@ -72,6 +94,13 @@ export const api = {
   drillSave: (session: object) => call<Result>(n => n.drillSave(JSON.stringify(session))),
   drillSessions: (limit: number) => call<DrillRow[]>(n => n.drillSessions(limit)),
   check: (text: string, source: 'paste' | 'share' | 'demo') => call<Result & { id?: number }>(n => n.check!(text, source)),
+  handoffStatus: () => native?.handoffStatus ? call<HandoffStatus>(n => n.handoffStatus!()) : null,
+  handoffPair: () => call<Result & { code?: string; link?: string }>(n => n.handoffPair!()),
+  handoffUnpair: () => call<Result>(n => n.handoffUnpair!()),
+  handoffImport: (text: string) => call<Result & { added?: number; skipped?: number; differ?: number; id?: number | null }>(n => n.handoffImport!(text)),
+  /** Android: 'new' sends every message not sent yet; a number sends that one message. */
+  handoffSend: (what: 'new' | number) => call<Result & { sent?: number; via?: string }>(n => n.handoffSend!(String(what))),
+  handoffAuto: (on: boolean) => call<Result & { sent?: number; shortcut?: boolean }>(n => n.handoffAuto!(on)),
 }
 
 // ---- events from the phone (enable result, pause, wipe, app resumed) ----

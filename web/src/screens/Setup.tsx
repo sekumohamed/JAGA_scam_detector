@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
+import { AndroidWebAppCard, WebPhoneCard } from './PhoneLink'
 import { api, onNative } from '../bridge'
 import { Card, fmtTime, Header, Toast, usePoll } from '../ui'
 import { protectionState } from './Home'
@@ -69,10 +70,7 @@ export function Setup() {
         <p className={s.offlineReady ? 'ok' : 'muted'}>{s.offlineReady ? 'Ready to work offline.' : 'Not cached yet. Reload once while online to make JAGA work offline.'}</p>
         <p className="muted">{s.installed ? 'Installed as an app.' : 'To install: open the browser menu and choose Install app or Add to Home screen. On Android this also adds JAGA to the Share menu.'}</p>
       </Card>
-      <Card>
-        <h3>Automatic checking (optional Android companion)</h3>
-        <p className="muted">To check new SMS and WhatsApp messages without copying them, the JAGA Android companion can read message notifications on the phone and warn you there. It is a separate prototype app, installed by hand; see the project's notes. This web app works without it.</p>
-      </Card>
+      <WebPhoneCard />
       <Card>
         <h3>Demo mode</h3>
         <p className="muted">For a live demo: messages you check go to the demo log, out of your history and counts.</p>
@@ -167,6 +165,8 @@ export function Setup() {
         </details>
         <button className="btn btn-ghost" onClick={() => api.open('basic')}>Open the basic status screen</button>
       </Card>
+
+      <AndroidWebAppCard toast={say} />
 
       {wipeCard("This turns protection off and deletes the app list, history, drill sessions, counters and this phone's JAGA key.")}
       <Toast text={toast} />

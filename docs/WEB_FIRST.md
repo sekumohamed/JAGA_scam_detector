@@ -85,10 +85,63 @@ options, safest first:
 | D. Local web server on the phone | The APK serves results on `localhost` | No | **Yes** | Masked | Any app on the phone could read it (this is why D6 chose a WebView). **Rejected.** |
 | E. Cloud relay | Both talk to a server | **Yes** | No | Masked | Breaks local-only by default. Phase 6 only, with per-use consent. **Rejected for now.** |
 
-**Recommendation:** ship A for the hackathon (no new code, nothing to attack). Build B only if the
-team wants one history, and only once the hosting origin is decided. B's rules: masked result
-only, HMAC-SHA256 with a key created by the APK and accepted in the web app once by the user,
-import can only add records (never edit or delete), and imported records are labelled.
+**Decision (24 Dec 2026, owner): B is built** (TBD-22), so what the APK catches reaches the web app.
+How it works, and how it differs from the B row above:
+
+- **Pairing, once.** In the web app's Settings, *Pair with the phone app* makes a random 32-byte key,
+  keeps it in IndexedDB, and shows six digits. *Open the JAGA phone app* passes the key to the APK
+  through an Android `intent://pair` link (a local app-to-app hand-over, not a web address; nothing
+  is sent to a server). The APK's pairing screen (`handoff/PairActivity.kt`) shows the same six
+  digits and stores the key only if the user taps **Pair**. It then sends an empty signed "hello",
+  which completes the pairing in the web app. The key is made by the web app, so a link from anyone
+  else cannot plant a key there; the phone app sends only to the web address built into it
+  (`HandOff.WEB_APP_URL`), so a pairing link cannot redirect hand-offs to another site.
+- **What crosses.** `JAGA-HANDOFF/2 <keyId>.<nonce>.<cipher>.<sig>`: the masked text and masked
+  feature spans the APK already stores for each checked message, the app name (WhatsApp, Messages),
+  the time and the APK's category. **Encrypted** (HMAC-SHA256 keystream from the pairing key, fresh
+  random nonce) and **signed** (HMAC-SHA256), so even if a hand-off ever reached a server it could
+  not be read there (`web/src/web/handoff.ts`, `android/.../handoff/HandOff.kt`). No raw text,
+  sender, phone number, chat title or group name. Up to 50 messages per hand-off.
+- **Other people's names (TBD-10, 24 Dec 2026).** `capture/NameMask.kt` runs in memory before a
+  message is hashed, masked or stored: in group chats the leading "Name: " and the sending member's
+  name inside the text become "(name)" or are removed; in one-to-one chats a leading "Name: " is
+  removed when it is the sender's name (a business name inside the text is kept, it is a scam
+  signal). Messages stored before this fix are never handed off.
+- **How it crosses: the installed web app only.** The APK shares the hand-off straight to the
+  installed web app (a Chrome WebAPK for `HandOff.WEB_APP_URL`, explicit package, no share sheet).
+  The service worker keeps it in memory and the page takes it: it never appears in an address bar,
+  browser history or sync. **There is no link fallback**: if the web app is not installed, nothing is
+  sent and the APK asks the user to install it, and pairing also needs it installed. The web app
+  refuses hand-offs that arrive any other way.
+- **Automatic sending and one icon (owner, 24 Dec 2026: "one click at the beginning", then "one
+  web app icon").** The web app is the only JAGA icon on the phone. The phone app has no launcher
+  entry: the web app's Settings opens its setup (`jaga://setup`, a tap). Pairing turns on "Send to the
+  web app automatically". Waiting messages then go across with no Send step when the user taps a JAGA
+  alert (it opens the web app) or "Get messages from phone" on the web app's Home or History
+  (`jaga://sync`; Chrome needs a tap to open another app). Both go through `handoff/SyncActivity.kt`
+  (up to 50 per hand-off, never twice). Android does not let an app bring another app to the front in
+  the background, so messages arrive at the next tap, not instantly. Same content and privacy as
+  before; messages from before the name fix stay on the phone.
+- **What the web app does.** Checks the signature (wrong key, changed bytes, spans outside the
+  text: refused), skips messages it already has, **runs its own analysis on the masked copy**, and
+  adds the result to history labelled "WhatsApp · from phone" (or Messages). It never edits or
+  deletes anything. If its category differs from the phone's, it says so and shows its own.
+- **When.** Only when the user taps *Send to web app* on an alert, or *Send new messages to the web
+  app* in the APK's Settings. Android does not let an app open another app from the background, so
+  hand-offs cannot be fully automatic.
+- **Receipts.** The APK's Privacy Receipt lists every hand-off under Exports (time, how many, how
+  sent). The web app's receipt lists its own requests as before; a hand-off makes none.
+- **Tests.** `HandOffTest.kt` signs the masked copies of 50 golden cases with a fixed test key and
+  writes `rules/golden/handoff_vector.json`; `web/tests/handoff.test.ts` checks the web app accepts
+  it, refuses any change, and re-checks every message to the phone's category. `web/tests/e2e.mjs`
+  pairs, receives by share, refuses a hand-off in a link, skips duplicates and refuses a changed
+  hand-off in a real browser.
+- **Today's M31 test (24 Dec 2026), honestly.** Pairing worked. The pairing "hello" (no message, no
+  name: version, key id, time, empty list, signature) went by the old link fallback, so Chrome's
+  history on the M31 may hold that one link; it carries no personal data. The first message sent
+  started with a group member's first name ("Name: ..."); it was shared to the web app but did not
+  arrive (Android blocked the launch from the background), so no name was stored in the web app and
+  nothing reached GitHub. The phone still holds that masked copy, as before.
 
 ## 6. Requirement IDs
 

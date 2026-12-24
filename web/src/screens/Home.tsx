@@ -1,4 +1,5 @@
 import { api } from '../bridge'
+import { GetFromPhoneButton } from './PhoneLink'
 import type { Status } from '../types'
 import { Card, CategoryChip, fmtTime, go, Header, usePoll } from '../ui'
 
@@ -26,6 +27,7 @@ export function Home() {
   return (
     <>
       <Header />
+      {web && <GetFromPhoneButton />}
       <section className={`hero tone-${p.tone}`}>
         <p className="tag">[ {status.demoMode ? 'DEMO MODE' : 'SCAM CHECK'} ]</p>
         <h2 className="hero-title">Pause.<br /><span>Check.</span> Stay safe.</h2>

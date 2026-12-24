@@ -59,6 +59,12 @@ object Alerter {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val store = my.jaga.companion.capture.JagaStore.get(context)
+        val web = if (my.jaga.companion.handoff.AutoSync.key(store) != null) PendingIntent.getActivity(
+            context, 100000 + eventId.toInt(),
+            Intent(context, my.jaga.companion.handoff.SyncActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        ) else null
         val public = Notification.Builder(context, channel)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
             .setContentTitle("JAGA")
@@ -72,7 +78,7 @@ object Alerter {
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
             .setCategory(Notification.CATEGORY_RECOMMENDATION)
-            .setContentIntent(open)
+            .setContentIntent(web ?: open)
             .setAutoCancel(true)
             .build()
         nm.notify(eventId.toInt(), n)

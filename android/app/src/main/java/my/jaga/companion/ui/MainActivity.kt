@@ -31,6 +31,7 @@ class MainActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        my.jaga.companion.handoff.AutoSync.publishShortcuts(this)
         if (!bundleExists()) {
             startActivity(Intent(this, StatusActivity::class.java).putExtras(intent ?: Intent()))
             finish()
@@ -49,6 +50,7 @@ class MainActivity : Activity() {
             javaScriptCanOpenWindowsAutomatically = false
             mediaPlaybackRequiresUserGesture = true
             if (Build.VERSION.SDK_INT >= 26) safeBrowsingEnabled = false // only bundled pages load; no lookups
+            textZoom = (resources.configuration.fontScale * 100).toInt().coerceIn(85, 200) // follow the phone's text size setting
         }
         w.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse =
@@ -60,8 +62,11 @@ class MainActivity : Activity() {
         w.addJavascriptInterface(WebBridge(this, w), "JagaNative")
         window.statusBarColor = BG // deprecated, still needed on Android 8-14
         window.navigationBarColor = BG
-        setContentView(w)
-        insets(w)
+        // A WebView ignores its own padding, so it sits in a frame that takes the system-bar insets
+        // (status bar, 3-button or gesture navigation, cutout, keyboard). Re-applied on every change.
+        val frame = android.widget.FrameLayout(this).apply { setBackgroundColor(BG); addView(w) }
+        setContentView(frame)
+        insets(frame)
         w.loadUrl(START + route(intent))
     }
 
@@ -90,6 +95,7 @@ class MainActivity : Activity() {
 
     /** An alert tap opens that event (EXTRA_EVENT); otherwise the home screen. */
     private fun route(intent: Intent?): String {
+        if (intent?.action == ACTION_PHONE_SETTINGS || intent?.data?.host == "setup") return "#/setup"
         val id = intent?.getLongExtra(EXTRA_EVENT, -1L) ?: -1L
         if (id <= 0) return ""
         intent?.removeExtra(EXTRA_EVENT)
@@ -143,6 +149,7 @@ class MainActivity : Activity() {
 
     companion object {
         const val EXTRA_EVENT = "my.jaga.companion.EVENT"
+        const val ACTION_PHONE_SETTINGS = "my.jaga.companion.PHONE_SETTINGS"
         private const val HOST = "appassets.androidplatform.net"
         private const val START = "https://$HOST/web/index.html"
         private val BG = Color.rgb(0x0A, 0x0F, 0x14)

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { api } from '../bridge'
 import type { EventRow } from '../types'
 import { Card, CategoryChip, fmtTime, go, Header, usePoll } from '../ui'
+import { GetFromPhoneButton } from './PhoneLink'
+import { platform } from '../bridge'
 
 type Filter = 'all' | 'warnings' | 'quiet' | 'unchecked'
 
@@ -54,7 +56,8 @@ export function History() {
           <button key={k} className={filter === k ? 'on' : ''} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>
         ))}
       </div>
-      <p className="fine pad">Stored on this phone only. Each entry keeps a masked copy, never the original text.</p>
+      {platform === 'web' && <GetFromPhoneButton />}
+      <p className="fine pad">Stored on this {platform === 'web' ? 'device' : 'phone'} only. Each entry keeps a masked copy, never the original text.</p>
       <EventList rows={shown} empty={rows ? 'Nothing here yet.' : 'Loading…'} />
     </>
   )

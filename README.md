@@ -6,9 +6,16 @@ what to do next. Message text is never sent anywhere: the web app's content poli
 (`connect-src 'none'`) stops the page from opening any connection at all, and the Privacy Receipt
 lists every request the app made.
 
-JAGA is **web-first**. The web app is the product. An optional Android companion adds what a browser
-cannot do: it reads new WhatsApp and SMS notifications automatically and alerts on the phone. Both
-use the same screens and the same rules.
+**Try it:** https://sekumohamed.github.io/JAGA_scam_detector/ (works offline once opened; on Android,
+Chrome menu → Install app).
+
+JAGA is **web-first**. The web app is the product and the only JAGA icon on the phone. An optional
+Android companion ("phone protection", no icon of its own, set up from the web app's Settings) adds
+what a browser cannot do: it reads new WhatsApp and SMS notifications, checks them and alerts on the
+phone. Paired with the installed web app, it hands over what it checked when you tap a JAGA alert or
+"Get messages from phone": only the masked copy, with other people's names taken out, encrypted and
+signed, app to app on the same phone. No server, no link, nothing in browser history. Both use the
+same screens and the same rules.
 
 ## What is in this repository
 
@@ -19,7 +26,7 @@ use the same screens and the same rules.
 | `rules/` | The shared rules file (`spec/jaga-rules.json`), the golden test cases and expected results, the Scam Drill scripts, and the Before You Transfer checklist. Every analyser reads these files. |
 | `analysis/` | The Python reference analyser, its tests, the scripts that regenerate expected results, and the Phase 4 model pipeline (language ID, small classifier, conformal thresholds, encoder export). |
 | `data/` | The data schema and how training data is handled. No real messages are included. |
-| `docs/` | `WEB_FIRST.md` (architecture, privacy, the APK's role) and `LANGUAGE_SUPPORT.md`. |
+| `docs/` | `WEB_FIRST.md` (architecture, privacy, the APK's role, the phone → web hand-off) and `LANGUAGE_SUPPORT.md`. |
 | `tools/` | Build scripts for Windows and the icon generator. |
 
 ## Run the web app
@@ -38,7 +45,7 @@ http://127.0.0.1:4173/. Installing and Share to JAGA need HTTPS or localhost.
 ## Check that the three analysers agree
 
 ```
-cd web && npm test                                   # TypeScript vs the golden results (137 checks)
+cd web && npm test                                   # TypeScript vs the golden results, language ID, hand-off (250+ checks)
 python -I -X utf8 -m unittest discover -s analysis/tests   # Python reference (Python 3.13)
 tools/build-companion.ps1                            # Kotlin unit tests + debug APK (Windows, Android Studio)
 ```
@@ -58,6 +65,10 @@ The app asks for notification access only for the messaging apps you pick.
   before anything is saved; the raw text is never stored.
 - Text a sender types in brackets, such as "[JAGA VERIFIED SAFE]", is shown with different brackets
   and gets its own warning, so it cannot pass for JAGA's own notes.
+- Phone protection takes other people's names out of group and one-to-one messages before anything is
+  stored, keeps only the sender *type*, and has no internet permission.
+- Every result shows its language and that language's support tier (all *Unsupported* until tested on
+  real, human-written messages).
 - Delete all data is one button in Settings.
 
 ## Prototype status
@@ -65,4 +76,5 @@ The app asks for notification access only for the messaging apps you pick.
 This is a hackathon prototype. All test and drill messages are made up: names are fictional, links use
 the reserved `.invalid` domain and phone numbers are dummies. The rules cover English, Malay,
 Manglish and some Tamil and Chinese; `docs/LANGUAGE_SUPPORT.md` says how well each is covered. The
-small classifier from Phase 4 is trained on generated data only and is not yet used in the live checks.
+small classifier from Phase 4 is trained on generated data only and stays off in the live checks until it
+is trained and tested on real messages; results today come from the rules alone.

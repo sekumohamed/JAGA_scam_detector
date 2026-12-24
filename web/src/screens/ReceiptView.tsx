@@ -57,10 +57,10 @@ export function ReceiptView({ id }: { id?: number }) {
         </div>
         <div className="rc-row">
           <span className="rc-k">Not kept</span>
-          <span className="rc-v">The original message text, and any code, link, phone or account number as written. The conversation is kept only as a keyed hash. Note: some apps put a person's name inside the message text (for example in group chats); that name is not masked yet and stays in the masked copy.</span>
+          <span className="rc-v">The original message text, and any code, link, phone or account number as written. The conversation is kept only as a keyed hash. Other people's names: in group chats the member's name in front of and inside the message is taken out before anything is kept; in one-to-one chats the sender's name in front is taken out. Messages kept before 24 Dec 2026 may still contain a name; they are never sent to the web app.</span>
         </div>
         <div className="rc-row"><span className="rc-k">Expiry</span><span className="rc-v">{r.expiry ? fmtTime(r.expiry) : 'No automatic expiry yet. Kept until you choose Delete all JAGA data in Setup.'}</span></div>
-        <div className="rc-row"><span className="rc-k">Exports</span><span className="rc-v">{r.exports.length === 0 ? 'None. Nothing has been shared from this phone.' : `${r.exports.length} export(s)`}</span></div>
+        <div className="rc-row"><span className="rc-k">Exports</span><span className="rc-v">{r.exports.length === 0 ? 'None. Nothing has been shared from this phone.' : `${r.exports.length} hand-off(s) to the JAGA web app on this phone, ${(r.exports as { items?: number }[]).reduce((n, x) => n + (x.items ?? 0), 0)} masked message(s) in all. App to app on this phone; no server.`}</span></div>
       </section>
       <Card>
         <p className="fine">This receipt describes engineering safeguards, not a legal conclusion. A Malaysian legal and Play policy review is still pending (REQ-PRV-01).</p>
@@ -108,11 +108,16 @@ function WebReceipt({ r, id, since }: { r: Receipt; id?: number; since: number |
             <li>The category, the rules that matched and where in the masked text</li>
             <li>Message length and the time you checked it</li>
             <li>The list of network requests shown above</li>
+            <li>If you paired the JAGA phone app: the pairing key, and masked copies it sent you, marked "from phone"</li>
           </ul></span>
         </div>
         <div className="rc-row">
           <span className="rc-k">Not kept</span>
-          <span className="rc-v">The original text, and any code, link, phone or account number as written. Text shared to JAGA from another app is passed from the service worker to the page in memory and never saved as written. Names inside a message are not masked yet.</span>
+          <span className="rc-v">The original text, and any code, link, phone or account number as written. Text shared to JAGA from another app is passed from the service worker to the page in memory and never saved as written. Names inside a message you paste or share yourself are not masked yet.</span>
+        </div>
+        <div className="rc-row">
+          <span className="rc-k">From the phone app</span>
+          <span className="rc-v">Messages the JAGA phone app sends you arrive app to app on this phone, shared straight into this installed web app: never through a server, never in a link or browser history. They are encrypted and signed with the pairing key, carry only the masked copy (other people's names taken out on the phone; no sender, number, chat or group name), and this web app checks each one again itself. Receiving them makes no network request. If automatic sending is on in the phone app, it sends whenever you open JAGA; "Get messages from phone" asks for them with one tap.</span>
         </div>
         <div className="rc-row"><span className="rc-k">Expiry</span><span className="rc-v">No automatic expiry yet. Kept until you choose Delete all JAGA data in Settings, or clear this site's data in the browser.</span></div>
         <div className="rc-row"><span className="rc-k">Exports</span><span className="rc-v">None. Nothing has been shared from this browser.</span></div>

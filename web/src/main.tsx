@@ -4,6 +4,8 @@ import { App } from './App'
 import { platform } from './bridge'
 import './styles.css'
 
+if (platform === 'android') document.documentElement.classList.add('native')
+
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
 
 // Browser only: offline use and Share to JAGA. Inside the Android app the page is served from

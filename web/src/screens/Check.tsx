@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../bridge'
 import { Card, go, Header } from '../ui'
+import { PREFIX } from '../web/handoff'
+import { importHandoff } from './PhoneLink'
 
 const MAX = 2000
 
@@ -23,7 +25,8 @@ export function Check({ shared }: { shared?: boolean }) {
   useEffect(() => {
     if (!shared) { area.current?.focus(); return }
     takeShared().then((t) => {
-      if (t && t.trim()) run(t, 'share')
+      if (t && t.trim().startsWith(PREFIX)) setNote(importHandoff(t))
+      else if (t && t.trim()) run(t, 'share')
       else setNote('The shared message did not arrive. Copy it in your messaging app and paste it here instead.')
     })
   }, [shared]) // eslint-disable-line react-hooks/exhaustive-deps
