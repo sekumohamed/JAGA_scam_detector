@@ -5,8 +5,8 @@
 //      hand it to the page IN MEMORY, once. The text is never written to storage or sent anywhere.
 //   3. receipt: log every request this worker sends to the network (IndexedDB "netlog"), so the
 //      Privacy Receipt can list it.
-const ASSETS = ["./","assets/browserBridge-BXnEGZ9f.js","assets/index-CEvq8jI2.css","assets/index-xZhTHsw5.js","assets/normalise-dRZ8jwMD.js","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","manifest.webmanifest"]
-const VERSION = "8b4c9ba3b68d"
+const ASSETS = ["./","assets/browserBridge-h3p-4G1y.js","assets/index-Cowz_0al.js","assets/index-DfxzxJEM.css","assets/normalise-hRf72U_0.js","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","manifest.webmanifest"]
+const VERSION = "a5e9c5a6f07b"
 const CACHE = 'jaga-' + VERSION
 const DB_NAME = 'jaga'          // same as web/src/web/db.ts
 const DB_VERSION = 1
