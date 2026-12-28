@@ -155,6 +155,7 @@ class Gate(
                     if (verified) EventStatus.PENDING else EventStatus.HELD,
                     entry.senderType, text.length,
                     if (verified) null else input.receiveTime + holdMs,
+                    entry.from,
                 )
                 events += event
                 if (verified) analyse += event to text
@@ -167,7 +168,7 @@ class Gate(
             val event = NewEvent(
                 conversation, input.packageName, entryHmac, time, input.receiveTime,
                 state, if (analysable) EventStatus.PENDING else EventStatus.NOT_ANALYSED,
-                entry.senderType, text.length, null,
+                entry.senderType, text.length, null, entry.from,
             )
             events += event
             if (analysable) analyse += event to text

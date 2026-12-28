@@ -46,6 +46,8 @@ data class Entry(
     val time: Long?,
     val text: CharSequence?,
     val senderType: SenderType,
+    /** The sender's number, kept only when the sender is a bare phone number (not a saved contact). */
+    val from: String? = null,
 )
 
 /** One notification after the package checks, ready for the gate. */
@@ -70,6 +72,8 @@ data class NewEvent(
     val textLength: Int,
     /** For HELD events: when the hold ends and the event closes as NOT_ANALYSED. */
     val holdUntil: Long?,
+    /** Unknown sender's number, for display only (see [Entry.from]). Not a database column. */
+    val from: String? = null,
 )
 
 data class Protection(val enabled: Boolean, val activationTime: Long)

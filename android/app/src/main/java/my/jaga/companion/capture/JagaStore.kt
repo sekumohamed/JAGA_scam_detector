@@ -409,6 +409,7 @@ class JagaStore private constructor(context: Context) :
         const val K_HANDOFF_LOG = "handoff_log"
         const val K_NAMEMASK_FROM = "namemask_from_id"
         const val K_HANDOFF_AUTO = "handoff_auto"
+        const val K_HANDOFF_RESENT = "handoff_resent_v3"
 
         @Volatile private var instance: JagaStore? = null
         fun get(context: Context): JagaStore =

@@ -84,7 +84,7 @@ class StatusActivity : Activity() {
         scope.addView(text(
             "• Only new message notifications from the apps you tick below, from the moment you tap Enable.\n" +
             "• Not your inbox, not old messages, not other apps. JAGA has no SMS permission.\n" +
-            "• Message text stays on this phone. Nothing is sent anywhere. JAGA keeps only a masked copy: phone numbers, links, codes and account numbers are replaced before anything is saved.\n" +
+            "• Message text stays on this phone. Nothing is sent anywhere. One-time codes, card and account numbers are hidden and other people's names taken out before anything is saved. For an unknown number JAGA keeps the number; for a saved contact, no name.\n" +
             "• If an app hides a message (for example a one-time code), JAGA shows it as unavailable and never guesses the text.",
             14f), lp())
         col.addView(scope, lp(bottom = 16))

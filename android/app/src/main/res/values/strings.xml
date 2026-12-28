@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lets the JAGA web app (and only pages on this site) ask Chrome whether JAGA Protect is
+         installed, with navigator.getInstalledRelatedApps(), on this phone. Nothing is sent. -->
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://sekumohamed.github.io\"}}]</string>
+</resources>

@@ -68,3 +68,14 @@ describe('hand-off from the phone app', () => {
     expect(r.ok && r.events.length).toBe(0)
   })
 })
+
+describe('phone app links (owner, 26 Dec 2026: deleted phone app still shown as paired)', () => {
+  it('intent links name the JAGA Protect package and never put the key in the fallback', async () => {
+    const { phoneAppLink, pairLink } = await import('../src/web/handoff')
+    expect(phoneAppLink('sync')).toMatch(/^intent:\/\/sync#Intent;scheme=jaga;package=my\.jaga\.companion;.*end$/)
+    const key = new Uint8Array(32).fill(7)
+    const link = pairLink(key)
+    const fb = link.match(/S\.browser_fallback_url=([^;]+);/)
+    if (fb) expect(decodeURIComponent(fb[1]!)).not.toContain(link.slice(14, 57))
+  })
+})

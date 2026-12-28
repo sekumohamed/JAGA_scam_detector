@@ -83,7 +83,7 @@ class JagaListenerService : NotificationListenerService() {
             // Phase 2: features -> mask -> rules -> alert, on the text in memory only.
             for ((event, text) in result.toAnalyse) {
                 val id = store.pendingIdsFor(listOf(event.entryHmac)).firstOrNull() ?: continue
-                val extracted = analyzer().extract(text) // raw text is not used after this line
+                val extracted = analyzer().extract(text).withFrom(event.from) // raw text is not used after this line
                 store.saveExtracted(id, extracted.toJson())
                 finish(id, pkg, extracted, event.state == CaptureState.TRUNCATED)
             }

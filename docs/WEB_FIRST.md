@@ -53,8 +53,9 @@ The honest pitch: **the web app checks what you give it; the companion watches f
 - Shared text: Android POSTs it to `./share`; the service worker answers the request itself
   (it never reaches the host), keeps the text in memory only, hands it to the page once, and
   forgets it after 30 seconds.
-- Storage (IndexedDB) holds masked text, category, rule ids, spans, length and time: the same
-  as the APK's store.
+- Storage (IndexedDB) holds the fully masked text the rules read, the display copy (codes, card and
+  account numbers hidden; links and phone numbers kept, owner 26 Dec 2026), an unknown sender's number
+  for phone messages, category, rule ids, spans, length and time: the same as the APK's store.
 - `connect-src 'none'`: the page cannot open fetch, XHR, WebSocket or beacon connections.
 - **Network requests do happen**, to load JAGA's own files from wherever it is hosted. The receipt
   lists each one (time, host, path, bytes, page or service worker). It also names what a page
@@ -100,8 +101,11 @@ How it works, and how it differs from the B row above:
   feature spans the APK already stores for each checked message, the app name (WhatsApp, Messages),
   the time and the APK's category. **Encrypted** (HMAC-SHA256 keystream from the pairing key, fresh
   random nonce) and **signed** (HMAC-SHA256), so even if a hand-off ever reached a server it could
-  not be read there (`web/src/web/handoff.ts`, `android/.../handoff/HandOff.kt`). No raw text,
-  sender, phone number, chat title or group name. Up to 50 messages per hand-off.
+  not be read there (`web/src/web/handoff.ts`, `android/.../handoff/HandOff.kt`). Since 26 Dec 2026
+  (owner's choice, "show text, hide codes") each message also carries `d`, the copy shown to the user
+  (one-time codes, card and account numbers hidden; links and phone numbers kept), and `f`, the sender's
+  number when the sender is a bare number rather than a saved contact. No raw text, contact name, chat
+  title or group name. Up to 50 messages per hand-off.
 - **Other people's names (TBD-10, 24 Dec 2026).** `capture/NameMask.kt` runs in memory before a
   message is hashed, masked or stored: in group chats the leading "Name: " and the sending member's
   name inside the text become "(name)" or are removed; in one-to-one chats a leading "Name: " is

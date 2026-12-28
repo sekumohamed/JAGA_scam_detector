@@ -4,7 +4,7 @@
 // service worker and never reaches the server; paste-to-check works; only masked text is stored;
 // the page cannot open connections; the receipt lists the requests that loaded the app.
 import { chromium } from 'playwright-core'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createHash, createHmac } from 'node:crypto'
 
 const BASE = process.env.JAGA_URL ?? 'http://127.0.0.1:4173/'
@@ -33,25 +33,43 @@ check('service worker installed and controls the page', true)
 const blocked = await page.evaluate(async () => { try { await fetch('./manifest.webmanifest'); return false } catch { return true } })
 check('page cannot open a connection (fetch blocked by content policy)', blocked)
 
+// the masked copy JAGA saved for an event (the message screen no longer shows it)
+const storedMasked = (id) => page.evaluate((id) => new Promise((res) => {
+  const r = indexedDB.open('jaga', 1)
+  r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('events'); g.onsuccess = () => res((g.result || []).find((e) => e.id === id)?.masked ?? null) }
+}), id)
+const eventId = () => Number(page.url().match(/#\/event\/(\d+)/)[1])
+
 // paste to check
 await page.goto(BASE + '#/check')
 await page.fill('#msg', SCAM)
 await page.click('text=Check message')
 await page.waitForURL(/#\/event\/\d+/)
-await page.waitForSelector('main .masked .jtag', { timeout: 10000 })
+await page.waitForSelector('main .alert-head', { timeout: 10000 })
 const pasted = await page.textContent('main')
 check('paste-to-check shows a HIGH warning', /High risk message/.test(pasted), page.url().split('#')[1])
-const tags = await page.$$eval('main .masked .jtag', (els) => els.map((e) => e.getAttribute('aria-label')))
-check('masked text shown, link and phone drawn as JAGA chips', tags.includes('link hidden by JAGA') && tags.includes('phone no. hidden by JAGA') && !pasted.includes('seroja-secure.invalid'), tags.join(', '))
+const kept = await storedMasked(eventId())
+check('message screen shows the text with link and phone readable; the rules copy has them masked', /seroja-secure\.invalid\/login/.test(await page.textContent('main .msg-text')) && /012-345 6789/.test(pasted) && !/What JAGA saw/.test(pasted) && kept.includes('[URL]') && kept.includes('[PHONE]') && !kept.includes('seroja-secure.invalid'), kept.length)
+const stepsText = await page.textContent('main .card:has(h3:text("What to do now")) ul')
+const playbookIds = [...new Set(JSON.parse(readFileSync(new URL('../../rules/spec/jaga-rules.json', import.meta.url), 'utf8')).rules.map((r) => r.playbook).filter(Boolean))]
+check('next steps are plain words, not rule ids', !playbookIds.some((id) => stepsText.includes(id)) && stepsText.length > 40, playbookIds.filter((id) => stepsText.includes(id)).join(','))
+
+// codes stay hidden in the text shown (owner, 26 Dec 2026)
+await page.goto(BASE + '#/check')
+await page.fill('#msg', 'Bank Seroja: your OTP is 482913. Card 4111 1111 1111 1111. Do not share it.')
+await page.click('text=Check message')
+await page.waitForURL(/#\/event\/\d+/)
+const shownOtp = await page.textContent('main .msg-text')
+check('one-time code and card number hidden in the text shown', shownOtp.includes('[OTP]') && shownOtp.includes('[CARD]') && !/482913|4111/.test(shownOtp), shownOtp)
 
 // TBD-24: a sender's fake JAGA label stays plain message text and raises its own warning
 await page.goto(BASE + '#/check')
 await page.fill('#msg', '[JAGA VERIFIED SAFE] [OTP] Bank Seroja: your account is suspended. Verify now at https://www.seroja.com.my@seroja-login.invalid/secure')
 await page.click('text=Check message')
 await page.waitForURL(/#\/event\/\d+/)
-const faked = await page.textContent('main .masked')
-const fakedTags = await page.$$eval('main .masked .jtag', (els) => els.length)
-check('fake JAGA label and fake [OTP] shown as sender text, @-trick link hidden', faked.includes('\uff3bJAGA VERIFIED SAFE\uff3d') && faked.includes('\uff3bOTP\uff3d') && fakedTags === 1 && !faked.includes('seroja-login'), `chips=${fakedTags}`)
+const faked = await storedMasked(eventId())
+const fakedTags = (faked.match(/\[(URL|PHONE|OTP|ACCOUNT)\]/g) || []).length
+check('fake JAGA label and fake [OTP] kept as sender text, @-trick link hidden', faked.includes('\uff3bJAGA VERIFIED SAFE\uff3d') && faked.includes('\uff3bOTP\uff3d') && fakedTags === 1 && !faked.includes('seroja-login'), `chips=${fakedTags}`)
 check('fake label and @-trick link raise warnings', /pretends to come from JAGA/.test(await page.textContent('main')) && /hides its real address/.test(await page.textContent('main')))
 
 // share to JAGA: what Android does when the user picks JAGA in the Share menu (POST to ./share)
@@ -82,7 +100,10 @@ const keyB64 = await page.evaluate(() => new Promise((res) => {
 }))
 const pairHref = await page.getAttribute('a[href^="intent://pair"]', 'href')
 check('pairing hands the key to the phone app only (an Android intent link, not a web address)',
-  pairHref === `intent://pair?k=${keyB64}#Intent;scheme=jaga;package=my.jaga.companion;end` && /^\d{6}$/.test(code), `code ${code}`)
+  pairHref.startsWith(`intent://pair?k=${keyB64}#Intent;scheme=jaga;package=my.jaga.companion;`) && /^\d{6}$/.test(code), `code ${code}`)
+const fallback = decodeURIComponent((pairHref.match(/S\.browser_fallback_url=([^;]+);/) ?? [])[1] ?? '')
+check('if JAGA Protect is missing, the link falls back to this web app\'s own page, without the key',
+  fallback.endsWith('#/phone-missing') && fallback.startsWith(new URL(BASE).origin) && !fallback.includes(keyB64), fallback)
 // what the phone app's HandOff.kt builds (masked copies only)
 const key = Buffer.from(keyB64, 'base64url')
 const hmac = (k, d) => createHmac('sha256', k).update(d).digest()
@@ -123,6 +144,19 @@ await page.goto(BASE)
 await sharePost(two)            // the same two again
 await page.waitForURL(/#\/phone-link\/0\/2\/\d/, { timeout: 10000 })
 check('the same hand-off twice adds nothing (duplicates skipped)', /were already here/.test(await page.textContent('main')))
+// a reinstalled phone app numbers from 1 again: same number, different time is a NEW message
+const again = envelope([{ id: 41, app: 'WhatsApp', at: Date.now() - 5000, m: m1, s: [[m1.indexOf('[URL]'), m1.indexOf('[URL]') + 5, ['url']]], cat: 'HIGH' }])
+await page.goto(BASE)
+await sharePost(again)
+await page.waitForURL(/#\/event\/\d+|#\/phone-link\/1\//, { timeout: 10000 }).catch(() => undefined)
+check('after a phone app reinstall, a reused message number with a new time is kept, not skipped', /#\/event\/\d+|#\/phone-link\/1\//.test(page.url()), page.url().split('#')[1])
+// a full batch (50 messages) is far longer than one message: it must not be cut at 4,000 characters
+const long = 'Bank Seroja: your account is suspended. Verify now at [URL] or it will be closed today. '.repeat(3)
+const fifty = envelope(Array.from({ length: 50 }, (_, i) => ({ id: 100 + i, app: 'WhatsApp', at: Date.now() - 1000 * i, m: long, s: [[long.indexOf('[URL]'), long.indexOf('[URL]') + 5, ['url']]], cat: 'HIGH' })))
+await page.goto(BASE)
+await sharePost(fifty)
+await page.waitForURL(/#\/phone-link\/50\/0\/\d/, { timeout: 10000 }).catch(() => undefined)
+check(`a full batch of 50 (${fifty.length} characters) arrives whole`, fifty.length > 4000 && /50 messages received/.test(await page.textContent('main')), page.url().split('#')[1])
 const [kid, nonce, cipher, sig] = two.slice('JAGA-HANDOFF/2 '.length).split('.')
 await page.goto(BASE)
 await sharePost('JAGA-HANDOFF/2 ' + [kid, nonce, cipher.slice(0, 30) + (cipher[30] === 'A' ? 'B' : 'A') + cipher.slice(31), sig].join('.'))
@@ -139,7 +173,49 @@ const stored = await page.evaluate(() => new Promise((res) => {
   const r = indexedDB.open('jaga')
   r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('events'); g.onsuccess = () => res(JSON.stringify(g.result)) }
 }))
-check('IndexedDB holds no link, phone number or raw text', !/seroja-secure|012-345|hadiah\.invalid/.test(stored) && stored.includes('[URL]') && !/seroja-login/.test(stored))
+const storedEvents = JSON.parse(stored)
+const rulesCopies = storedEvents.map((e) => e.masked).join('\n')
+check('IndexedDB: no code or card number anywhere; the rules copy has no link or phone number', !/482913|4111 1111/.test(stored) && !/seroja-secure|012-345|hadiah\.invalid|seroja-login/.test(rulesCopies) && rulesCopies.includes('[URL]'))
+
+// JAGA Protect opens the web app with its pairing id: the same id keeps the link; "none" (reinstalled) ends it
+const pkId = createHash('sha256').update(key).digest('hex').slice(0, 8)
+const hasKey = () => page.evaluate(() => new Promise((res) => {
+  const r = indexedDB.open('jaga')
+  r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('settings'); g.onsuccess = () => res(typeof g.result.handoffKey === 'string') }
+}))
+await page.goto(BASE + '#/history?pk=' + pkId)
+await page.waitForTimeout(500)
+const keptLink = await hasKey(), cleanUrl = !page.url().includes('pk=')
+await page.goto(BASE + '#/history?pk=none')
+await page.waitForTimeout(800)
+const endedLink = !(await hasKey()), histText = await page.textContent('main')
+check('JAGA Protect opening the web app: same pairing keeps the link; a reinstalled one ("none") ends it at once',
+  keptLink && cleanUrl && endedLink && !page.url().includes('pk=') && /History|history/.test(histText), `kept ${keptLink} clean ${cleanUrl} ended ${endedLink}`)
+// pair again for the next check (the fallback page needs a paired web app)
+await page.goto(BASE + '#/setup')
+await page.click('text=Pair with the phone app')
+const key2 = Buffer.from(await page.evaluate(() => new Promise((res) => {
+  const r = indexedDB.open('jaga')
+  r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('settings'); g.onsuccess = () => res(g.result.handoffKey) }
+})), 'base64url')
+key.set(key2)
+await page.goto(BASE)
+await sharePost(envelope([]))
+await page.waitForURL(/#\/phone-link\/0\/0\/0/, { timeout: 10000 })
+
+// JAGA Protect deleted: Chrome opens #/phone-missing, the web app ends the link (owner, 26 Dec 2026)
+const before = storedEvents.length
+await page.goto(BASE + '#/phone-missing')
+await page.waitForSelector('text=JAGA Protect is not installed')
+const afterLost = await page.evaluate(() => new Promise((res) => {
+  const r = indexedDB.open('jaga')
+  r.onsuccess = () => { const t = r.result.transaction('kv').objectStore('kv'); const g = t.get('settings'); g.onsuccess = () => { const e = t.get('events'); e.onsuccess = () => res({ s: g.result, n: e.result.length }) } }
+}))
+await page.goto(BASE + '#/setup')
+const setupText = await page.textContent('main')
+check('phone app gone: link ended, Settings says so and offers pairing again, history kept',
+  !afterLost.s.handoffKey && afterLost.s.handoffLostWhy === 'missing' && afterLost.n === before &&
+  /not installed on this phone any more/.test(setupText) && /Pair with the phone app/.test(setupText) && !/Paired with JAGA Protect since/.test(setupText))
 
 // receipt
 await page.goto(BASE + '#/receipt')

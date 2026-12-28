@@ -33,6 +33,10 @@ interface WebEvent {
   /** set when the phone app handed this message over (TBD-22) */
   phoneId?: number
   phoneCategory?: string | null
+  /** shown to the user: codes, card and account numbers hidden, links and numbers kept (owner, 26 Dec 2026) */
+  display?: string
+  /** an unknown sender's number (phone messages only; never a contact's name) */
+  from?: string
 }
 interface DrillSession { id: number; started: number; ended: number | null; scenario: string; lang: string; outcome: string | null; log: unknown }
 
@@ -115,7 +119,7 @@ export async function browserBridge(): Promise<Native> {
     event: (id: number) => {
       const e = events.find((x) => x.id === id)
       if (!e) return err('not_found')
-      return JSON.stringify({ ...row(e), rules: e.rules.map(ruleJson), evidence: e.evidence, signals: e.signals, masked: e.masked, features: e.features })
+      return JSON.stringify({ ...row(e), rules: e.rules.map(ruleJson), evidence: e.evidence, signals: e.signals, masked: e.masked, features: e.features, display: e.display ?? null, from: e.from ?? null })
     },
     receipt: (id: number) => {
       const e = events.find((x) => x.id === id)
@@ -128,12 +132,15 @@ export async function browserBridge(): Promise<Native> {
     check: (text: string, source: string) => {
       if (!text.trim()) return err('empty')
       const truncated = text.length > MAX_TEXT
-      const a = analyzer.analyse(truncated ? text.slice(0, MAX_TEXT) : text)
+      const kept = truncated ? text.slice(0, MAX_TEXT) : text
+      const a = analyzer.analyse(kept)
+      const display = analyzer.detector.extract(kept).display
       const now = Date.now()
       const e: WebEvent = {
         id: (events[0]?.id ?? 0) + 1, app: SOURCES[source] ?? 'Pasted', receiveTime: now, entryTime: now,
         state: truncated ? 'TRUNCATED' : 'NEW', status: 'DONE', length: [...text].length, category: a.category, rules: a.rules,
         alerted: false, demo: !!settings.demoMode, masked: a.masked, evidence: a.evidence, signals: a.signals, features: a.features,
+        display,
       }
       events = [e, ...events].slice(0, MAX_EVENTS)
       save('events', events)
@@ -146,11 +153,13 @@ export async function browserBridge(): Promise<Native> {
         paired: !!pairedKey(), pending: !pairedKey() && !!pendingKey(), pairedAt: settings.handoffConfirmed ?? null,
         code: k ? pairCode(k) : null, keyId: k ? keyId(k) : null,
         received: events.filter((e) => e.phoneId !== undefined).length,
+        lostAt: settings.handoffLostAt ?? null, lostWhy: settings.handoffLostWhy ?? null, appSeen: !!settings.relatedSeen,
       })
     },
     handoffPair: () => {
       const key = crypto.getRandomValues(new Uint8Array(32))
-      settings = { ...settings, handoffKey: b64url(key), handoffAt: Date.now(), handoffConfirmed: null }
+      const { handoffLostAt: _l, handoffLostWhy: _w, ...keep } = settings
+      settings = { ...keep, handoffKey: b64url(key), handoffAt: Date.now(), handoffConfirmed: null }
       save('settings', settings)
       return ok({ code: pairCode(key), link: pairLink(key) })
     },
@@ -158,6 +167,20 @@ export async function browserBridge(): Promise<Native> {
       const { handoffKey: _k, handoffAt: _a, handoffConfirmed: _c, ...rest } = settings
       settings = rest
       save('settings', settings)
+      return ok()
+    },
+    // The phone app is gone (or was reinstalled, which wipes its key): the stored key can never be
+    // used again, so end the link and remember why, to say so on screen. Received messages stay.
+    handoffLost: (why: string) => {
+      if (why !== 'missing' && why !== 'unpaired') return err('bad_reason')
+      if (typeof settings.handoffKey !== 'string') return ok({ cleared: false })
+      const { handoffKey: _k, handoffAt: _a, handoffConfirmed: _c, ...rest } = settings
+      settings = { ...rest, handoffLostAt: Date.now(), handoffLostWhy: why }
+      save('settings', settings)
+      return ok({ cleared: true })
+    },
+    handoffAppSeen: () => {
+      if (!settings.relatedSeen) { settings = { ...settings, relatedSeen: true }; save('settings', settings) }
       return ok()
     },
     handoffImport: (text: string) => {
@@ -168,14 +191,16 @@ export async function browserBridge(): Promise<Native> {
       if (!settings.handoffConfirmed) { settings = { ...settings, handoffConfirmed: Date.now() }; save('settings', settings) }
       let added = 0, skipped = 0, differ = 0, firstId: number | null = null
       for (const h of [...r.events].sort((a, b) => a.at - b.at)) {
-        if (events.some((e) => e.phoneId === h.id)) { skipped++; continue }
+        // Same message only if the phone's number AND its arrival time match: a reinstalled phone app
+        // numbers its messages from 1 again, so the number alone would skip new messages (28 Dec 2026).
+        if (events.some((e) => e.phoneId === h.id && e.receiveTime === h.at)) { skipped++; continue }
         const a = analyzer.evaluate({ masked: h.masked, features: h.features, spans: h.spans })
         if (h.phoneCategory && h.phoneCategory !== a.category) differ++
         const e: WebEvent = {
           id: (events[0]?.id ?? 0) + 1, app: `${h.app} · from phone`, receiveTime: h.at, entryTime: h.at,
           state: 'NEW', status: 'DONE', length: [...h.masked].length, category: a.category, rules: a.rules,
           alerted: false, demo: h.app === 'Demo', masked: a.masked, evidence: a.evidence, signals: a.signals, features: a.features,
-          phoneId: h.id, phoneCategory: h.phoneCategory,
+          phoneId: h.id, phoneCategory: h.phoneCategory, display: h.display, from: h.from,
         }
         events = [e, ...events].slice(0, MAX_EVENTS)
         firstId = e.id

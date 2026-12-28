@@ -111,7 +111,19 @@ export function pairCode(key: Uint8Array): string {
 
 /** The link that hands the key to the phone app (Chrome on Android opens intent: links). */
 export function pairLink(key: Uint8Array): string {
-  return `intent://pair?k=${b64url(key)}#Intent;scheme=jaga;package=my.jaga.companion;end`
+  return phoneAppLink(`pair?k=${b64url(key)}`)
+}
+
+/**
+ * An intent: link to the JAGA phone app. If JAGA Protect is not installed, Chrome opens the
+ * fallback instead: this web app's #/phone-missing page, which ends the stale link (owner,
+ * 26 Dec 2026: "when i deleted the apk ... pwa says that it is connected"). The fallback holds
+ * only this web app's own address, never the key.
+ */
+export function phoneAppLink(path: string): string {
+  const here = typeof location !== 'undefined' ? location.origin + location.pathname : ''
+  const fallback = here ? `S.browser_fallback_url=${encodeURIComponent(here + '#/phone-missing')};` : ''
+  return `intent://${path}#Intent;scheme=jaga;package=my.jaga.companion;${fallback}end`
 }
 
 const subKey = (key: Uint8Array, label: string) => hmacSha256(key, utf8.encode(label))
@@ -142,7 +154,9 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
 // ---------------- parsing ----------------
 
 export interface HandoffSpan { mstart: number; mend: number; features: string[] }
-export interface HandoffEvent { id: number; app: string; at: number; masked: string; spans: HandoffSpan[]; features: string[]; phoneCategory: string | null }
+export interface HandoffEvent { id: number; app: string; at: number; masked: string; spans: HandoffSpan[]; features: string[]; phoneCategory: string | null
+  /** copy for display (codes hidden) and an unknown sender's number; absent from older phone builds */
+  display?: string; from?: string }
 
 export type HandoffResult =
   | { ok: true; events: HandoffEvent[]; sent: number }
@@ -180,7 +194,9 @@ export function openEnvelope(text: string, key: Uint8Array | null): HandoffResul
       }
       const app = APPS.has(String(e.app)) ? String(e.app) : 'Phone app'
       const cat = typeof e.cat === 'string' && /^[A-Z]{1,16}$/.test(e.cat) ? e.cat : null
-      events.push({ id: e.id, app, at: e.at, masked, spans, features: [...new Set(spans.flatMap((s) => s.features))].sort(), phoneCategory: cat })
+      const display = typeof e.d === 'string' && e.d.length > 0 && [...e.d].length <= MAX_MASKED * 2 ? e.d : undefined
+      const from = typeof e.f === 'string' && /^[0-9+\-() ]{3,24}$/.test(e.f.trim()) ? e.f.trim() : undefined
+      events.push({ id: e.id, app, at: e.at, masked, spans, features: [...new Set(spans.flatMap((s) => s.features))].sort(), phoneCategory: cat, display, from })
     }
     return { ok: true, events, sent: Number(o.sent) || 0 }
   } catch {

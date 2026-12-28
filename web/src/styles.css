@@ -271,3 +271,8 @@ body { padding-top: var(--sat); padding-left: var(--sal); padding-right: var(--s
 .tier-supported { border-style: solid; border-color: var(--ok); color: var(--ok); }
 .tier-experimental { border-color: var(--warn, #f5b400); }
 .tier-unsupported { color: var(--muted); }
+
+/* message text on the message screen (owner, 26 Dec 2026): plain, no highlights */
+.msg-from { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.msg-from strong { color: var(--ink, #fff); letter-spacing: .02em; }
+.msg-text { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 8px; font-size: 16px; line-height: 1.5; }

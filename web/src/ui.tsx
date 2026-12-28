@@ -125,11 +125,6 @@ function withTags(s: string, key: number): ReactNode {
   return parts
 }
 
-/** Placeholders the masker writes, explained once under masked text. */
-export function MaskLegend() {
-  return <p className="fine"><Tag t="[URL]" /> <Tag t="[PHONE]" /> <Tag t="[OTP]" /> boxes are drawn by JAGA: it hid that part before saving. Text inside the grey box is the sender's, even if it claims to be from JAGA. <mark className="ev">Highlighted</mark> words made a rule fire; <span className="sig">underlined</span> words are warning signs that do not raise an alert alone.</p>
-}
-
 // ---------------- layout pieces ----------------
 
 export function Shield({ size = 28 }: { size?: number }) {

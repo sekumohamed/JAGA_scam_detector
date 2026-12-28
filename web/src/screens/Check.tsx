@@ -44,20 +44,12 @@ export function Check({ shared }: { shared?: boolean }) {
         <textarea id="msg" ref={area} className="paste" rows={7} maxLength={MAX} value={text}
           onChange={(e) => { setText(e.target.value); setNote(null) }}
           placeholder="e.g. Your account has been suspended. Verify now at …" aria-describedby="msg-help" />
-        <p id="msg-help" className="fine">{[...text].length} / {MAX} characters. Checked on this device; only a masked copy is kept.</p>
+        <p id="msg-help" className="fine">{[...text].length} / {MAX} characters. Checked on this device. JAGA keeps the text with one-time codes, card and account numbers hidden.</p>
         {note && <p className="note warn" role="alert">{note}</p>}
         <div className="row-gap">
           <button className="btn btn-primary" onClick={() => run(text, 'paste')} disabled={!text.trim()}>Check message</button>
           {'clipboard' in navigator && <button className="btn" onClick={fromClipboard}>Paste from clipboard</button>}
         </div>
-      </Card>
-      <Card>
-        <h3>What happens to the text</h3>
-        <ul className="bullets">
-          <li>JAGA's rules read it here, in your browser. It is not sent anywhere.</li>
-          <li>Links, phone numbers, codes, card and account numbers are replaced before anything is saved.</li>
-          <li>The masked copy and the result stay in this browser until you delete them in Setup.</li>
-        </ul>
       </Card>
     </>
   )

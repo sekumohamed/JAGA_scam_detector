@@ -16,7 +16,12 @@ export interface Extracted {
   masked: string
   features: string[] // sorted unique feature names
   spans: MaskedSpan[]
+  /** The copy shown to the user (owner, 26 Dec 2026): only codes, card and account numbers replaced. */
+  display?: string
 }
+
+/** What stays hidden in the copy shown to the user. */
+const DISPLAY_MASKED = new Set(['otp', 'card', 'account'])
 
 export interface DetectorSpec {
   shorteners: string[]
@@ -199,11 +204,13 @@ export class Detector {
 
     claimed.sort((a, b) => a.start - b.start)
     let out = ''
+    let display = ''
     const spans: MaskedSpan[] = []
     let pos = 0
     let mpos = 0
     for (const c of claimed) {
       out += fromCodePoints(cps, pos, c.start)
+      display += fromCodePoints(cps, pos, c.start) + (DISPLAY_MASKED.has(c.kind) ? PLACEHOLDER[c.kind]! : fromCodePoints(cps, c.start, c.end))
       mpos += c.start - pos
       const piece = PLACEHOLDER[c.kind] ?? fromCodePoints(cps, c.start, c.end)
       const len = cpLength(piece)
@@ -213,6 +220,7 @@ export class Detector {
       pos = c.end
     }
     out += fromCodePoints(cps, pos)
+    display += fromCodePoints(cps, pos)
     const ours = new Set(spans.filter((_, i) => PLACEHOLDER[claimed[i].kind]).map((sp) => sp.mstart + ',' + sp.mend))
     const chars = [...out]
     const labels: MaskedSpan[] = []
@@ -229,6 +237,6 @@ export class Detector {
     }
     const all = [...spans, ...labels].sort((a, b) => a.mstart - b.mstart)
     const features = [...new Set(all.flatMap((c) => c.features))].sort()
-    return { masked: labels.length ? chars.join('') : out, features, spans: all }
+    return { masked: labels.length ? chars.join('') : out, features, spans: all, display }
   }
 }

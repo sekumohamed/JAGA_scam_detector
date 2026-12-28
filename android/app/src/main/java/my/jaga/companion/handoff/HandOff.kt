@@ -15,10 +15,11 @@ import javax.crypto.spec.SecretKeySpec
  *   cipher = JSON XOR keystream, block i = HMAC-SHA256(encKey, nonce || i as 4 bytes)
  *   sig    = HMAC-SHA256(macKey, "JAGA-HANDOFF/2." + keyId + "." + nonce + "." + cipher)
  *   encKey = HMAC-SHA256(key, "JAGA-HANDOFF enc"), macKey = HMAC-SHA256(key, "JAGA-HANDOFF mac")
- *   JSON   = {v:2, sent, events:[{id, app, at, m, s, cat}]}
+ *   JSON   = {v:2, sent, events:[{id, app, at, m, s, cat, d?, f?}]}
  *
  * m and s are the MASKED text and spans the phone already stores; names of other people were taken
- * out before masking (NameMask). No raw text, sender, number, chat or group name is in it, and the
+ * out before masking (NameMask). d is the copy shown to the user (codes, card and account numbers hidden;
+ * owner, 26 Dec 2026) and f an unknown sender's number. No raw text, contact name, chat or group name is in it, and the
  * whole content is encrypted: only the paired web app on this phone can read it. Hand-offs go only
  * by sharing to the INSTALLED web app (never as a link), so they never enter browser history.
  */
@@ -30,14 +31,16 @@ object HandOff {
      *  from another site cannot redirect hand-offs. */
     const val WEB_APP_URL = "https://sekumohamed.github.io/JAGA_scam_detector/"
 
-    class Item(val id: Long, val app: String, val at: Long, val masked: String, val spans: JSONArray, val phoneCategory: String?)
+    class Item(val id: Long, val app: String, val at: Long, val masked: String, val spans: JSONArray, val phoneCategory: String?,
+               val display: String? = null, val from: String? = null)
 
     fun envelope(key: ByteArray, items: List<Item>, sent: Long, nonce: ByteArray = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }): String {
         require(items.size <= MAX_EVENTS)
         val events = JSONArray()
         items.forEach { e ->
             events.put(JSONObject().put("id", e.id).put("app", e.app).put("at", e.at).put("m", e.masked).put("s", e.spans)
-                .put("cat", e.phoneCategory ?: JSONObject.NULL))
+                .put("cat", e.phoneCategory ?: JSONObject.NULL)
+                .apply { if (e.display != null) put("d", e.display); if (e.from != null) put("f", e.from) })
         }
         val plain = JSONObject().put("v", 2).put("sent", sent).put("events", events).toString().toByteArray(Charsets.UTF_8)
         val cipher = xorStream(hmac(key, "JAGA-HANDOFF enc".toByteArray(Charsets.US_ASCII)), nonce, plain)

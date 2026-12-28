@@ -30,15 +30,20 @@
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
-        android:label="JAGA"
+        android:icon="@mipmap/ic_launcher"
+        android:label="JAGA Protect"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <!-- Phase 3: the interface is a bundled page in a WebView. It sends nothing: no usage metrics. -->
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
         <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+        <!-- The JAGA web app may ask Chrome whether this app is installed (getInstalledRelatedApps),
+             so it stops showing a link to an app that was deleted (owner, 26 Dec 2026). -->
+        <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
 
-        <!-- One JAGA icon (owner, 24 Dec 2026): the web app is the only icon. The phone app has no
-             launcher entry; the web app opens its setup with jaga://setup (a tap in Settings). -->
+        <!-- One JAGA (owner, 24 Dec 2026): the web app is the main icon. Android 10+ shows an icon for
+             the phone app anyway; it opens the JAGA Protect status page (ProtectHomeActivity, below).
+             Setup is opened from there or from the web app with jaga://setup. -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="true">
@@ -104,5 +109,22 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- The JAGA Protect icon (owner, 25 Dec 2026: "give Protect its own screen"): a small status
+             page (ProtectHomeActivity), so it no longer looks like a second copy of the web app.
+             The alias keeps its old name so the icon on the home screen stays where it is. -->
+        <activity
+            android:name=".ui.ProtectHomeActivity"
+            android:exported="false"
+            android:label="JAGA Protect" />
+        <activity-alias
+            android:name=".OpenWebApp"
+            android:exported="true"
+            android:label="JAGA Protect"
+            android:targetActivity=".ui.ProtectHomeActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

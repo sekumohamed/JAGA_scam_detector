@@ -1,21 +1,24 @@
 import { api, platform } from '../bridge'
 import { SendToWebButton } from './PhoneLink'
 import { LanguageCard } from './LanguageCard'
+import { PLAYBOOK_STEP } from '../playbook'
 import type { AnalysisResult, Category, EventDetail, RuleInfo, Span } from '../types'
-import { Card, CATEGORY_TITLE, CategoryChip, fmtTime, go, Header, Highlighted, MaskLegend } from '../ui'
+import { Card, CATEGORY_TITLE, CategoryChip, fmtTime, go, Header } from '../ui'
 
-/** ALR-04: category, range, highlighted evidence, plain reasons and next steps. */
-export function AlertBody({ category, rules, masked, evidence, signals, eventId, simulated }: {
+/** ALR-04: category, range, plain reasons and next steps. */
+export function AlertBody({ category, rules, masked, display, from, eventId, simulated }: {
   category: Category | null
   rules: RuleInfo[]
   masked: string | null
+  display?: string | null
+  from?: string | null
   evidence: Span[]
   signals?: Span[]
   eventId?: number
   simulated?: boolean
 }) {
   const strong = category === 'HIGH' || category === 'CRITICAL'
-  const steps = Array.from(new Set(rules.map(r => r.playbook).filter(Boolean)))
+  const steps = Array.from(new Set(rules.map(r => PLAYBOOK_STEP[r.playbook]).filter((s): s is string => !!s)))
   return (
     <>
       <section className={`alert-head cat-bg-${(category ?? 'none').toLowerCase()}`}>
@@ -25,6 +28,17 @@ export function AlertBody({ category, rules, masked, evidence, signals, eventId,
         <p className="fine">Rules-only result. No uncertainty range yet: that needs the AI second opinion, which is off until it is tested on real messages.</p>
       </section>
 
+      {masked !== null && (
+        <Card>
+          <h3>Message</h3>
+          {from && <p className="msg-from">From <strong>{from}</strong> (not a saved contact)</p>}
+          <p className="msg-text">{display ?? masked}</p>
+          {!simulated && <p className="fine">{display
+            ? 'One-time codes, card and account numbers are hidden. Names were taken out.'
+            : 'Saved before JAGA kept links and phone numbers, so those are hidden here too.'}</p>}
+        </Card>
+      )}
+
       <Card>
         <h3>Why</h3>
         {rules.length === 0
@@ -32,13 +46,6 @@ export function AlertBody({ category, rules, masked, evidence, signals, eventId,
           : <ul className="bullets">{rules.map(r => <li key={r.id}>{r.reason}</li>)}</ul>}
       </Card>
 
-      {masked !== null && (
-        <Card>
-          <h3>What JAGA saw</h3>
-          <Highlighted text={masked} evidence={evidence} signals={signals} />
-          <MaskLegend />
-        </Card>
-      )}
       {masked !== null && <LanguageCard masked={masked} />}
 
       <Card>
@@ -65,7 +72,7 @@ export function EventView({ id }: { id: number }) {
     <>
       <Header back title="Message" />
       <p className="pad muted">{e.app} · {fmtTime(e.receiveTime)}{e.alerted ? ' · alert shown' : ''}{e.demo ? ' · demo log' : ''}</p>
-      <AlertBody category={e.category} rules={e.rules} masked={e.masked} evidence={e.evidence} signals={e.signals} eventId={e.id} />
+      <AlertBody category={e.category} rules={e.rules} masked={e.masked} display={e.display} from={e.from} evidence={e.evidence} signals={e.signals} eventId={e.id} />
       {e.masked === null && <p className="pad muted">JAGA did not check this message ({e.state.toLowerCase().replace('_', ' ')}), so no copy was kept.</p>}
     </>
   )

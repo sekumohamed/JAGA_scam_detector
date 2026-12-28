@@ -62,7 +62,7 @@ export function Setup() {
         <ul className="bullets">
           <li>It checks only messages you paste or share to it. A web page cannot read your notifications or your inbox.</li>
           <li>The check runs here, in this browser, with the same rules as the Android app. The page is blocked from opening any network connection, so the text cannot be sent anywhere.</li>
-          <li>JAGA keeps a masked copy and the result in this browser's storage: links, phone numbers, codes, card and account numbers are replaced first.</li>
+          <li>JAGA keeps the message and the result in this browser's storage, with one-time codes, card and account numbers hidden first.</li>
         </ul>
       </Card>
       <Card>
@@ -97,7 +97,7 @@ export function Setup() {
         <ul className="bullets">
           <li>Only new message notifications from the apps you tick below, from the moment you tap Enable.</li>
           <li>Not your inbox, not old messages, not other apps. JAGA has no SMS permission.</li>
-          <li>Message text stays on this phone. JAGA keeps only a masked copy: numbers, links, codes and account numbers are replaced before anything is saved.</li>
+          <li>Message text stays on this phone. One-time codes, card and account numbers are hidden and other people's names taken out before anything is saved. For an unknown number JAGA keeps the number; for a saved contact it keeps no name.</li>
           <li>If an app hides a message (for example a one-time code), JAGA shows it as unavailable and never guesses.</li>
         </ul>
       </Card>

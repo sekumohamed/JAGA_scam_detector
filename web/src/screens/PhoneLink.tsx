@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api, type HandoffStatus } from '../bridge'
 import { Card, fmtTime, go, Header } from '../ui'
+import { phoneAppLink } from '../web/handoff'
+import { checkPhoneApp, LINK_EVENT, linkLost } from '../web/phonePresence'
 
 /**
  * Phone app -> web app hand-off (TBD-22, docs/WEB_FIRST.md section 5).
@@ -30,14 +32,34 @@ export function importHandoff(text: string): string | null {
 }
 
 /** Web Settings: pair with the phone app, or show the pairing. */
-const PHONE_SETUP = 'intent://setup#Intent;scheme=jaga;package=my.jaga.companion;end'
+const PHONE_SETUP = phoneAppLink('setup')
 const android = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)
 
-export function WebPhoneCard() {
+/** Re-reads the link status every few seconds and whenever the phone-app check changes it. */
+function useHandoffStatus(every: number) {
   const [s, setS] = useState<HandoffStatus | null>(() => api.handoffStatus())
+  useEffect(() => {
+    const refresh = () => setS(api.handoffStatus())
+    const t = setInterval(refresh, every)
+    window.addEventListener(LINK_EVENT, refresh)
+    return () => { clearInterval(t); window.removeEventListener(LINK_EVENT, refresh) }
+  }, [every])
+  return [s, () => setS(api.handoffStatus())] as const
+}
+
+/** Why the link was ended, shown until the next pairing. */
+function LostNote({ s }: { s: HandoffStatus }) {
+  if (s.paired || s.pending || !s.lostAt) return null
+  return s.lostWhy === 'unpaired'
+    ? <p className="note warn">JAGA Protect on this phone is no longer paired with this web app (it was reinstalled or unpaired), so the link was ended on {fmtTime(s.lostAt)}. Messages already received stay in your history. Pair again below.</p>
+    : <p className="note warn">JAGA Protect is not installed on this phone any more, so the link was ended on {fmtTime(s.lostAt)}. Messages already received stay in your history. To link again, install JAGA Protect, then tap <b>Pair with the phone app</b>.</p>
+}
+
+export function WebPhoneCard() {
+  const [s, refresh] = useHandoffStatus(2000)
   const [link, setLink] = useState<string | null>(null)
-  const refresh = () => setS(api.handoffStatus())
-  useEffect(() => { const t = setInterval(refresh, 2000); return () => clearInterval(t) }, [])
+  const [installed, setInstalled] = useState<boolean | null>(null)
+  useEffect(() => { checkPhoneApp().then(setInstalled).catch(() => undefined) }, [])
   if (!s) return null
 
   const pair = () => { const r = api.handoffPair(); if (r.ok && r.link) setLink(r.link); refresh() }
@@ -48,14 +70,15 @@ export function WebPhoneCard() {
       <h3>Phone protection</h3>
       {android && (
         <>
-          <p className="muted">The JAGA phone app reads new SMS and WhatsApp messages on this phone and warns you. It has no icon of its own: set it up and change its settings from here.</p>
+          <p className="muted">JAGA Protect, the phone app, reads new SMS and WhatsApp messages on this phone, warns you, and passes them to this web app. Its own icon shows whether it is on and linked; set it up from here or from that icon.</p>
           <a className="btn" href={PHONE_SETUP}>Open phone protection settings</a>
-          <p className="fine">Nothing happens? The JAGA phone app is not installed on this phone yet; your team installs it for the prototype.</p>
+          <p className="fine">{installed === true ? 'JAGA Protect is installed on this phone.' : installed === false ? 'JAGA Protect is not installed on this phone.' : 'Nothing happens? JAGA Protect is not installed on this phone yet.'}</p>
         </>
       )}
+      <LostNote s={s} />
       {s.paired ? (
         <>
-          <p className="ok">Paired with the JAGA phone app since {fmtTime(s.pairedAt)}.</p>
+          <p className="ok">Paired with JAGA Protect since {fmtTime(s.pairedAt)}.</p>
           <p className="muted">{s.received ?? 0} message{s.received === 1 ? '' : 's'} received. New ones come across when you tap a JAGA alert or <b>Get messages from phone</b> on Home or History. Pairing code {s.code}.</p>
           <button className="btn btn-ghost" onClick={unpair}>Unpair</button>
         </>
@@ -73,7 +96,7 @@ export function WebPhoneCard() {
         <>
           <p className="muted">The JAGA Android companion reads new SMS and WhatsApp messages on this phone. Pair it with this web app and it can send you what it caught, so your checks are all in one place.</p>
           <ul className="bullets">
-            <li>Only the masked copy comes across: links, numbers and codes are replaced, and other people's names are taken out, on the phone. Senders, numbers, chat and group names never come across.</li>
+            <li>Each message comes across with one-time codes, card and account numbers hidden and other people's names taken out, on the phone. An unknown sender's number comes across so you can see who sent it; a saved contact's name, chat and group names never do.</li>
             <li>It goes from app to app on this phone, into this installed web app only. Nothing goes through a server, and it is never put in a link, so it never enters browser history.</li>
             <li>Each hand-off is encrypted and signed with a key made here; anything else is refused. This web app then checks the message again itself.</li>
           </ul>
@@ -93,7 +116,7 @@ export function PhoneLinkResult({ added, skipped, differ }: { added: number; ski
         <h3>{added === 0 && skipped === 0 ? 'Paired with the JAGA phone app' : `${added} message${added === 1 ? '' : 's'} received from the phone app`}</h3>
         {skipped > 0 && <p className="muted">{skipped} were already here and were not added again.</p>}
         {differ > 0 && <p className="note warn">For {differ}, this web app's check gave a different result from the phone's. The web app's result is shown.</p>}
-        <p className="muted">Each one was checked again here before it was saved. Only the masked copy came across.</p>
+        <p className="muted">Each one was checked again here before it was saved. Codes and card or account numbers stayed hidden, and names were taken out.</p>
         <button className="btn btn-primary" onClick={() => go('history')}>Open history</button>
       </Card>
     </>
@@ -149,11 +172,18 @@ export function AndroidWebAppCard({ toast }: { toast: (t: string) => void }) {
 /** Web app on an Android phone, paired: one tap asks the phone app for waiting messages (jaga://sync).
  *  The phone app then shares them straight back into this installed web app. Nothing goes over the network. */
 export function GetFromPhoneButton() {
-  const s = api.handoffStatus()
-  if (!s?.paired || !android) return null
+  const [s] = useHandoffStatus(5000)
+  if (!android || !s) return null
+  if (!s.paired && !s.pending && s.lostAt) return (
+    <div className="pad">
+      <LostNote s={s} />
+      <button className="btn" onClick={() => go('setup')}>Open Settings</button>
+    </div>
+  )
+  if (!s.paired) return null
   return (
     <div className="pad">
-      <button className="btn" onClick={() => { location.href = 'intent://sync#Intent;scheme=jaga;package=my.jaga.companion;end' }}>Get messages from phone</button>
+      <button className="btn" onClick={() => { location.href = phoneAppLink('sync') }}>Get messages from phone</button>
       <p className="fine">Asks the JAGA phone app on this phone for new checked messages. Masked, encrypted, app to app.</p>
     </div>
   )
@@ -168,6 +198,35 @@ export function SendToWebButton({ id }: { id: number }) {
     <>
       <button className="btn" onClick={() => { const r = api.handoffSend(id); setNote(r.ok ? 'Opening the web app…' : 'Could not send this message.') }}>Send to web app</button>
       {note && <p className="fine">{note}</p>}
+    </>
+  )
+}
+
+/**
+ * Routes #/phone-missing and #/phone-unpaired. #/phone-missing is where Chrome goes when an intent:
+ * link to JAGA Protect finds no app installed; #/phone-unpaired is opened by JAGA Protect itself
+ * when it has no pairing key (it was reinstalled or unpaired). Either way the stored key is dead.
+ */
+export function PhoneGone({ why }: { why: 'missing' | 'unpaired' }) {
+  useEffect(() => { linkLost(why) }, [why])
+  return (
+    <>
+      <Header back title="Phone protection" />
+      <Card>
+        {why === 'missing' ? (
+          <>
+            <h3>JAGA Protect is not installed</h3>
+            <p className="muted">This phone does not have the JAGA Protect app any more, so this web app is no longer linked to it. Messages already received stay in your history.</p>
+            <p className="muted">To link again, install JAGA Protect, turn it on, then come back to Settings and tap <b>Pair with the phone app</b>.</p>
+          </>
+        ) : (
+          <>
+            <h3>Pair again</h3>
+            <p className="muted">JAGA Protect on this phone is not paired with this web app any more (it was reinstalled or unpaired), so the old link was ended. Messages already received stay in your history.</p>
+          </>
+        )}
+        <button className="btn btn-primary" onClick={() => go('setup')}>Open Settings</button>
+      </Card>
     </>
   )
 }

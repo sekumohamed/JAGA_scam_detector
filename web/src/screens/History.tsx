@@ -57,7 +57,7 @@ export function History() {
         ))}
       </div>
       {platform === 'web' && <GetFromPhoneButton />}
-      <p className="fine pad">Stored on this {platform === 'web' ? 'device' : 'phone'} only. Each entry keeps a masked copy, never the original text.</p>
+      <p className="fine pad">Stored on this {platform === 'web' ? 'device' : 'phone'} only. Each entry keeps the message with one-time codes, card and account numbers hidden.</p>
       <EventList rows={shown} empty={rows ? 'Nothing here yet.' : 'Loading…'} />
     </>
   )

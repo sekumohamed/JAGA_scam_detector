@@ -12,13 +12,23 @@ import java.util.regex.Pattern
  */
 class MaskedSpan(val mStart: Int, val mEnd: Int, val features: List<String>)
 
-class Extracted(val masked: String, val features: List<String>, val spans: List<MaskedSpan>) {
+/**
+ * [masked]: every link, number and code replaced; the rules read this. [display]: the copy shown to the
+ * user (owner, 26 Dec 2026): only codes, card and account numbers replaced, links and phone numbers kept.
+ * Names were already taken out before either was made (NameMask). [from]: an unknown sender's number.
+ */
+class Extracted(val masked: String, val features: List<String>, val spans: List<MaskedSpan>,
+                val display: String? = null, val from: String? = null) {
+    fun withFrom(f: String?) = Extracted(masked, features, spans, display, f)
+
     fun featureHits(name: String): List<Pair<Int, Int>> =
         spans.filter { name in it.features }.map { it.mStart to it.mEnd }
 
     /** Stored with a PENDING event so analysis can be re-run after a crash (D2). No raw text. */
     fun toJson(): String = JSONObject().apply {
         put("m", masked)
+        if (display != null) put("d", display)
+        if (from != null) put("f", from)
         put("s", JSONArray().apply {
             spans.forEach { s -> put(JSONArray().put(s.mStart).put(s.mEnd).put(JSONArray(s.features))) }
         })
@@ -33,7 +43,8 @@ class Extracted(val masked: String, val features: List<String>, val spans: List<
                 val f = s.getJSONArray(2)
                 MaskedSpan(s.getInt(0), s.getInt(1), List(f.length()) { f.getString(it) })
             }
-            return Extracted(o.getString("m"), spans.flatMap { it.features }.toSortedSet().toList(), spans)
+            return Extracted(o.getString("m"), spans.flatMap { it.features }.toSortedSet().toList(), spans,
+                o.optString("d").ifEmpty { null }, o.optString("f").ifEmpty { null })
         }
     }
 }
@@ -142,11 +153,14 @@ class Detector(spec: Spec) {
 
         claimed.sortBy { it.start }
         val out = StringBuilder()
+        val disp = StringBuilder()
         val spans = ArrayList<MaskedSpan>()
         var pos = 0
         var mpos = 0
         for (c in claimed) {
             out.append(Text.string(cps, pos, c.start))
+            disp.append(Text.string(cps, pos, c.start))
+            disp.append(if (c.kind in DISPLAY_MASKED) PLACEHOLDER[c.kind] else Text.string(cps, c.start, c.end))
             mpos += c.start - pos
             val piece = PLACEHOLDER[c.kind] ?: Text.string(cps, c.start, c.end)
             val len = piece.codePointCount(0, piece.length)
@@ -156,6 +170,7 @@ class Detector(spec: Spec) {
             pos = c.end
         }
         out.append(Text.string(cps, pos, cps.size))
+        disp.append(Text.string(cps, pos, cps.size))
         // Bracketed tags typed by the sender get full-width brackets, so only JAGA's own
         // placeholders use ASCII brackets (TBD-24).
         val ours = spans.filterIndexed { i, _ -> PLACEHOLDER.containsKey(claimed[i].kind) }.map { it.mStart to it.mEnd }.toSet()
@@ -173,7 +188,7 @@ class Detector(spec: Spec) {
             out.setCharAt(lm.end() - 1, '\uFF3D')
         }
         val all = (spans + labels).sortedBy { it.mStart }
-        return Extracted(out.toString(), all.flatMap { it.features }.toSortedSet().toList(), all)
+        return Extracted(out.toString(), all.flatMap { it.features }.toSortedSet().toList(), all, disp.toString())
     }
 
     private fun host(url: String): String {
@@ -215,6 +230,8 @@ class Detector(spec: Spec) {
             "email" to "[EMAIL]", "url" to "[URL]", "card" to "[CARD]", "phone" to "[PHONE]",
             "account" to "[ACCOUNT]", "otp" to "[OTP]", "number" to "[NUMBER]",
         )
+        /** What stays hidden in the copy shown to the user: codes, card and account numbers. */
+        val DISPLAY_MASKED = setOf("otp", "card", "account")
         /** A short bracketed tag, e.g. "[OTP]" or "[JAGA VERIFIED SAFE]". */
         private val LABEL = Pattern.compile("\\[([A-Za-z][A-Za-z0-9 _\\-]{0,30})\\]")
     }

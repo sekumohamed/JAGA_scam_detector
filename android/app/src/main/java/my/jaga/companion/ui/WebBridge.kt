@@ -121,7 +121,7 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
             "battery" -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
             "alerts" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
             "basic" -> Intent(activity, StatusActivity::class.java)
-            "webapp" -> Intent(Intent.ACTION_VIEW, Uri.parse(HandOff.WEB_APP_URL))
+            "webapp" -> Intent(Intent.ACTION_VIEW, Uri.parse(AutoSync.webAppLink(store)))
             else -> return err("unknown")
         }
         activity.runOnUiThread { runCatching { activity.startActivity(intent) } }
@@ -170,6 +170,7 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
         if (r.extracted != null) {
             val ex = Extracted.fromJson(r.extracted)
             o.put("masked", ex.masked).put("features", JSONArray(ex.features))
+            o.put("display", ex.display ?: JSONObject.NULL).put("from", ex.from ?: JSONObject.NULL)
             // Warning-sign words are recomputed from the stored masked copy; they never change the category.
             o.put("signals", signalsJson(analyzer.evaluate(ex)))
         } else o.put("masked", JSONObject.NULL)
@@ -257,7 +258,8 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
         if (rows.isEmpty()) return JSONObject().put("ok", true).put("sent", 0).toString()
         val items = rows.map { r ->
             val ex = JSONObject(r.extracted!!)
-            HandOff.Item(r.id, HandOff.appName(r.pkg, r.demo), r.receiveTime, ex.getString("m"), ex.getJSONArray("s"), r.category)
+            HandOff.Item(r.id, HandOff.appName(r.pkg, r.demo), r.receiveTime, ex.getString("m"), ex.getJSONArray("s"), r.category,
+                ex.optString("d").ifEmpty { null }, ex.optString("f").ifEmpty { null })
         }
         val via = Sender.send(activity, HandOff.envelope(key, items, System.currentTimeMillis())) ?: return err("no_web_app")
         Sender.log(store, items.size, via)

@@ -76,7 +76,7 @@ self.addEventListener('fetch', (event) => {
       const parts = ['title', 'text', 'url'].map((k) => form.get(k)).filter((v) => typeof v === 'string' && v.trim())
       const joined = parts.join('\n')
       // a signed hand-off from the JAGA phone app (masked text only) may be longer than a message
-      shared = joined.startsWith('JAGA-HANDOFF/1 ') ? joined.slice(0, 400000) : joined.slice(0, 4000)
+      shared = joined.startsWith('JAGA-HANDOFF/') ? joined.slice(0, 400000) : joined.slice(0, 4000)
       return Response.redirect(new URL('./#/check/shared', self.registration.scope).href, 303)
     })())
     // stay alive until the page takes the text, or 30 s; then forget it

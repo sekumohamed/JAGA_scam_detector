@@ -56,9 +56,9 @@ class RulesParityTest {
 
     @Test fun maskedFormHoldsNoIdentifiers() {
         val ex = analyzer.extract("Call 012-345 6789, code 482913, see https://x.top/a")
-        for (raw in listOf("012-345", "482913", "x.top")) {
-            assertFalse(ex.masked.contains(raw))
-            assertFalse(ex.toJson().contains(raw))
-        }
+        for (raw in listOf("012-345", "482913", "x.top")) assertFalse(ex.masked.contains(raw))
+        // the stored record also holds the display copy (owner, 26 Dec 2026): links and phone numbers
+        // readable there, one-time codes never
+        assertFalse(ex.toJson().contains("482913"))
     }
 }

@@ -2,9 +2,17 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { platform } from './bridge'
+import { checkPhoneMarker, watchPhoneApp } from './web/phonePresence'
 import './styles.css'
 
 if (platform === 'android') document.documentElement.classList.add('native')
+
+if (platform === 'web') {
+  // before the page reads its route: JAGA Protect's "?pk=" marker (registered before the router's listener)
+  checkPhoneMarker()
+  window.addEventListener('hashchange', () => { checkPhoneMarker() })
+  watchPhoneApp()
+}
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
 

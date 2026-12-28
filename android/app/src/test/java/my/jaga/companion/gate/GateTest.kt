@@ -46,6 +46,14 @@ class GateTest {
 
     private fun analysedCount() = store.events.count { it.status == EventStatus.PENDING }
 
+    @Test fun unknownSendersNumberIsCarriedForDisplay() {
+        val r = gate.process(Incoming("com.samsung.android.messaging", "sms-1", 2_000_000L,
+            Parsed.Messages(listOf(Entry(1_500_000L, "pay now", SenderType.MOBILE_NUMBER, "+60 12-345 6789")))))
+        assertEquals("+60 12-345 6789", r.toAnalyse.single().first.from)
+        val named = gate.process(msg(1_600_000L to "hi"))
+        assertEquals(null, named.toAnalyse.single().first.from)
+    }
+
     @Test fun newMessageAfterActivationIsAnalysedOnce() {
         val r = gate.process(msg(1_500_000L to "hello"))
         assertEquals(1, r.toAnalyse.size)

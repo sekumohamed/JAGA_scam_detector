@@ -26,6 +26,15 @@ object AutoSync {
 
     fun setEnabled(store: JagaStore, on: Boolean) = store.putSettings(mapOf(JagaStore.K_HANDOFF_AUTO to if (on) "1" else "0"))
 
+    /**
+     * The web app's address with which pairing this app has: "?pk=" and the key's public id (the
+     * same 8 characters every hand-off carries in the clear), or "none". A web app that still shows
+     * an older pairing ends it as soon as JAGA Protect opens it (owner, 28 Dec 2026: after a
+     * reinstall the web app still said "Paired"). The key itself never leaves this app.
+     */
+    fun webAppLink(store: JagaStore, route: String = "history"): String =
+        HandOff.WEB_APP_URL + "#/" + route + "?pk=" + (key(store)?.let { HandOff.keyId(it) } ?: "none")
+
     fun key(store: JagaStore): ByteArray? = store.setting(JagaStore.K_HANDOFF_KEY)?.let { HandOff.parseKey(it) }
 
     /** Messages stored before names were masked (TBD-10) are never handed off: only newer ones. */
@@ -33,6 +42,12 @@ object AutoSync {
         val from = store.longSetting(JagaStore.K_NAMEMASK_FROM) ?: store.maxEventId().also {
             store.putSettings(mapOf(JagaStore.K_NAMEMASK_FROM to it.toString()))
         }
+        // Once: until 25 Dec 2026 the web app cut large batches at 4,000 characters, so a big batch could
+        // be lost after it was marked sent. Send everything again once; the web app skips what it has.
+        // Again on 28 Dec 2026 (handoff_resent_v3): the web app skipped messages whose number a
+        // reinstalled app reused; it now matches number and time, so a resend fills the gaps.
+        if (store.setting(JagaStore.K_HANDOFF_RESENT) == null)
+            store.putSettings(mapOf(JagaStore.K_HANDOFF_UPTO to from.toString(), JagaStore.K_HANDOFF_RESENT to "1"))
         return maxOf(store.longSetting(JagaStore.K_HANDOFF_UPTO) ?: 0L, from)
     }
 
@@ -43,21 +58,25 @@ object AutoSync {
         val key = key(store) ?: return JSONObject().put("ok", false).put("error", "not_paired")
         val rows = store.handoffCandidates(sentUpTo(store), HandOff.MAX_EVENTS)
         if (rows.isEmpty()) return JSONObject().put("ok", true).put("sent", 0)
+        // Keep each share well under the web app's limit (400,000 characters): stop adding at ~100,000
+        // characters of masked text; the rest goes at the next open.
+        var size = 0
         val items = rows.map { r ->
             val ex = JSONObject(r.extracted!!)
-            HandOff.Item(r.id, HandOff.appName(r.pkg, r.demo), r.receiveTime, ex.getString("m"), ex.getJSONArray("s"), r.category)
-        }
+            HandOff.Item(r.id, HandOff.appName(r.pkg, r.demo), r.receiveTime, ex.getString("m"), ex.getJSONArray("s"), r.category,
+                ex.optString("d").ifEmpty { null }, ex.optString("f").ifEmpty { null })
+        }.filterIndexed { i, it -> size += it.masked.length + (it.display?.length ?: 0) + 200; i == 0 || size <= 100_000 }
         val via = Sender.send(activity, HandOff.envelope(key, items, System.currentTimeMillis()))
             ?: return JSONObject().put("ok", false).put("error", "no_web_app")
-        store.putSettings(mapOf(JagaStore.K_HANDOFF_UPTO to rows.maxOf { it.id }.toString()))
+        store.putSettings(mapOf(JagaStore.K_HANDOFF_UPTO to items.maxOf { it.id }.toString()))
         Sender.log(store, items.size, via)
         return JSONObject().put("ok", true).put("sent", items.size).put("via", via)
     }
 
     /** Opens the installed web app on its history page. The address carries no message data. */
-    fun openWebApp(activity: Activity): Boolean {
+    fun openWebApp(activity: Activity, route: String = "history"): Boolean {
         val pkg = Sender.installedWebApp(activity) ?: return false
-        val view = Intent(Intent.ACTION_VIEW, Uri.parse(HandOff.WEB_APP_URL + "#/history")).setPackage(pkg)
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(webAppLink(JagaStore.get(activity), route))).setPackage(pkg)
         return runCatching { activity.startActivity(view) }.isSuccess
     }
 

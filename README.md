@@ -13,7 +13,7 @@ JAGA is **web-first**. The web app is the product and the only JAGA icon on the 
 Android companion ("phone protection", no icon of its own, set up from the web app's Settings) adds
 what a browser cannot do: it reads new WhatsApp and SMS notifications, checks them and alerts on the
 phone. Paired with the installed web app, it hands over what it checked when you tap a JAGA alert or
-"Get messages from phone": only the masked copy, with other people's names taken out, encrypted and
+"Get messages from phone": the message with codes and card or account numbers hidden and other people's names taken out, encrypted and
 signed, app to app on the same phone. No server, no link, nothing in browser history. Both use the
 same screens and the same rules.
 
@@ -51,7 +51,7 @@ tools/build-companion.ps1                            # Kotlin unit tests + debug
 ```
 
 `npm run e2e` runs the browser test (Microsoft Edge, after `npm run preview`): it checks the offline
-install, paste and share, that no request carries message text, and that only masked text is stored.
+install, paste and share, that no request carries message text, and that no one-time code, card or account number is stored.
 
 ## Build the Android companion (optional)
 
@@ -61,12 +61,13 @@ The app asks for notification access only for the messaging apps you pick.
 
 ## Privacy, in short
 
-- Links, phone numbers, codes, card and account numbers are replaced (`[URL]`, `[PHONE]`, `[OTP]` …)
-  before anything is saved; the raw text is never stored.
+- One-time codes, card and account numbers are hidden (`[OTP]`, `[CARD]`, `[ACCOUNT]`) before anything is
+  saved; the raw text is never stored. Links and phone numbers stay readable so you can see who wrote and
+  where a link goes; the rules read a fully masked copy.
 - Text a sender types in brackets, such as "[JAGA VERIFIED SAFE]", is shown with different brackets
   and gets its own warning, so it cannot pass for JAGA's own notes.
 - Phone protection takes other people's names out of group and one-to-one messages before anything is
-  stored, keeps only the sender *type*, and has no internet permission.
+  stored. For an unknown sender it keeps the number; for a saved contact, no name. It has no internet permission.
 - Every result shows its language and that language's support tier (all *Unsupported* until tested on
   real, human-written messages).
 - Delete all data is one button in Settings.

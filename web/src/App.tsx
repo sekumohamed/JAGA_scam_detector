@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { hasNative } from './bridge'
 import { Check } from './screens/Check'
-import { PhoneLinkResult } from './screens/PhoneLink'
+import { PhoneGone, PhoneLinkResult } from './screens/PhoneLink'
 import { SAMPLE_SMS } from './data'
 import { DrillHome, DrillPlay } from './screens/Drill'
 import { EventView, SampleView } from './screens/EventView'
@@ -43,6 +43,7 @@ export function App() {
   else if (a === 'history') screen = <History />
   else if (a === 'check') { screen = <Check key={b ?? 'paste'} shared={b === 'shared'} />; nav = 'check' }
   else if (a === 'phone-link') { screen = <PhoneLinkResult added={Number(b) || 0} skipped={Number(c) || 0} differ={Number(d) || 0} />; nav = 'history' }
+  else if (a === 'phone-missing' || a === 'phone-unpaired') { screen = <PhoneGone why={a === 'phone-missing' ? 'missing' : 'unpaired'} />; nav = 'setup' }
   else if (a === 'event' && b) { screen = <EventView key={b} id={Number(b)} />; nav = 'history' }
   else if (a === 'receipt') { screen = <ReceiptView key={b ?? 'all'} id={b ? Number(b) : undefined} /> }
   else if (a === 'transfer') { screen = <Transfer initialLang={lang} />; nav = '' }

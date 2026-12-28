@@ -42,18 +42,21 @@ object NotificationParser {
         val group = extras.getBoolean(KEY_IS_GROUP, false)
         val entries = messages.mapNotNull { p ->
             val b = p as? Bundle ?: return@mapNotNull null
-            val label = senderLabel(b) // read here, used for TBD-10 masking, then dropped
+            val label = senderLabel(b) // read here, used for TBD-10 masking; a name is then dropped
+            val type = senderType(label)
             Entry(
                 time = if (b.containsKey(KEY_TIME)) b.getLong(KEY_TIME) else null,
                 text = NameMask.apply(b.getCharSequence(KEY_TEXT), label, group),
-                senderType = senderType(label),
+                senderType = type,
+                // owner, 26 Dec 2026: show the number of an unknown sender; never a contact's name
+                from = if (type == SenderType.MOBILE_NUMBER || type == SenderType.SHORT_CODE) label?.trim() else null,
             )
         }
         if (entries.isEmpty()) return Parsed.Unsupported("empty message list")
         return Parsed.Messages(entries)
     }
 
-    /** D8: keep only the type of sender. The label or number itself is read here and dropped. */
+    /** D8: keep the type of sender. A name is read here and dropped; a bare number is kept for display. */
     private fun senderLabel(b: Bundle): String? =
         (b.getCharSequence(KEY_SENDER) ?: if (Build.VERSION.SDK_INT >= 28) personName(b) else null)?.toString()
 

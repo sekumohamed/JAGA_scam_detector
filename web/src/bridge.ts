@@ -33,6 +33,8 @@ export interface Native {
   handoffImport?(text: string): string
   handoffSend?(what: string): string
   handoffAuto?(on: boolean): string
+  handoffLost?(why: string): string
+  handoffAppSeen?(): string
 }
 
 declare global {
@@ -73,6 +75,11 @@ export interface HandoffStatus {
   /** android: send automatically whenever JAGA is opened */
   auto?: boolean
   webAppUrl?: string
+  /** web: when the link to the phone app was ended because the app was gone or reinstalled */
+  lostAt?: number | null
+  lostWhy?: 'missing' | 'unpaired' | null
+  /** web: the browser has confirmed JAGA Protect is installed at least once (getInstalledRelatedApps) */
+  appSeen?: boolean
 }
 
 export const api = {
@@ -100,6 +107,8 @@ export const api = {
   handoffImport: (text: string) => call<Result & { added?: number; skipped?: number; differ?: number; id?: number | null }>(n => n.handoffImport!(text)),
   /** Android: 'new' sends every message not sent yet; a number sends that one message. */
   handoffSend: (what: 'new' | number) => call<Result & { sent?: number; via?: string }>(n => n.handoffSend!(String(what))),
+  handoffLost: (why: 'missing' | 'unpaired') => native?.handoffLost ? call<Result & { cleared?: boolean }>(n => n.handoffLost!(why)) : null,
+  handoffAppSeen: () => native?.handoffAppSeen ? call<Result>(n => n.handoffAppSeen!()) : null,
   handoffAuto: (on: boolean) => call<Result & { sent?: number; shortcut?: boolean }>(n => n.handoffAuto!(on)),
 }
 

@@ -55,6 +55,10 @@ export interface EventDetail extends Omit<EventRow, 'rules'> {
   signals?: Span[]
   masked: string | null
   features?: string[]
+  /** the message as shown to the user: codes, card and account numbers hidden; null for older entries */
+  display?: string | null
+  /** an unknown sender's number; null for saved contacts, pasted messages and older entries */
+  from?: string | null
 }
 
 export interface NetCall { at: number; host: string; purpose: string; bytesOut: number; bytesIn: number; ok: boolean }
