@@ -10,8 +10,14 @@ import { Home } from './screens/Home'
 import { ReceiptView } from './screens/ReceiptView'
 import { Setup } from './screens/Setup'
 import { Transfer } from './screens/Transfer'
+import { Challenge } from './screens/Challenge'
 import type { Lang } from './types'
 import { BottomNav, Shield, useRoute } from './ui'
+import { api } from './bridge'
+import { setScreenLang } from './i18n'
+
+// TBD-11: the screen language is read once at start; changing it in Settings reloads the page.
+try { setScreenLang(api.status().options?.screenLang) } catch { /* bridge missing: English */ }
 
 function initialLang(): Lang {
   try {
@@ -47,6 +53,7 @@ export function App() {
   else if (a === 'event' && b) { screen = <EventView key={b} id={Number(b)} />; nav = 'history' }
   else if (a === 'receipt') { screen = <ReceiptView key={b ?? 'all'} id={b ? Number(b) : undefined} /> }
   else if (a === 'transfer') { screen = <Transfer initialLang={lang} />; nav = '' }
+  else if (a === 'challenge') { screen = <Challenge />; nav = '' }
   else if (a === 'setup') screen = <Setup />
   else if (a === 'sample') { screen = <SampleView text={SAMPLE_SMS} />; nav = 'drill' }
   else if (a === 'drill' && b === 'play' && c) {

@@ -1,9 +1,17 @@
 import { api, platform } from '../bridge'
 import { SendToWebButton } from './PhoneLink'
 import { LanguageCard } from './LanguageCard'
+import { ChallengeCard, FAMILY_PLAYBOOK } from './Challenge'
 import { PLAYBOOK_STEP } from '../playbook'
+import { useState } from 'react'
+import { saveCaseReport } from '../evidence'
+import { ThreadCard } from './ThreadCard'
+import { LiveSecondOpinion } from './SecondOpinion'
+import { MODEL_GATE } from '../secondOpinion'
+import rulesSpec from '../../../rules/spec/jaga-rules.json'
 import type { AnalysisResult, Category, EventDetail, RuleInfo, Span } from '../types'
 import { Card, CATEGORY_TITLE, CategoryChip, fmtTime, go, Header } from '../ui'
+import { reasonOf, stepOf, t } from '../i18n'
 
 /** ALR-04: category, range, plain reasons and next steps. */
 export function AlertBody({ category, rules, masked, display, from, eventId, simulated }: {
@@ -18,61 +26,82 @@ export function AlertBody({ category, rules, masked, display, from, eventId, sim
   simulated?: boolean
 }) {
   const strong = category === 'HIGH' || category === 'CRITICAL'
-  const steps = Array.from(new Set(rules.map(r => PLAYBOOK_STEP[r.playbook]).filter((s): s is string => !!s)))
+  const steps = Array.from(new Set(rules.map(r => stepOf(r.playbook, PLAYBOOK_STEP[r.playbook])).filter((s): s is string => !!s)))
   return (
     <>
       <section className={`alert-head cat-bg-${(category ?? 'none').toLowerCase()}`}>
         <CategoryChip category={category} />
-        <h2>{category ? CATEGORY_TITLE[category] : 'Not checked'}</h2>
+        <h2>{t(category ? CATEGORY_TITLE[category] : 'Not checked')}</h2>
         {simulated && <p className="tag">[ SIMULATION · RECORDED DEMO ]</p>}
-        <p className="fine">Rules-only result. No uncertainty range yet: that needs the AI second opinion, which is off until it is tested on real messages.</p>
+        <p className="fine">{t('Rules-only result. No uncertainty range yet: that needs the AI second opinion, which is off until it is tested on real messages.')}</p>
       </section>
 
       {masked !== null && (
         <Card>
-          <h3>Message</h3>
-          {from && <p className="msg-from">From <strong>{from}</strong> (not a saved contact)</p>}
+          <h3>{t('Message')}</h3>
+          {from && <p className="msg-from">{t('From')} <strong>{from}</strong> {t('(not a saved contact)')}</p>}
           <p className="msg-text">{display ?? masked}</p>
           {!simulated && <p className="fine">{display
-            ? 'One-time codes, card and account numbers are hidden. Names were taken out.'
+            ? t('One-time codes, card and account numbers are hidden. Names were taken out.')
             : 'Saved before JAGA kept links and phone numbers, so those are hidden here too.'}</p>}
         </Card>
       )}
 
       <Card>
-        <h3>Why</h3>
+        <h3>{t('Why')}</h3>
         {rules.length === 0
-          ? <p>No rule matched. Rules alone cannot clear a message: if anything feels off, check with the sender another way.</p>
-          : <ul className="bullets">{rules.map(r => <li key={r.id}>{r.reason}</li>)}</ul>}
+          ? <p>{t('No rule matched. Rules alone cannot clear a message: if anything feels off, check with the sender another way.')}</p>
+          : <ul className="bullets">{rules.map(r => <li key={r.id}>{reasonOf(r)}</li>)}</ul>}
       </Card>
+
+      {rules.some(r => r.playbook === FAMILY_PLAYBOOK) && <ChallengeCard />}
 
       {masked !== null && <LanguageCard masked={masked} />}
 
       <Card>
-        <h3>What to do now</h3>
+        <h3>{t('What to do now')}</h3>
         <ul className="bullets">
           {steps.map(s => <li key={s}>{s}</li>)}
-          <li>Pause before you reply, pay or share a code. Check with the bank or person using a number you already know.</li>
+          <li>{t('Pause before you reply, pay or share a code. Check with the bank or person using a number you already know.')}</li>
         </ul>
         {strong
-          ? <button className="btn btn-primary" onClick={() => go('transfer')}>Before you transfer →</button>
-          : <button className="btn" onClick={() => go('transfer')}>Before you transfer</button>}
+          ? <button className="btn btn-primary" onClick={() => go('transfer')}>{t('Before you transfer →')}</button>
+          : <button className="btn" onClick={() => go('transfer')}>{t('Before you transfer')}</button>}
         {eventId !== undefined && platform === 'android' && <SendToWebButton id={eventId} />}
-        {eventId !== undefined && <button className="btn btn-ghost" onClick={() => go(`receipt/${eventId}`)}>Privacy Receipt for this message</button>}
+        {eventId !== undefined && <CaseReportButton id={eventId} />}
+        {eventId !== undefined && <button className="btn btn-ghost" onClick={() => go(`receipt/${eventId}`)}>{t('Privacy Receipt for this message')}</button>}
       </Card>
     </>
   )
 }
 
+/** Evidence Pack: a masked case report for the bank or NSRC 997, made on this device. */
+function CaseReportButton({ id }: { id: number }) {
+  const [note, setNote] = useState<string | null>(null)
+  return (
+    <>
+      <button className="btn" onClick={() => {
+        try { const e = api.event(id); setNote(saveCaseReport(e)) } catch { setNote('Could not make the report.') }
+      }}>{t('Save a case report')}</button>
+      <p className="fine">{note ?? t('For your bank or the National Scam Response Centre (997): the message with codes hidden, why JAGA flagged it, and the times. Made on this device; nothing is uploaded.')}</p>
+    </>
+  )
+}
+
+const threadOn = () => { try { return api.status().options?.threadBuffer === true } catch { return false } }
+
 export function EventView({ id }: { id: number }) {
   let e: (EventDetail & { ok?: boolean }) | null = null
   try { e = api.event(id) } catch { e = null }
-  if (!e || e.ok === false) return <><Header back title="Message" /><p className="pad">This message is no longer stored.</p></>
+  if (!e || e.ok === false) return <><Header back title={t('Message')} /><p className="pad">{t('This message is no longer stored.')}</p></>
   return (
     <>
-      <Header back title="Message" />
+      <Header back title={t('Message')} />
       <p className="pad muted">{e.app} · {fmtTime(e.receiveTime)}{e.alerted ? ' · alert shown' : ''}{e.demo ? ' · demo log' : ''}</p>
       <AlertBody category={e.category} rules={e.rules} masked={e.masked} display={e.display} from={e.from} evidence={e.evidence} signals={e.signals} eventId={e.id} />
+      {/* TBD-20: MODEL_GATE is a constant false in this build, so this is never shown */}
+      {MODEL_GATE.passed && e.masked && e.category && <LiveSecondOpinion masked={e.masked} category={e.category} smsSpeak={rulesSpec.detectors.sms_speak as Record<string, string>} />}
+      {threadOn() && <ThreadCard e={e} />}
       {e.masked === null && <p className="pad muted">JAGA did not check this message ({e.state.toLowerCase().replace('_', ' ')}), so no copy was kept.</p>}
     </>
   )

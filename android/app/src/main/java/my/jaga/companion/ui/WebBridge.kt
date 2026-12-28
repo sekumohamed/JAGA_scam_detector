@@ -69,6 +69,8 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
             .put("states", JSONObject().apply { CaptureState.entries.forEach { put(it.name, states[it] ?: 0) } })
             .put("counters", JSONObject(counters as Map<*, *>))
             .put("uiLang", store.setting(JagaStore.K_UI_LANG) ?: "en")
+            .put("options", JSONObject().put("threadBuffer", store.threadBuffer()).put("historyDays", store.historyDays())
+                .put("screenLang", if (store.setting(JagaStore.K_SCREEN_LANG) == "ms") "ms" else "en"))
             .toString()
     }
 
@@ -105,10 +107,35 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
     @JavascriptInterface
     fun setDemoMode(on: Boolean): String { store.setDemoMode(on); return ok() }
 
+    /** Settings the page may change: history expiry in days (0, 30, 90, 365) and the thread buffer (off by default). */
+    @JavascriptInterface
+    fun setOption(key: String, value: String): String = when (key) {
+        "historyDays" -> value.toIntOrNull()?.takeIf { it in JagaStore.HISTORY_CHOICES }?.let {
+            store.putSettings(mapOf(JagaStore.K_HISTORY_DAYS to it.toString()))
+            JSONObject().put("ok", true).put("deleted", store.expireOld()).toString()
+        } ?: err("bad_value")
+        "screenLang" -> { store.putSettings(mapOf(JagaStore.K_SCREEN_LANG to if (value == "ms") "ms" else "en")); ok() }
+        "threadBuffer" -> { store.putSettings(mapOf(JagaStore.K_THREAD_BUFFER to if (value == "true") "1" else "0")); ok() }
+        else -> err("unknown_option")
+    }
+
     @JavascriptInterface
     fun setLanguage(lang: String): String {
         if (lang !in setOf("en", "ms")) return err("unsupported")
         store.putSettings(mapOf(JagaStore.K_UI_LANG to lang)); return ok()
+    }
+
+    /**
+     * Evidence Pack: hands the masked case report (built by the page from what JAGA keeps) to Android's
+     * share sheet, so the user picks where it is saved or sent. Plain text only; JAGA itself sends nothing.
+     */
+    @JavascriptInterface
+    fun shareReport(name: String, text: String): String {
+        if (text.length > 20_000 || !Regex("JAGA-case-[0-9-]{1,20}\\.txt").matches(name)) return err("bad_report")
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, name).putExtra(Intent.EXTRA_TEXT, text)
+        activity.runOnUiThread { runCatching { activity.startActivity(Intent.createChooser(send, "Save or send the case report")) } }
+        return ok()
     }
 
     /** Opens a system screen. Only these fixed targets; the page cannot open arbitrary intents. */
@@ -141,6 +168,7 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
 
     @JavascriptInterface
     fun events(limit: Int, demo: Boolean): String = JSONArray().apply {
+        store.expireOld()
         store.recentEvents(limit.coerceIn(1, 500), demo).forEach { r ->
             put(JSONObject()
                 .put("id", r.id).put("app", MainActivity.label(r.pkg)).put("receiveTime", r.receiveTime)
@@ -182,7 +210,9 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
     @JavascriptInterface
     fun receipt(id: Long): String {
         val r = store.event(id) ?: return err("not_found")
+        val days = store.historyDays()
         return receiptJson(since = r.receiveTime)
+            .put("expiry", if (days > 0) r.receiveTime + days * 86_400_000L else JSONObject.NULL)
             .put("eventId", r.id).put("app", MainActivity.label(r.pkg)).put("receiveTime", r.receiveTime)
             .put("state", r.state.name).put("category", r.category ?: JSONObject.NULL).put("demo", r.demo)
             .put("maskedKept", r.extracted != null)
@@ -215,7 +245,8 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
                 val log = runCatching { JSONArray(store.setting(JagaStore.K_HANDOFF_LOG) ?: "[]") }.getOrDefault(JSONArray())
                 for (i in 0 until log.length()) log.optJSONObject(i)?.takeIf { it.optLong("at") >= since }?.let { put(it) }
             })
-            .put("expiry", JSONObject.NULL) // no automatic expiry yet: kept until "Delete all JAGA data"
+            .put("expiry", JSONObject.NULL) // per message: set by receipt(id)
+            .put("expiryDays", store.historyDays())
     }
 
     // ---------------- hand-off to the JAGA web app (TBD-22) ----------------

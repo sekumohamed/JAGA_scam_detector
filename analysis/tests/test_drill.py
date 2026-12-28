@@ -20,8 +20,9 @@ class DrillGates(unittest.TestCase):
         self.assertEqual([], drill_check.problems(DRILL))
 
     def test_first_two_scenarios_present(self):
-        """DRL-02: fake police and family emergency from a new number come first."""
-        self.assertEqual(['fake_police', 'family_new_number'], [s['id'] for s in DRILL['scenarios']])
+        """DRL-02: fake police and family emergency from a new number come first, then the rest (TBD-14)."""
+        self.assertEqual(['fake_police', 'family_new_number', 'parcel', 'job', 'investment', 'romance', 'mule'],
+                         [s['id'] for s in DRILL['scenarios']])
 
     def test_expected_file_is_current(self):
         """expected.json is what the coach on the phone must show; Kotlin reproduces it exactly."""

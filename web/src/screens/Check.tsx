@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../bridge'
 import { Card, go, Header } from '../ui'
+import { t } from '../i18n'
 import { PREFIX } from '../web/handoff'
 import { importHandoff } from './PhoneLink'
 
@@ -16,10 +17,10 @@ export function Check({ shared }: { shared?: boolean }) {
   const [note, setNote] = useState<string | null>(null)
   const area = useRef<HTMLTextAreaElement>(null)
 
-  const run = (t: string, source: 'paste' | 'share') => {
-    const r = api.check(t, source)
+  const run = (msg: string, source: 'paste' | 'share') => {
+    const r = api.check(msg, source)
     if (r.ok && r.id) { setText(''); go(`event/${r.id}`) }
-    else setNote(r.error === 'empty' ? 'Paste a message first.' : 'Could not check this message.')
+    else setNote(r.error === 'empty' ? t('Paste a message first.') : t('Could not check this message.'))
   }
 
   useEffect(() => {
@@ -37,18 +38,18 @@ export function Check({ shared }: { shared?: boolean }) {
 
   return (
     <>
-      <Header back title="Check a message" />
+      <Header back title={t('Check a message')} />
       <Card>
-        <label htmlFor="msg"><h3>Paste the message</h3></label>
-        <p className="muted">Copy the whole message from WhatsApp, SMS or email and paste it below. Or, on Android, use Share → JAGA from your messaging app.</p>
+        <label htmlFor="msg"><h3>{t('Paste the message')}</h3></label>
+        <p className="muted">{t('Copy the whole message from WhatsApp, SMS or email and paste it below. Or, on Android, use Share → JAGA from your messaging app.')}</p>
         <textarea id="msg" ref={area} className="paste" rows={7} maxLength={MAX} value={text}
           onChange={(e) => { setText(e.target.value); setNote(null) }}
           placeholder="e.g. Your account has been suspended. Verify now at …" aria-describedby="msg-help" />
         <p id="msg-help" className="fine">{[...text].length} / {MAX} characters. Checked on this device. JAGA keeps the text with one-time codes, card and account numbers hidden.</p>
         {note && <p className="note warn" role="alert">{note}</p>}
         <div className="row-gap">
-          <button className="btn btn-primary" onClick={() => run(text, 'paste')} disabled={!text.trim()}>Check message</button>
-          {'clipboard' in navigator && <button className="btn" onClick={fromClipboard}>Paste from clipboard</button>}
+          <button className="btn btn-primary" onClick={() => run(text, 'paste')} disabled={!text.trim()}>{t('Check message')}</button>
+          {'clipboard' in navigator && <button className="btn" onClick={fromClipboard}>{t('Paste from clipboard')}</button>}
         </div>
       </Card>
     </>

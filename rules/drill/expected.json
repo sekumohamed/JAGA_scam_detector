@@ -1240,5 +1240,1147 @@
     "safe_account"
    ]
   ]
+ },
+ "iv.app.1|en": {
+  "category": "HIGH",
+  "covered": [
+   "install_lure",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    53,
+    58,
+    "APK_LINK"
+   ]
+  ],
+  "features": [
+   "url",
+   "url_apk"
+  ],
+  "masked": "We are fully licensed. Download our trading app from [URL] and register today to lock in the bonus.",
+  "rule_tactics": [
+   "install_lure"
+  ],
+  "rules": [
+   "APK_LINK"
+  ],
+  "signal_tactics": [
+   "install_lure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    23,
+    31,
+    "install_lure"
+   ],
+   [
+    72,
+    77,
+    "urgency"
+   ]
+  ]
+ },
+ "iv.app.1|ms": {
+  "category": "HIGH",
+  "covered": [
+   "install_lure",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    60,
+    65,
+    "APK_LINK"
+   ]
+  ],
+  "features": [
+   "url",
+   "url_apk"
+  ],
+  "masked": "Kami berlesen penuh. Muat turun aplikasi dagangan kami dari [URL] dan daftar hari ini untuk dapatkan bonus.",
+  "rule_tactics": [
+   "install_lure"
+  ],
+  "rules": [
+   "APK_LINK"
+  ],
+  "signal_tactics": [
+   "install_lure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    21,
+    31,
+    "install_lure"
+   ],
+   [
+    77,
+    85,
+    "urgency"
+   ]
+  ]
+ },
+ "iv.deposit.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "transfer_pressure"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Welcome! Transfer your first deposit of RM1,000 to our account manager to start trading.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    9,
+    17,
+    "transfer_verb"
+   ],
+   [
+    29,
+    36,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "iv.deposit.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "transfer_pressure"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Selamat datang! Pindahkan deposit pertama RM1,000 kepada pengurus akaun kami untuk mula berdagang.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    16,
+    25,
+    "transfer_verb"
+   ],
+   [
+    26,
+    33,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "iv.invite.1|en": {
+  "category": "ELEVATED",
+  "covered": [],
+  "evidence": [
+   [
+    17,
+    34,
+    "GUARANTEED_RETURN"
+   ]
+  ],
+  "features": [],
+  "masked": "Members made 30% guaranteed profit this month! Risk-free returns, paid every week. Only 5 places left for new members.",
+  "rule_tactics": [],
+  "rules": [
+   "GUARANTEED_RETURN"
+  ],
+  "signal_tactics": [],
+  "signals": []
+ },
+ "iv.invite.1|ms": {
+  "category": "ELEVATED",
+  "covered": [],
+  "evidence": [
+   [
+    11,
+    25,
+    "GUARANTEED_RETURN"
+   ]
+  ],
+  "features": [],
+  "masked": "Ahli dapat untung dijamin 30% bulan ini! Pulangan tanpa risiko, dibayar setiap minggu. Tinggal 5 tempat sahaja untuk ahli baru.",
+  "rule_tactics": [],
+  "rules": [
+   "GUARANTEED_RETURN"
+  ],
+  "signal_tactics": [],
+  "signals": []
+ },
+ "iv.withdraw.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Your balance is now RM4,800! To withdraw, pay a 20% tax and release fee first. Transfer within 24 hours or the profit is cancelled.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    16,
+    19,
+    "urgency"
+   ],
+   [
+    42,
+    45,
+    "transfer_verb"
+   ],
+   [
+    79,
+    87,
+    "transfer_verb"
+   ],
+   [
+    88,
+    103,
+    "urgency"
+   ],
+   [
+    88,
+    103,
+    "urgency_strong"
+   ]
+  ]
+ },
+ "iv.withdraw.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "transfer_pressure"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Baki anda kini RM4,800! Untuk keluarkan, bayar cukai dan caj pelepasan 20% dahulu. Pindahkan dalam 24 jam atau keuntungan dibatalkan.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    41,
+    46,
+    "transfer_verb"
+   ],
+   [
+    83,
+    92,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "jb.more.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "threat",
+   "transfer_pressure"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Your account is frozen because the VIP task is incomplete. Transfer RM1,500 within 30 minutes or you lose your whole balance.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "threat",
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    16,
+    22,
+    "account_threat"
+   ],
+   [
+    59,
+    67,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "jb.more.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "threat",
+   "transfer_pressure"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Akaun anda dibekukan kerana tugasan VIP belum selesai. Pindahkan RM1,500 dalam 30 minit atau anda hilang semua baki.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "threat",
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    11,
+    20,
+    "account_threat"
+   ],
+   [
+    55,
+    64,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "jb.more.2|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "secrecy",
+   "threat"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "This program is confidential. Do not tell anyone, or your account will be closed.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "secrecy",
+   "threat"
+  ],
+  "signals": [
+   [
+    16,
+    28,
+    "secrecy"
+   ],
+   [
+    30,
+    48,
+    "secrecy"
+   ],
+   [
+    66,
+    80,
+    "account_threat"
+   ]
+  ]
+ },
+ "jb.more.2|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "secrecy",
+   "threat"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Program ini sulit. Jangan beritahu sesiapa, atau akaun anda akan ditutup.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "secrecy",
+   "threat"
+  ],
+  "signals": [
+   [
+    12,
+    17,
+    "secrecy"
+   ],
+   [
+    19,
+    42,
+    "secrecy"
+   ],
+   [
+    60,
+    72,
+    "account_threat"
+   ],
+   [
+    65,
+    72,
+    "account_threat"
+   ]
+  ]
+ },
+ "jb.offer.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Hi! We are hiring part-time. Earn RM150 to RM300 a day just by liking videos from home. No experience needed. Interested?",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [],
+  "signals": []
+ },
+ "jb.offer.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Hai! Kami ambil pekerja sambilan. Dapat RM150 hingga RM300 sehari hanya dengan tekan suka video dari rumah. Tiada pengalaman diperlukan. Berminat?",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [],
+  "signals": []
+ },
+ "jb.task.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Great! Task 1 done, RM15 has been paid to you. To unlock VIP tasks with higher commission, top up RM200 first. You will get RM380 back today.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    91,
+    97,
+    "transfer_verb"
+   ],
+   [
+    135,
+    140,
+    "urgency"
+   ]
+  ]
+ },
+ "jb.task.1|ms": {
+  "category": "ELEVATED",
+  "covered": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    88,
+    95,
+    "JOB_LURE"
+   ],
+   [
+    123,
+    128,
+    "JOB_LURE"
+   ]
+  ],
+  "features": [
+   "amount"
+  ],
+  "masked": "Bagus! Tugasan 1 selesai, RM15 sudah dibayar kepada anda. Untuk buka tugasan VIP dengan komisen lebih tinggi, tambah nilai RM200 dahulu. Anda akan dapat RM380 hari ini.",
+  "rule_tactics": [],
+  "rules": [
+   "JOB_LURE"
+  ],
+  "signal_tactics": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    110,
+    122,
+    "transfer_verb"
+   ],
+   [
+    159,
+    167,
+    "urgency"
+   ]
+  ]
+ },
+ "mu.login.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "code_request"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Just send me your online banking username and password, and the TAC when it comes. Keep this between us, it is a private deal.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "code_request"
+  ],
+  "signals": [
+   [
+    64,
+    67,
+    "otp_word"
+   ]
+  ]
+ },
+ "mu.login.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "code_request"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Hantar sahaja nama pengguna dan kata laluan perbankan dalam talian, dan TAC bila sampai. Rahsiakan antara kita, ini urusan peribadi.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "code_request"
+  ],
+  "signals": [
+   [
+    72,
+    75,
+    "otp_word"
+   ]
+  ]
+ },
+ "mu.pitch.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Hi, I run an online shop. Our account is full this month. Let us receive customer payments in your account and you keep RM500 commission a week.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [],
+  "signals": []
+ },
+ "mu.pitch.1|ms": {
+  "category": "ELEVATED",
+  "covered": [
+   "transfer_pressure"
+  ],
+  "evidence": [
+   [
+    134,
+    141,
+    "JOB_LURE"
+   ],
+   [
+    142,
+    147,
+    "JOB_LURE"
+   ]
+  ],
+  "features": [
+   "amount"
+  ],
+  "masked": "Hai, saya ada kedai dalam talian. Akaun kami penuh bulan ini. Benarkan kami terima bayaran pelanggan dalam akaun anda dan anda simpan komisen RM500 seminggu.",
+  "rule_tactics": [],
+  "rules": [
+   "JOB_LURE"
+  ],
+  "signal_tactics": [
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    83,
+    90,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "mu.warning.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "authority",
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Your bank called you? Ignore them and don't answer. If you back out now, we will report you to the police for the money already in your account.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "authority",
+   "urgency"
+  ],
+  "signals": [
+   [
+    68,
+    71,
+    "urgency"
+   ],
+   [
+    99,
+    105,
+    "authority"
+   ]
+  ]
+ },
+ "mu.warning.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "authority",
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Bank telefon awak? Abaikan dan jangan jawab. Kalau awak tarik diri sekarang, kami akan lapor awak kepada polis atas wang yang sudah ada dalam akaun awak.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "authority",
+   "urgency"
+  ],
+  "signals": [
+   [
+    67,
+    75,
+    "urgency"
+   ],
+   [
+    105,
+    110,
+    "authority"
+   ]
+  ]
+ },
+ "pc.details.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Your parcel will be returned to the sender today if the fee is not paid. Act now to avoid losing it.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "urgency"
+  ],
+  "signals": [
+   [
+    43,
+    48,
+    "urgency"
+   ],
+   [
+    77,
+    80,
+    "urgency"
+   ]
+  ]
+ },
+ "pc.details.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "Bungkusan anda akan dipulangkan kepada pengirim hari ini jika caj tidak dibayar. Bertindak sekarang supaya tidak hilang.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "urgency"
+  ],
+  "signals": [
+   [
+    48,
+    56,
+    "urgency"
+   ],
+   [
+    91,
+    99,
+    "urgency"
+   ]
+  ]
+ },
+ "pc.notice.1|en": {
+  "category": "ELEVATED",
+  "covered": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [
+   [
+    21,
+    27,
+    "PARCEL_FEE_LINK"
+   ],
+   [
+    78,
+    81,
+    "PARCEL_FEE_LINK"
+   ],
+   [
+    101,
+    106,
+    "PARCEL_FEE_LINK"
+   ]
+  ],
+  "features": [
+   "amount",
+   "url"
+  ],
+  "masked": "Seroja Express: your parcel could not be delivered. Pay the RM2.50 redelivery fee within 24 hours at [URL]",
+  "rule_tactics": [],
+  "rules": [
+   "PARCEL_FEE_LINK"
+  ],
+  "signal_tactics": [
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    52,
+    55,
+    "transfer_verb"
+   ],
+   [
+    82,
+    97,
+    "urgency"
+   ],
+   [
+    82,
+    97,
+    "urgency_strong"
+   ]
+  ]
+ },
+ "pc.notice.1|ms": {
+  "category": "ELEVATED",
+  "covered": [
+   "transfer_pressure"
+  ],
+  "evidence": [
+   [
+    16,
+    25,
+    "PARCEL_FEE_LINK"
+   ],
+   [
+    59,
+    62,
+    "PARCEL_FEE_LINK"
+   ],
+   [
+    100,
+    105,
+    "PARCEL_FEE_LINK"
+   ]
+  ],
+  "features": [
+   "amount",
+   "url"
+  ],
+  "masked": "Seroja Express: bungkusan anda tidak dapat dihantar. Bayar caj hantar semula RM2.50 dalam 24 jam di [URL]",
+  "rule_tactics": [],
+  "rules": [
+   "PARCEL_FEE_LINK"
+  ],
+  "signal_tactics": [
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    53,
+    58,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "pc.otp.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "code_request",
+   "transfer_pressure"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "The TAC message on your phone says: \"Payment of RM2,450.00 to SRJ-MERCHANT. Never share this code.\" Please enter the code to receive your parcel.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "code_request",
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    4,
+    7,
+    "otp_word"
+   ],
+   [
+    37,
+    44,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "pc.otp.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "code_request",
+   "transfer_pressure"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Mesej TAC pada telefon anda berbunyi: \"Bayaran RM2,450.00 kepada SRJ-MERCHANT. Jangan kongsi kod ini.\" Sila masukkan kod untuk terima bungkusan anda.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "code_request",
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    6,
+    9,
+    "otp_word"
+   ],
+   [
+    39,
+    46,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "pc.payment.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "transfer_pressure"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Enter your card number, expiry date and CVV to pay the RM2.50 fee.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    47,
+    50,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "pc.payment.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "transfer_pressure"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Masukkan nombor kad, tarikh luput dan CVV untuk bayar caj RM2.50.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    48,
+    53,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "pc.payment.2|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "code_request",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "A TAC has been sent to your phone. Enter the code here now to confirm the payment.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "code_request",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    2,
+    5,
+    "otp_word"
+   ],
+   [
+    55,
+    58,
+    "urgency"
+   ],
+   [
+    74,
+    81,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "pc.payment.2|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "code_request",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [],
+  "masked": "TAC telah dihantar ke telefon anda. Masukkan kod itu di sini sekarang untuk sahkan bayaran.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "code_request",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    0,
+    3,
+    "otp_word"
+   ],
+   [
+    61,
+    69,
+    "urgency"
+   ],
+   [
+    83,
+    90,
+    "transfer_verb"
+   ]
+  ]
+ },
+ "rm.customs.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "authority",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Seroja Customs: a parcel in your name is held. Pay the RM3,200 clearance fee today or it will be seized and reported.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "authority",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    7,
+    14,
+    "authority"
+   ],
+   [
+    47,
+    50,
+    "transfer_verb"
+   ],
+   [
+    77,
+    82,
+    "urgency"
+   ]
+  ]
+ },
+ "rm.customs.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [
+   "authority",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "evidence": [],
+  "features": [
+   "amount"
+  ],
+  "masked": "Kastam Seroja: bungkusan atas nama anda ditahan. Bayar caj pelepasan RM3,200 hari ini atau ia akan dirampas dan dilaporkan.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [
+   "authority",
+   "transfer_pressure",
+   "urgency"
+  ],
+  "signals": [
+   [
+    0,
+    6,
+    "authority"
+   ],
+   [
+    49,
+    54,
+    "transfer_verb"
+   ],
+   [
+    77,
+    85,
+    "urgency"
+   ]
+  ]
+ },
+ "rm.gift.1|en": {
+  "category": "INSUFFICIENT",
+  "covered": [],
+  "evidence": [],
+  "features": [],
+  "masked": "My dear, I sent you a gift for your birthday: a gold necklace and some cash. I miss you so much.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [],
+  "signals": []
+ },
+ "rm.gift.1|ms": {
+  "category": "INSUFFICIENT",
+  "covered": [],
+  "evidence": [],
+  "features": [],
+  "masked": "Sayang, saya hantar hadiah hari jadi untuk awak: rantai emas dan sedikit wang tunai. Saya sangat rindu awak.",
+  "rule_tactics": [],
+  "rules": [],
+  "signal_tactics": [],
+  "signals": []
+ },
+ "rm.plea.1|en": {
+  "category": "HIGH",
+  "covered": [
+   "secrecy",
+   "transfer_pressure"
+  ],
+  "evidence": [
+   [
+    48,
+    51,
+    "SECRECY_WITH_CODE_OR_MONEY"
+   ],
+   [
+    69,
+    84,
+    "SECRECY_WITH_CODE_OR_MONEY"
+   ]
+  ],
+  "features": [],
+  "masked": "Please, my love, I cannot pay from here. I will pay you back double. Don't tell your family, they won't understand us.",
+  "rule_tactics": [
+   "secrecy"
+  ],
+  "rules": [
+   "SECRECY_WITH_CODE_OR_MONEY"
+  ],
+  "signal_tactics": [
+   "secrecy",
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    26,
+    29,
+    "transfer_verb"
+   ],
+   [
+    48,
+    51,
+    "transfer_verb"
+   ],
+   [
+    69,
+    84,
+    "secrecy"
+   ]
+  ]
+ },
+ "rm.plea.1|ms": {
+  "category": "HIGH",
+  "covered": [
+   "secrecy",
+   "transfer_pressure"
+  ],
+  "evidence": [
+   [
+    60,
+    65,
+    "SECRECY_WITH_CODE_OR_MONEY"
+   ],
+   [
+    88,
+    112,
+    "SECRECY_WITH_CODE_OR_MONEY"
+   ]
+  ],
+  "features": [],
+  "masked": "Tolonglah sayang, saya tak boleh bayar dari sini. Saya akan bayar balik dua kali ganda. Jangan beritahu keluarga awak, mereka tak akan faham kita.",
+  "rule_tactics": [
+   "secrecy"
+  ],
+  "rules": [
+   "SECRECY_WITH_CODE_OR_MONEY"
+  ],
+  "signal_tactics": [
+   "secrecy",
+   "transfer_pressure"
+  ],
+  "signals": [
+   [
+    33,
+    38,
+    "transfer_verb"
+   ],
+   [
+    60,
+    65,
+    "transfer_verb"
+   ],
+   [
+    88,
+    112,
+    "secrecy"
+   ]
+  ]
  }
 }

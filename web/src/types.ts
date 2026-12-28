@@ -31,6 +31,8 @@ export interface Status {
   states: Record<string, number>
   counters: Record<string, number>
   uiLang: Lang
+  /** TBD-13 history expiry in days (0 = until deleted) and CAP-12 thread buffer; absent in older phone builds */
+  options?: { threadBuffer: boolean; historyDays: number; screenLang?: 'en' | 'ms' }
 }
 
 export interface EventRow {
@@ -72,6 +74,8 @@ export interface Receipt {
   networkCalls: NetCall[]
   exports: unknown[]
   expiry: number | null
+  /** how long messages are kept, in days; 0 = until the user deletes them */
+  expiryDays?: number
   since?: number | null
   eventId?: number
   app?: string

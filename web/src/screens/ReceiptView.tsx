@@ -7,6 +7,14 @@ import { Card, CategoryChip, fmtTime, Header } from '../ui'
  * kept, expiry and exports. The list of calls comes from the phone's own log; this build has no
  * internet permission, which the phone checks and reports.
  */
+/** TBD-13: the receipt states how long the message is kept. */
+function expiryText(r: Receipt, where: string): string {
+  if (r.expiry) return `Deleted automatically on ${new Date(r.expiry).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}. You can change how long history is kept in ${where}.`
+  if (r.expiryDays) return `Each message is deleted automatically ${r.expiryDays} days after it arrived (change this in ${where}).`
+  if (r.expiryDays === 0) return `Kept until you delete it: you chose "Until I delete it" in ${where}, or choose Delete all JAGA data.`
+  return `No automatic expiry in this version. Kept until you choose Delete all JAGA data in ${where}.`
+}
+
 export function ReceiptView({ id }: { id?: number }) {
   let r: (Receipt & { ok?: boolean }) | null = null
   try { r = id ? api.receipt(id) : api.receiptOverall() } catch { r = null }
@@ -61,7 +69,7 @@ export function ReceiptView({ id }: { id?: number }) {
           <span className="rc-k">Not kept</span>
           <span className="rc-v">The original message text, one-time codes, card and account numbers, and saved contacts' names. The conversation is kept only as a keyed hash. Other people's names: in group chats the member's name in front of and inside the message is taken out before anything is kept; in one-to-one chats the sender's name in front is taken out. Messages kept before 24 Dec 2026 may still contain a name; they are never sent to the web app.</span>
         </div>
-        <div className="rc-row"><span className="rc-k">Expiry</span><span className="rc-v">{r.expiry ? fmtTime(r.expiry) : 'No automatic expiry yet. Kept until you choose Delete all JAGA data in Setup.'}</span></div>
+        <div className="rc-row"><span className="rc-k">Expiry</span><span className="rc-v">{expiryText(r, 'Setup')}</span></div>
         <div className="rc-row"><span className="rc-k">Exports</span><span className="rc-v">{r.exports.length === 0 ? 'None. Nothing has been shared from this phone.' : `${r.exports.length} hand-off(s) to the JAGA web app on this phone, ${(r.exports as { items?: number }[]).reduce((n, x) => n + (x.items ?? 0), 0)} masked message(s) in all. App to app on this phone; no server.`}</span></div>
       </section>
       <Card>
@@ -122,8 +130,10 @@ function WebReceipt({ r, id, since }: { r: Receipt; id?: number; since: number |
           <span className="rc-k">From the phone app</span>
           <span className="rc-v">Messages the JAGA phone app sends you arrive app to app on this phone, shared straight into this installed web app: never through a server, never in a link or browser history. They are encrypted and signed with the pairing key, carry the message with one-time codes, card and account numbers hidden (other people's names taken out on the phone; an unknown sender's number, but never a contact's name, chat or group name), and this web app checks each one again itself. Receiving them makes no network request. If automatic sending is on in the phone app, it sends whenever you open JAGA; "Get messages from phone" asks for them with one tap.</span>
         </div>
-        <div className="rc-row"><span className="rc-k">Expiry</span><span className="rc-v">No automatic expiry yet. Kept until you choose Delete all JAGA data in Settings, or clear this site's data in the browser.</span></div>
-        <div className="rc-row"><span className="rc-k">Exports</span><span className="rc-v">None. Nothing has been shared from this browser.</span></div>
+        <div className="rc-row"><span className="rc-k">Expiry</span><span className="rc-v">{expiryText(r, 'Settings')}{r.expiryDays !== 0 ? '' : " Clearing this site's data in the browser also deletes it."}</span></div>
+        <div className="rc-row"><span className="rc-k">Exports</span><span className="rc-v">{r.exports.length === 0
+          ? 'None. Nothing has been saved or shared from this browser.'
+          : <>{r.exports.length} case report{r.exports.length === 1 ? '' : 's'} saved as a file on this device, last on {fmtTime(Math.max(...(r.exports as { at: number }[]).map((x) => x.at)))}. Each holds the message with codes, card and account numbers hidden and names taken out. Saving a file sends nothing; where it goes after that is up to you.</>}</span></div>
       </section>
       <Card><p className="fine">This receipt describes engineering safeguards, not a legal conclusion. A Malaysian legal review is still pending (REQ-PRV-01).</p></Card>
     </>

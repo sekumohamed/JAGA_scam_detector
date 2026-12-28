@@ -15,7 +15,7 @@ const results = []
 const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  · ' + detail : ''}`) }
 
 const browser = await chromium.launch({ executablePath: exe, headless: true })
-const ctx = await browser.newContext()
+const ctx = await browser.newContext({ acceptDownloads: true })
 const page = await ctx.newPage()
 const reached = []   // requests that actually went to the server (not answered by the service worker)
 ctx.on('requestfinished', async (req) => {
@@ -157,6 +157,63 @@ await page.goto(BASE)
 await sharePost(fifty)
 await page.waitForURL(/#\/phone-link\/50\/0\/\d/, { timeout: 10000 }).catch(() => undefined)
 check(`a full batch of 50 (${fifty.length} characters) arrives whole`, fifty.length > 4000 && /50 messages received/.test(await page.textContent('main')), page.url().split('#')[1])
+// thread buffer (CAP-12): off by default; when on, two messages in a row from one unknown number are read together
+const famA = 'Hi Ma, this is my new number, my old phone broke.'
+const famB = 'Please transfer RM800 now, I need money urgently.'
+const fromNo = '+60 11-0000 2291'
+await page.goto(BASE + '#/setup')
+const tbOff = !(await page.locator('text=Read messages in a row (off by default)').locator('..').locator('input').isChecked())
+await page.locator('text=Read messages in a row (off by default)').click()
+for (const [id, m, ago] of [[301, famA, 120000], [302, famB, 60000]]) {
+  await page.goto(BASE)
+  await sharePost(envelope([{ id, app: 'WhatsApp', at: Date.now() - ago, m, d: m, f: fromNo, s: [], cat: null }]))
+  await page.waitForURL(/#\/event\/\d+/, { timeout: 10000 }).catch(() => undefined)
+}
+await page.waitForTimeout(500)
+const threadText = await page.textContent('main')
+check('thread buffer is off by default; when on, a message is read with the one before it from the same number (labelled approximate)',
+  tbOff && /Read with the 1 message before it/.test(threadText) && /Approximate/.test(threadText), page.url().split('#')[1])
+// history expiry (TBD-13): 90 days by default; a shorter period asks first, then deletes older messages
+await page.goto(BASE)
+await sharePost(envelope([{ id: 303, app: 'Messages', at: Date.now() - 40 * 86400000, m: m1, s: [[m1.indexOf('[URL]'), m1.indexOf('[URL]') + 5, ['url']]], cat: 'HIGH' }]))
+await page.waitForURL(/#\/event\/\d+/, { timeout: 10000 }).catch(() => undefined)
+const oldKept = /message/i.test(await page.textContent('main')) && !/no longer stored/.test(await page.textContent('main'))
+const oldUrl = page.url()
+await page.goto(BASE + '#/receipt/' + oldUrl.split('/').pop())
+const oldReceipt = await page.textContent('main')
+await page.goto(BASE + '#/setup')
+const defaultDays = await page.locator('text=90 days (default)').locator('..').locator('input').isChecked()
+await page.locator('text=30 days').click()
+const asked = /will be deleted now/.test(await page.textContent('main'))
+await page.click('text=Delete older and keep 30 days')
+await page.waitForTimeout(300)
+const toastText = await page.textContent('body')
+await page.goto(oldUrl)
+check('history: kept 90 days by default, receipt gives the date; 30 days asks first, then deletes a 40-day-old message',
+  oldKept && defaultDays && /Deleted automatically on/.test(oldReceipt) && asked && /1 older message deleted/.test(toastText) &&
+  /no longer stored/.test(await page.textContent('main')))
+await page.goto(BASE + '#/setup')
+await page.locator('text=90 days (default)').click()
+const soBox = page.locator('text=AI second opinion (off; cannot be turned on yet)').locator('..').locator('input')
+check('AI second opinion is shown in Settings as a locked switch (off until the TBD-17 test data passes)',
+  (await soBox.isDisabled()) && !(await soBox.isChecked()) && /Not tested yet on real, human-written messages/.test(await page.textContent('main')))
+// Malay screen drafts (TBD-11): one switch in Settings changes menus, results and reasons; back to English after
+await page.locator('main .seg button', { hasText: 'Bahasa Melayu' }).first().click()
+await page.waitForSelector('text=Bahasa skrin', { timeout: 10000 })   // the page reloads in Malay
+await page.goto(BASE + '#/check')
+await page.fill('#msg', 'Your TAC is 482913. Share it with our officer now.')
+await page.locator('main button', { hasText: 'Semak mesej' }).click()
+await page.waitForURL(/#\/event\/\d+/)
+const msText = await page.textContent('body')
+await page.goto(BASE + '#/setup')
+await page.locator('main .seg button', { hasText: 'English' }).first().click()
+await page.waitForSelector('text=Screen language', { timeout: 10000 })
+await page.goto(BASE)
+const backToEnglish = await page.waitForSelector('nav >> text=History', { timeout: 5000 }).then(() => true).catch(() => false)
+check('Malay screen draft: nav, result and rule reason switch to Malay, and back to English',
+  /Sejarah/.test(msText) && /Sebab/.test(msText) && /kod sekali guna/.test(msText) && backToEnglish,
+  [/Sejarah/.test(msText), /Sebab/.test(msText), /kod sekali guna/.test(msText), page.url(), msText.slice(0, 120)].join(' | '))
+
 const [kid, nonce, cipher, sig] = two.slice('JAGA-HANDOFF/2 '.length).split('.')
 await page.goto(BASE)
 await sharePost('JAGA-HANDOFF/2 ' + [kid, nonce, cipher.slice(0, 30) + (cipher[30] === 'A' ? 'B' : 'A') + cipher.slice(31), sig].join('.'))
@@ -216,6 +273,25 @@ const setupText = await page.textContent('main')
 check('phone app gone: link ended, Settings says so and offers pairing again, history kept',
   !afterLost.s.handoffKey && afterLost.s.handoffLostWhy === 'missing' && afterLost.n === before &&
   /not installed on this phone any more/.test(setupText) && /Pair with the phone app/.test(setupText) && !/Paired with JAGA Protect since/.test(setupText))
+
+// Family question (OPT-03): a "new number, send money" message shows the card; the guide stores nothing
+await page.goto(BASE + '#/check')
+await page.fill('#msg', 'Hi Ma, this is my new number, my old phone broke. Please transfer RM800 now, I need money urgently.')
+await page.click('text=Check message')
+await page.waitForURL(/#\/event\/\d+/)
+const famText = await page.textContent('main')
+// Evidence Pack: a masked case report saved as a file; nothing is uploaded, and the receipt lists it
+const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=Save a case report')])
+const reportText = readFileSync(await dl.path(), 'utf8')
+await page.goto(BASE + '#/receipt')
+const receiptText = await page.textContent('main')
+check('case report saved as a file: readable message, reasons, 997, and the receipt counts it',
+  /^JAGA-case-\d{8}-\d{4}\.txt$/.test(dl.suggestedFilename()) && /new number/.test(reportText) && /997/.test(reportText) && /Why:/.test(reportText) &&
+  /1 case report saved as a file/.test(receiptText), dl.suggestedFilename())
+await page.goto(BASE + '#/challenge')
+const guideInputs = await page.locator('main input, main textarea').count()
+check('family "new number" message shows the family-question card; the guide has no field to type the question',
+  /Is it really them\?/.test(famText) && /saved for them/.test(famText) && guideInputs === 0 && /never asks for it/.test(await page.textContent('main')))
 
 // receipt
 await page.goto(BASE + '#/receipt')

@@ -319,7 +319,7 @@ export function DrillHome({ lang, setLang, gentle, setGentle, spot, setSpot }: {
           <span className="link">Start ›</span>
         </Card>
       ))}
-      <p className="fine pad">Drill text: draft, not yet reviewed by fluent speakers. More scenarios (parcel, job, investment, romance, mule) come after these two.</p>
+      <p className="fine pad">Drill text: draft, not yet reviewed by fluent speakers or a fraud adviser. Every name, bank, number and link in it is made up.</p>
 
       <div className="section-head"><h3>Live SMS demo</h3></div>
       <Card>

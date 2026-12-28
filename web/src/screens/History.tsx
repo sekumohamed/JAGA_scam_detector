@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from '../bridge'
 import type { EventRow } from '../types'
 import { Card, CategoryChip, fmtTime, go, Header, usePoll } from '../ui'
+import { t } from '../i18n'
 import { GetFromPhoneButton } from './PhoneLink'
 import { platform } from '../bridge'
 
@@ -50,15 +51,15 @@ export function History() {
   const shown = (rows ?? []).filter(e => matches(e, filter))
   return (
     <>
-      <Header title="History" />
+      <Header title={t('History')} />
       <div className="seg seg-scroll" role="group" aria-label="Filter">
         {([['all', 'All'], ['warnings', 'Warnings'], ['quiet', 'Quiet log'], ['unchecked', 'Not checked']] as [Filter, string][]).map(([k, l]) => (
-          <button key={k} className={filter === k ? 'on' : ''} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>
+          <button key={k} className={filter === k ? 'on' : ''} aria-pressed={filter === k} onClick={() => setFilter(k)}>{t(l)}</button>
         ))}
       </div>
       {platform === 'web' && <GetFromPhoneButton />}
       <p className="fine pad">Stored on this {platform === 'web' ? 'device' : 'phone'} only. Each entry keeps the message with one-time codes, card and account numbers hidden.</p>
-      <EventList rows={shown} empty={rows ? 'Nothing here yet.' : 'Loading…'} />
+      <EventList rows={shown} empty={t(rows ? 'Nothing here yet.' : 'Loading…')} />
     </>
   )
 }

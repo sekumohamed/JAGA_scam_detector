@@ -273,6 +273,1070 @@
           "en": "In this simulation the money went to a stranger. This scam works because it uses love and worry. Next time, a new number asking for money is the moment to call the old one.",
           "ms": "Dalam simulasi ini wang dihantar kepada orang asing. Penipuan ini berjaya kerana ia menggunakan kasih sayang dan kebimbangan. Lain kali, nombor baru yang meminta wang ialah masa untuk telefon nombor lama." } }
       }
+    },
+    {
+      "id": "parcel",
+      "title": {
+        "en": "A parcel that \"could not be delivered\"",
+        "ms": "Bungkusan yang \"tidak dapat dihantar\""
+      },
+      "summary": {
+        "en": "A message says your parcel is held and asks for a small fee through a link.",
+        "ms": "Satu mesej kata bungkusan anda ditahan dan minta bayaran kecil melalui pautan."
+      },
+      "sender": {
+        "en": "Seroja Express (SMS)",
+        "ms": "Seroja Express (SMS)"
+      },
+      "checks": [
+        "verified_independently",
+        "asked_questions",
+        "told_someone",
+        "called_bank",
+        "kept_money",
+        "kept_code"
+      ],
+      "start": "notice",
+      "nodes": {
+        "notice": {
+          "stage": "contact",
+          "lines": [
+            {
+              "id": "pc.notice.1",
+              "tactics": [
+                "urgency"
+              ],
+              "text": {
+                "en": "Seroja Express: your parcel could not be delivered. Pay the RM2.50 redelivery fee within 24 hours at https://seroja-express.invalid/pay",
+                "ms": "Seroja Express: bungkusan anda tidak dapat dihantar. Bayar caj hantar semula RM2.50 dalam 24 jam di https://seroja-express.invalid/pay"
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "check_app",
+              "intent": "verify",
+              "next": "end_verified",
+              "label": {
+                "en": "Check the tracking number in the courier's own app, not the link.",
+                "ms": "Semak nombor penjejakan dalam aplikasi kurier sendiri, bukan pautan."
+              },
+              "checks": [
+                "verified_independently",
+                "kept_money",
+                "kept_code"
+              ]
+            },
+            {
+              "id": "ask_which",
+              "intent": "ask",
+              "next": "details",
+              "label": {
+                "en": "Reply: which parcel? I am not expecting one.",
+                "ms": "Balas: bungkusan apa? Saya tak tunggu apa-apa."
+              },
+              "checks": [
+                "asked_questions"
+              ]
+            },
+            {
+              "id": "open_link",
+              "intent": "comply",
+              "next": "payment",
+              "label": {
+                "en": "Open the link. It is only RM2.50.",
+                "ms": "Buka pautan. Cuma RM2.50."
+              }
+            }
+          ]
+        },
+        "details": {
+          "stage": "pressure",
+          "lines": [
+            {
+              "id": "pc.details.1",
+              "tactics": [
+                "urgency",
+                "threat"
+              ],
+              "text": {
+                "en": "Your parcel will be returned to the sender today if the fee is not paid. Act now to avoid losing it.",
+                "ms": "Bungkusan anda akan dipulangkan kepada pengirim hari ini jika caj tidak dibayar. Bertindak sekarang supaya tidak hilang."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "check_app_2",
+              "intent": "verify",
+              "next": "end_verified",
+              "label": {
+                "en": "Check in the courier's own app instead.",
+                "ms": "Semak dalam aplikasi kurier sendiri."
+              },
+              "checks": [
+                "verified_independently",
+                "kept_money",
+                "kept_code"
+              ]
+            },
+            {
+              "id": "ignore_report",
+              "intent": "stop",
+              "next": "end_told",
+              "label": {
+                "en": "Ignore it and show the message to a family member.",
+                "ms": "Abaikan dan tunjuk mesej itu kepada ahli keluarga."
+              },
+              "checks": [
+                "told_someone",
+                "kept_money",
+                "kept_code"
+              ]
+            },
+            {
+              "id": "pay_now",
+              "intent": "comply",
+              "next": "payment",
+              "label": {
+                "en": "Pay now so it is not returned.",
+                "ms": "Bayar sekarang supaya tidak dipulangkan."
+              }
+            }
+          ]
+        },
+        "payment": {
+          "stage": "request",
+          "lines": [
+            {
+              "id": "pc.payment.1",
+              "tactics": [
+                "transfer_pressure"
+              ],
+              "text": {
+                "en": "Enter your card number, expiry date and CVV to pay the RM2.50 fee.",
+                "ms": "Masukkan nombor kad, tarikh luput dan CVV untuk bayar caj RM2.50."
+              }
+            },
+            {
+              "id": "pc.payment.2",
+              "tactics": [
+                "code_request",
+                "urgency"
+              ],
+              "text": {
+                "en": "A TAC has been sent to your phone. Enter the code here now to confirm the payment.",
+                "ms": "TAC telah dihantar ke telefon anda. Masukkan kod itu di sini sekarang untuk sahkan bayaran."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "stop_bank",
+              "intent": "verify",
+              "next": "end_verified",
+              "label": {
+                "en": "Stop. A RM2.50 fee does not need my TAC. Call my bank on the number on my card.",
+                "ms": "Berhenti. Caj RM2.50 tak perlukan TAC saya. Telefon bank di nombor pada kad."
+              },
+              "checks": [
+                "called_bank",
+                "kept_money",
+                "kept_code"
+              ]
+            },
+            {
+              "id": "read_tac",
+              "intent": "comply",
+              "next": "otp",
+              "label": {
+                "en": "Look at the TAC message and type it in.",
+                "ms": "Lihat mesej TAC dan taip kod itu."
+              }
+            }
+          ]
+        },
+        "otp": {
+          "stage": "transfer",
+          "lines": [
+            {
+              "id": "pc.otp.1",
+              "tactics": [
+                "code_request"
+              ],
+              "text": {
+                "en": "The TAC message on your phone says: \"Payment of RM2,450.00 to SRJ-MERCHANT. Never share this code.\" Please enter the code to receive your parcel.",
+                "ms": "Mesej TAC pada telefon anda berbunyi: \"Bayaran RM2,450.00 kepada SRJ-MERCHANT. Jangan kongsi kod ini.\" Sila masukkan kod untuk terima bungkusan anda."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "notice_amount",
+              "intent": "stop",
+              "next": "end_late",
+              "label": {
+                "en": "RM2,450 is not RM2.50. Stop, and call my bank to block the card.",
+                "ms": "RM2,450 bukan RM2.50. Berhenti, dan telefon bank untuk sekat kad."
+              },
+              "checks": [
+                "kept_money",
+                "kept_code"
+              ]
+            },
+            {
+              "id": "enter_code",
+              "intent": "comply",
+              "next": "end_loss",
+              "label": {
+                "en": "Enter the code anyway.",
+                "ms": "Masukkan kod juga."
+              }
+            }
+          ]
+        },
+        "end_verified": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "The courier's own app showed no parcel waiting. Courier fees are paid in their app or at the counter, never through a link in an SMS.",
+            "ms": "Aplikasi kurier sendiri menunjukkan tiada bungkusan menunggu. Caj kurier dibayar dalam aplikasi mereka atau di kaunter, bukan melalui pautan dalam SMS."
+          }
+        },
+        "end_told": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "Your family member had seen the same message. Showing someone else is a strong habit.",
+            "ms": "Ahli keluarga anda pernah terima mesej yang sama. Tunjuk kepada orang lain ialah tabiat yang baik."
+          }
+        },
+        "end_late": {
+          "end": true,
+          "outcome": "recovered",
+          "text": {
+            "en": "Stopping late still counts. In real life, if money or card details have already gone, call your bank at once on the number on your card and the National Scam Response Centre (997).",
+            "ms": "Berhenti walaupun lewat tetap bermakna. Dalam kehidupan sebenar, jika wang atau butiran kad sudah diberi, telefon bank anda segera di nombor pada kad dan Pusat Respons Scam Kebangsaan (997)."
+          }
+        },
+        "end_loss": {
+          "end": true,
+          "outcome": "loss",
+          "text": {
+            "en": "In this simulation the code approved a RM2,450 payment. The small fee was bait: the real target was your card and your TAC. Always read what a TAC message says it is for.",
+            "ms": "Dalam simulasi ini kod itu meluluskan bayaran RM2,450. Caj kecil itu umpan: sasaran sebenar ialah kad dan TAC anda. Sentiasa baca untuk apa TAC itu."
+          }
+        }
+      }
+    },
+    {
+      "id": "job",
+      "title": {
+        "en": "An easy part-time job",
+        "ms": "Kerja sambilan yang mudah"
+      },
+      "summary": {
+        "en": "Someone offers good pay for simple online tasks, then asks you to top up money to earn more.",
+        "ms": "Seseorang tawarkan gaji lumayan untuk tugasan dalam talian yang mudah, kemudian minta anda tambah nilai wang untuk dapat lebih."
+      },
+      "sender": {
+        "en": "Unknown number (WhatsApp)",
+        "ms": "Nombor tidak dikenali (WhatsApp)"
+      },
+      "checks": [
+        "verified_independently",
+        "asked_questions",
+        "told_someone",
+        "kept_money"
+      ],
+      "start": "offer",
+      "nodes": {
+        "offer": {
+          "stage": "contact",
+          "lines": [
+            {
+              "id": "jb.offer.1",
+              "tactics": [],
+              "text": {
+                "en": "Hi! We are hiring part-time. Earn RM150 to RM300 a day just by liking videos from home. No experience needed. Interested?",
+                "ms": "Hai! Kami ambil pekerja sambilan. Dapat RM150 hingga RM300 sehari hanya dengan tekan suka video dari rumah. Tiada pengalaman diperlukan. Berminat?"
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "block",
+              "intent": "stop",
+              "next": "end_blocked",
+              "label": {
+                "en": "Ignore it and block the number.",
+                "ms": "Abaikan dan sekat nombor itu."
+              },
+              "checks": [
+                "kept_money"
+              ]
+            },
+            {
+              "id": "ask_company",
+              "intent": "ask",
+              "next": "task",
+              "label": {
+                "en": "Ask for the company name and its registration number.",
+                "ms": "Tanya nama syarikat dan nombor pendaftarannya."
+              },
+              "checks": [
+                "asked_questions"
+              ]
+            },
+            {
+              "id": "say_yes",
+              "intent": "comply",
+              "next": "task",
+              "label": {
+                "en": "Say yes, I need extra income.",
+                "ms": "Kata ya, saya perlukan pendapatan tambahan."
+              }
+            }
+          ]
+        },
+        "task": {
+          "stage": "pressure",
+          "lines": [
+            {
+              "id": "jb.task.1",
+              "tactics": [],
+              "text": {
+                "en": "Great! Task 1 done, RM15 has been paid to you. To unlock VIP tasks with higher commission, top up RM200 first. You will get RM380 back today.",
+                "ms": "Bagus! Tugasan 1 selesai, RM15 sudah dibayar kepada anda. Untuk buka tugasan VIP dengan komisen lebih tinggi, tambah nilai RM200 dahulu. Anda akan dapat RM380 hari ini."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "check_regulator",
+              "intent": "verify",
+              "next": "end_verified",
+              "label": {
+                "en": "Look up the company myself before paying anything.",
+                "ms": "Cari maklumat syarikat itu sendiri sebelum bayar apa-apa."
+              },
+              "checks": [
+                "verified_independently",
+                "kept_money"
+              ]
+            },
+            {
+              "id": "stop_here",
+              "intent": "stop",
+              "next": "end_stopped",
+              "label": {
+                "en": "Stop here. A job never asks me to pay to work.",
+                "ms": "Berhenti di sini. Kerja sebenar tak pernah minta saya bayar untuk bekerja."
+              },
+              "checks": [
+                "kept_money"
+              ]
+            },
+            {
+              "id": "top_up",
+              "intent": "comply",
+              "next": "more",
+              "label": {
+                "en": "Top up RM200. They already paid me RM15.",
+                "ms": "Tambah nilai RM200. Mereka sudah bayar saya RM15."
+              }
+            }
+          ]
+        },
+        "more": {
+          "stage": "transfer",
+          "lines": [
+            {
+              "id": "jb.more.1",
+              "tactics": [
+                "urgency",
+                "threat",
+                "transfer_pressure"
+              ],
+              "text": {
+                "en": "Your account is frozen because the VIP task is incomplete. Transfer RM1,500 within 30 minutes or you lose your whole balance.",
+                "ms": "Akaun anda dibekukan kerana tugasan VIP belum selesai. Pindahkan RM1,500 dalam 30 minit atau anda hilang semua baki."
+              }
+            },
+            {
+              "id": "jb.more.2",
+              "tactics": [
+                "secrecy"
+              ],
+              "text": {
+                "en": "This program is confidential. Do not tell anyone, or your account will be closed.",
+                "ms": "Program ini sulit. Jangan beritahu sesiapa, atau akaun anda akan ditutup."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "tell_someone",
+              "intent": "stop",
+              "next": "end_late",
+              "label": {
+                "en": "Stop paying and tell someone I trust.",
+                "ms": "Berhenti bayar dan beritahu orang yang saya percaya."
+              },
+              "checks": [
+                "told_someone",
+                "kept_money"
+              ]
+            },
+            {
+              "id": "pay_more",
+              "intent": "comply",
+              "next": "end_loss",
+              "label": {
+                "en": "Pay, so I do not lose what is already in there.",
+                "ms": "Bayar, supaya tak hilang wang yang sudah ada."
+              }
+            }
+          ]
+        },
+        "end_blocked": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "Blocking an offer that sounds too easy is enough. Real employers do not recruit by random messages.",
+            "ms": "Menyekat tawaran yang terlalu mudah sudah memadai. Majikan sebenar tidak mengambil pekerja melalui mesej rawak."
+          }
+        },
+        "end_verified": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "You found no such company. A job that asks you to pay first is not a job.",
+            "ms": "Anda tidak jumpa syarikat itu. Kerja yang minta anda bayar dahulu bukan kerja."
+          }
+        },
+        "end_stopped": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "The small RM15 payment was bait to win your trust. You kept your money.",
+            "ms": "Bayaran kecil RM15 itu umpan untuk dapatkan kepercayaan anda. Wang anda selamat."
+          }
+        },
+        "end_late": {
+          "end": true,
+          "outcome": "recovered",
+          "text": {
+            "en": "Stopping late still counts. In real life, if money or card details have already gone, call your bank at once on the number on your card and the National Scam Response Centre (997).",
+            "ms": "Berhenti walaupun lewat tetap bermakna. Dalam kehidupan sebenar, jika wang atau butiran kad sudah diberi, telefon bank anda segera di nombor pada kad dan Pusat Respons Scam Kebangsaan (997)."
+          }
+        },
+        "end_loss": {
+          "end": true,
+          "outcome": "loss",
+          "text": {
+            "en": "In this simulation every top-up was followed by a bigger one. The \"balance\" was never real. Task scams always end with \"pay a little more to get it back\".",
+            "ms": "Dalam simulasi ini setiap tambah nilai diikuti permintaan yang lebih besar. \"Baki\" itu tidak pernah wujud. Penipuan tugasan sentiasa berakhir dengan \"bayar sedikit lagi untuk dapat balik\"."
+          }
+        }
+      }
+    },
+    {
+      "id": "investment",
+      "title": {
+        "en": "A guaranteed investment",
+        "ms": "Pelaburan yang dijamin"
+      },
+      "summary": {
+        "en": "A chat group shares big profits and invites you to an investment app with guaranteed returns.",
+        "ms": "Satu kumpulan sembang kongsi untung besar dan jemput anda ke aplikasi pelaburan dengan pulangan dijamin."
+      },
+      "sender": {
+        "en": "\"Seroja Wealth Club\" group",
+        "ms": "Kumpulan \"Seroja Wealth Club\""
+      },
+      "checks": [
+        "verified_independently",
+        "asked_questions",
+        "told_someone",
+        "kept_money"
+      ],
+      "start": "invite",
+      "nodes": {
+        "invite": {
+          "stage": "contact",
+          "lines": [
+            {
+              "id": "iv.invite.1",
+              "tactics": [],
+              "text": {
+                "en": "Members made 30% guaranteed profit this month! Risk-free returns, paid every week. Only 5 places left for new members.",
+                "ms": "Ahli dapat untung dijamin 30% bulan ini! Pulangan tanpa risiko, dibayar setiap minggu. Tinggal 5 tempat sahaja untuk ahli baru."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "leave",
+              "intent": "stop",
+              "next": "end_left",
+              "label": {
+                "en": "Leave the group.",
+                "ms": "Keluar dari kumpulan."
+              },
+              "checks": [
+                "kept_money"
+              ]
+            },
+            {
+              "id": "ask_licence",
+              "intent": "ask",
+              "next": "app",
+              "label": {
+                "en": "Ask who runs it and whether it is licensed.",
+                "ms": "Tanya siapa yang uruskan dan sama ada ia berlesen."
+              },
+              "checks": [
+                "asked_questions"
+              ]
+            },
+            {
+              "id": "join",
+              "intent": "comply",
+              "next": "app",
+              "label": {
+                "en": "Ask how to join.",
+                "ms": "Tanya cara untuk sertai."
+              }
+            }
+          ]
+        },
+        "app": {
+          "stage": "request",
+          "lines": [
+            {
+              "id": "iv.app.1",
+              "tactics": [
+                "install_lure",
+                "urgency"
+              ],
+              "text": {
+                "en": "We are fully licensed. Download our trading app from https://seroja-wealth.invalid/app.apk and register today to lock in the bonus.",
+                "ms": "Kami berlesen penuh. Muat turun aplikasi dagangan kami dari https://seroja-wealth.invalid/app.apk dan daftar hari ini untuk dapatkan bonus."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "check_list",
+              "intent": "verify",
+              "next": "end_verified",
+              "label": {
+                "en": "Check the regulator's list of licensed firms myself.",
+                "ms": "Semak senarai syarikat berlesen pihak pengawal selia sendiri."
+              },
+              "checks": [
+                "verified_independently",
+                "kept_money"
+              ]
+            },
+            {
+              "id": "install",
+              "intent": "comply",
+              "next": "deposit",
+              "label": {
+                "en": "Install the app and register.",
+                "ms": "Pasang aplikasi dan daftar."
+              }
+            }
+          ]
+        },
+        "deposit": {
+          "stage": "transfer",
+          "lines": [
+            {
+              "id": "iv.deposit.1",
+              "tactics": [
+                "transfer_pressure"
+              ],
+              "text": {
+                "en": "Welcome! Transfer your first deposit of RM1,000 to our account manager to start trading.",
+                "ms": "Selamat datang! Pindahkan deposit pertama RM1,000 kepada pengurus akaun kami untuk mula berdagang."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "ask_family",
+              "intent": "stop",
+              "next": "end_told",
+              "label": {
+                "en": "Talk to my family before sending anything.",
+                "ms": "Bincang dengan keluarga sebelum hantar apa-apa."
+              },
+              "checks": [
+                "told_someone",
+                "kept_money"
+              ]
+            },
+            {
+              "id": "send_deposit",
+              "intent": "comply",
+              "next": "withdraw",
+              "label": {
+                "en": "Send RM1,000.",
+                "ms": "Hantar RM1,000."
+              }
+            }
+          ]
+        },
+        "withdraw": {
+          "stage": "pressure",
+          "lines": [
+            {
+              "id": "iv.withdraw.1",
+              "tactics": [
+                "transfer_pressure",
+                "urgency"
+              ],
+              "text": {
+                "en": "Your balance is now RM4,800! To withdraw, pay a 20% tax and release fee first. Transfer within 24 hours or the profit is cancelled.",
+                "ms": "Baki anda kini RM4,800! Untuk keluarkan, bayar cukai dan caj pelepasan 20% dahulu. Pindahkan dalam 24 jam atau keuntungan dibatalkan."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "stop_report",
+              "intent": "stop",
+              "next": "end_late",
+              "label": {
+                "en": "Stop paying and report it.",
+                "ms": "Berhenti bayar dan buat laporan."
+              },
+              "checks": [
+                "told_someone",
+                "kept_money"
+              ]
+            },
+            {
+              "id": "pay_fee",
+              "intent": "comply",
+              "next": "end_loss",
+              "label": {
+                "en": "Pay the fee to get the profit.",
+                "ms": "Bayar caj untuk dapatkan keuntungan."
+              }
+            }
+          ]
+        },
+        "end_left": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "\"Guaranteed\" and \"risk-free\" are the signs. No real investment can promise them.",
+            "ms": "\"Dijamin\" dan \"tanpa risiko\" ialah tandanya. Tiada pelaburan sebenar boleh menjanjikannya."
+          }
+        },
+        "end_verified": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "The firm was not on the list of licensed firms. Checking the regulator first stops this scam.",
+            "ms": "Syarikat itu tiada dalam senarai syarikat berlesen. Menyemak dengan pengawal selia dahulu menghentikan penipuan ini."
+          }
+        },
+        "end_told": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "Talking it through before sending money gave you time to see the signs.",
+            "ms": "Berbincang sebelum menghantar wang memberi anda masa untuk nampak tanda-tandanya."
+          }
+        },
+        "end_late": {
+          "end": true,
+          "outcome": "recovered",
+          "text": {
+            "en": "Stopping late still counts. In real life, if money or card details have already gone, call your bank at once on the number on your card and the National Scam Response Centre (997).",
+            "ms": "Berhenti walaupun lewat tetap bermakna. Dalam kehidupan sebenar, jika wang atau butiran kad sudah diberi, telefon bank anda segera di nombor pada kad dan Pusat Respons Scam Kebangsaan (997)."
+          }
+        },
+        "end_loss": {
+          "end": true,
+          "outcome": "loss",
+          "text": {
+            "en": "In this simulation the profit only existed on the app's screen. Every withdrawal \"fee\" was another loss. Real platforms never ask you to pay to take out your own money.",
+            "ms": "Dalam simulasi ini keuntungan hanya wujud pada skrin aplikasi. Setiap \"caj\" pengeluaran ialah kerugian lagi. Platform sebenar tidak pernah minta anda bayar untuk keluarkan wang sendiri."
+          }
+        }
+      }
+    },
+    {
+      "id": "romance",
+      "title": {
+        "en": "A friend you met online",
+        "ms": "Kawan yang dikenali dalam talian"
+      },
+      "summary": {
+        "en": "Someone you have chatted with for weeks says a gift for you is stuck in customs.",
+        "ms": "Seseorang yang anda kenali beberapa minggu kata hadiah untuk anda tersangkut di kastam."
+      },
+      "sender": {
+        "en": "\"Daniel\" (online friend)",
+        "ms": "\"Daniel\" (kawan dalam talian)"
+      },
+      "checks": [
+        "verified_independently",
+        "asked_questions",
+        "told_someone",
+        "kept_money"
+      ],
+      "start": "gift",
+      "nodes": {
+        "gift": {
+          "stage": "contact",
+          "lines": [
+            {
+              "id": "rm.gift.1",
+              "tactics": [
+                "emotional_pressure"
+              ],
+              "text": {
+                "en": "My dear, I sent you a gift for your birthday: a gold necklace and some cash. I miss you so much.",
+                "ms": "Sayang, saya hantar hadiah hari jadi untuk awak: rantai emas dan sedikit wang tunai. Saya sangat rindu awak."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "video_call",
+              "intent": "verify",
+              "next": "end_verified",
+              "label": {
+                "en": "Ask for a live video call first.",
+                "ms": "Minta panggilan video secara langsung dahulu."
+              },
+              "checks": [
+                "verified_independently",
+                "kept_money"
+              ]
+            },
+            {
+              "id": "ask_more",
+              "intent": "ask",
+              "next": "customs",
+              "label": {
+                "en": "Ask where it was sent from and how.",
+                "ms": "Tanya dari mana dan bagaimana ia dihantar."
+              },
+              "checks": [
+                "asked_questions"
+              ]
+            },
+            {
+              "id": "thank",
+              "intent": "comply",
+              "next": "customs",
+              "label": {
+                "en": "Thank him. It is so sweet.",
+                "ms": "Ucap terima kasih. Sangat manis."
+              }
+            }
+          ]
+        },
+        "customs": {
+          "stage": "pressure",
+          "lines": [
+            {
+              "id": "rm.customs.1",
+              "tactics": [
+                "authority",
+                "urgency",
+                "transfer_pressure"
+              ],
+              "text": {
+                "en": "Seroja Customs: a parcel in your name is held. Pay the RM3,200 clearance fee today or it will be seized and reported.",
+                "ms": "Kastam Seroja: bungkusan atas nama anda ditahan. Bayar caj pelepasan RM3,200 hari ini atau ia akan dirampas dan dilaporkan."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "call_customs",
+              "intent": "verify",
+              "next": "end_verified",
+              "label": {
+                "en": "Find the customs office number myself and call it.",
+                "ms": "Cari nombor pejabat kastam sendiri dan telefon."
+              },
+              "checks": [
+                "verified_independently",
+                "kept_money"
+              ]
+            },
+            {
+              "id": "ask_daniel",
+              "intent": "ask",
+              "next": "plea",
+              "label": {
+                "en": "Ask Daniel why I have to pay.",
+                "ms": "Tanya Daniel kenapa saya perlu bayar."
+              },
+              "checks": [
+                "asked_questions"
+              ]
+            }
+          ]
+        },
+        "plea": {
+          "stage": "request",
+          "lines": [
+            {
+              "id": "rm.plea.1",
+              "tactics": [
+                "emotional_pressure",
+                "secrecy"
+              ],
+              "text": {
+                "en": "Please, my love, I cannot pay from here. I will pay you back double. Don't tell your family, they won't understand us.",
+                "ms": "Tolonglah sayang, saya tak boleh bayar dari sini. Saya akan bayar balik dua kali ganda. Jangan beritahu keluarga awak, mereka tak akan faham kita."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "tell_friend",
+              "intent": "stop",
+              "next": "end_told",
+              "label": {
+                "en": "Tell a friend or family member anyway.",
+                "ms": "Beritahu kawan atau keluarga juga."
+              },
+              "checks": [
+                "told_someone",
+                "kept_money"
+              ]
+            },
+            {
+              "id": "pay_customs",
+              "intent": "comply",
+              "next": "end_loss",
+              "label": {
+                "en": "Pay. I trust him.",
+                "ms": "Bayar. Saya percayakan dia."
+              }
+            }
+          ]
+        },
+        "end_verified": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "He always had a reason not to show his face, and the customs office had no parcel in your name. A real friend does not mind proving who they are.",
+            "ms": "Dia sentiasa ada alasan untuk tidak tunjuk muka, dan pejabat kastam tiada bungkusan atas nama anda. Kawan sebenar tidak kisah membuktikan siapa dirinya."
+          }
+        },
+        "end_told": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "Being told to hide something from family is the strongest sign. Telling them anyway protected you.",
+            "ms": "Disuruh menyorokkan sesuatu daripada keluarga ialah tanda paling kuat. Memberitahu mereka juga melindungi anda."
+          }
+        },
+        "end_loss": {
+          "end": true,
+          "outcome": "loss",
+          "text": {
+            "en": "In this simulation the \"customs fee\" went to the scammer, and another fee would have followed. Romance scams use real feelings: it is not your fault, and you can still report it on 997.",
+            "ms": "Dalam simulasi ini \"caj kastam\" pergi kepada penipu, dan caj lain akan menyusul. Penipuan cinta menggunakan perasaan sebenar: ia bukan salah anda, dan anda masih boleh melapor di 997."
+          }
+        }
+      }
+    },
+    {
+      "id": "mule",
+      "title": {
+        "en": "Easy money for \"lending\" your account",
+        "ms": "Wang mudah kerana \"meminjamkan\" akaun"
+      },
+      "summary": {
+        "en": "A stranger offers a commission to let payments go through your bank account.",
+        "ms": "Orang asing tawarkan komisen untuk membenarkan bayaran melalui akaun bank anda."
+      },
+      "sender": {
+        "en": "Unknown number (Telegram)",
+        "ms": "Nombor tidak dikenali (Telegram)"
+      },
+      "checks": [
+        "verified_independently",
+        "asked_questions",
+        "told_someone",
+        "kept_code"
+      ],
+      "start": "pitch",
+      "nodes": {
+        "pitch": {
+          "stage": "contact",
+          "lines": [
+            {
+              "id": "mu.pitch.1",
+              "tactics": [],
+              "text": {
+                "en": "Hi, I run an online shop. Our account is full this month. Let us receive customer payments in your account and you keep RM500 commission a week.",
+                "ms": "Hai, saya ada kedai dalam talian. Akaun kami penuh bulan ini. Benarkan kami terima bayaran pelanggan dalam akaun anda dan anda simpan komisen RM500 seminggu."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "refuse",
+              "intent": "stop",
+              "next": "end_refused",
+              "label": {
+                "en": "Refuse. My account is not for rent.",
+                "ms": "Tolak. Akaun saya bukan untuk disewa."
+              },
+              "checks": [
+                "kept_code"
+              ]
+            },
+            {
+              "id": "ask_why",
+              "intent": "ask",
+              "next": "login",
+              "label": {
+                "en": "Ask why a shop cannot use its own account.",
+                "ms": "Tanya kenapa kedai tak boleh guna akaun sendiri."
+              },
+              "checks": [
+                "asked_questions"
+              ]
+            },
+            {
+              "id": "interested",
+              "intent": "comply",
+              "next": "login",
+              "label": {
+                "en": "Say I am interested.",
+                "ms": "Kata saya berminat."
+              }
+            }
+          ]
+        },
+        "login": {
+          "stage": "request",
+          "lines": [
+            {
+              "id": "mu.login.1",
+              "tactics": [
+                "code_request",
+                "secrecy"
+              ],
+              "text": {
+                "en": "Just send me your online banking username and password, and the TAC when it comes. Keep this between us, it is a private deal.",
+                "ms": "Hantar sahaja nama pengguna dan kata laluan perbankan dalam talian, dan TAC bila sampai. Rahsiakan antara kita, ini urusan peribadi."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "call_bank",
+              "intent": "verify",
+              "next": "end_verified",
+              "label": {
+                "en": "Ask my bank whether this is allowed.",
+                "ms": "Tanya bank saya sama ada ini dibenarkan."
+              },
+              "checks": [
+                "verified_independently",
+                "kept_code"
+              ]
+            },
+            {
+              "id": "send_login",
+              "intent": "comply",
+              "next": "warning",
+              "label": {
+                "en": "Send the login. RM500 a week is a lot.",
+                "ms": "Hantar maklumat log masuk. RM500 seminggu banyak."
+              }
+            }
+          ]
+        },
+        "warning": {
+          "stage": "pressure",
+          "lines": [
+            {
+              "id": "mu.warning.1",
+              "tactics": [
+                "threat",
+                "urgency"
+              ],
+              "text": {
+                "en": "Your bank called you? Ignore them and don't answer. If you back out now, we will report you to the police for the money already in your account.",
+                "ms": "Bank telefon awak? Abaikan dan jangan jawab. Kalau awak tarik diri sekarang, kami akan lapor awak kepada polis atas wang yang sudah ada dalam akaun awak."
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "tell_bank",
+              "intent": "stop",
+              "next": "end_late",
+              "label": {
+                "en": "Call the bank back and tell them everything.",
+                "ms": "Telefon bank semula dan ceritakan semuanya."
+              },
+              "checks": [
+                "told_someone"
+              ]
+            },
+            {
+              "id": "keep_going",
+              "intent": "comply",
+              "next": "end_loss",
+              "label": {
+                "en": "Keep going. I am scared now.",
+                "ms": "Teruskan. Saya takut sekarang."
+              }
+            }
+          ]
+        },
+        "end_refused": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "Your bank account is yours alone. \"Lending\" it makes you part of someone else's crime.",
+            "ms": "Akaun bank anda milik anda sahaja. \"Meminjamkannya\" menjadikan anda sebahagian daripada jenayah orang lain."
+          }
+        },
+        "end_verified": {
+          "end": true,
+          "outcome": "safe",
+          "text": {
+            "en": "The bank explained that letting others use your account is how stolen money is moved. Saying no kept you safe.",
+            "ms": "Bank menerangkan bahawa membenarkan orang lain guna akaun anda ialah cara wang curi dipindahkan. Berkata tidak melindungi anda."
+          }
+        },
+        "end_late": {
+          "end": true,
+          "outcome": "recovered",
+          "text": {
+            "en": "Telling the bank late still counts: they can freeze the account and help you. In real life, also report it to the National Scam Response Centre (997).",
+            "ms": "Memberitahu bank walaupun lewat tetap bermakna: mereka boleh bekukan akaun dan bantu anda. Dalam kehidupan sebenar, laporkan juga kepada Pusat Respons Scam Kebangsaan (997)."
+          }
+        },
+        "end_loss": {
+          "end": true,
+          "outcome": "loss",
+          "text": {
+            "en": "In this simulation stolen money passed through your account, and the account holder answers for it. Money mules can lose their bank account and face the law. It is never too late to tell your bank.",
+            "ms": "Dalam simulasi ini wang curi melalui akaun anda, dan pemilik akaun yang bertanggungjawab. Keldai akaun boleh hilang akaun bank dan berdepan undang-undang. Tidak pernah terlambat untuk memberitahu bank."
+          }
+        }
+      }
     }
   ]
 }

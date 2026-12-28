@@ -305,6 +305,23 @@ class JagaStore private constructor(context: Context) :
     // ---------------- Demo mode (D5) ----------------
 
     fun demoMode() = setting(K_DEMO) == "1"
+
+    // ---------------- options: history expiry (TBD-13) and thread buffer (CAP-12) ----------------
+
+    /** Days a message is kept; 0 means until the user deletes it. Default 90 (TBD-13, 28 Dec 2026). */
+    fun historyDays(): Int = setting(K_HISTORY_DAYS)?.toIntOrNull()?.takeIf { it in HISTORY_CHOICES } ?: DEFAULT_HISTORY_DAYS
+    fun threadBuffer() = setting(K_THREAD_BUFFER) == "1"
+
+    /** Deletes messages (and their duplicate-check hashes) older than the chosen period. Returns how many messages. */
+    fun expireOld(now: Long = System.currentTimeMillis()): Int {
+        val days = historyDays()
+        if (days <= 0) return 0
+        val cutoff = (now - days * 86_400_000L).toString()
+        val db = writableDatabase
+        val n = db.delete("events", "receive_time<?", arrayOf(cutoff))
+        db.delete("seen", "at<?", arrayOf(cutoff))
+        return n
+    }
     fun setDemoMode(on: Boolean) = putSettings(mapOf(K_DEMO to if (on) "1" else "0"))
 
     // ---------------- network-call log (REQ-PRV-02) ----------------
@@ -410,6 +427,11 @@ class JagaStore private constructor(context: Context) :
         const val K_NAMEMASK_FROM = "namemask_from_id"
         const val K_HANDOFF_AUTO = "handoff_auto"
         const val K_HANDOFF_RESENT = "handoff_resent_v3"
+        const val K_HISTORY_DAYS = "history_days"
+        const val K_THREAD_BUFFER = "thread_buffer"
+        const val K_SCREEN_LANG = "screen_lang"
+        const val DEFAULT_HISTORY_DAYS = 90
+        val HISTORY_CHOICES = setOf(0, 30, 90, 365)
 
         @Volatile private var instance: JagaStore? = null
         fun get(context: Context): JagaStore =

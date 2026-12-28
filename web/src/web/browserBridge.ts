@@ -41,6 +41,9 @@ interface WebEvent {
 interface DrillSession { id: number; started: number; ended: number | null; scenario: string; lang: string; outcome: string | null; log: unknown }
 
 const SOURCES: Record<string, string> = { paste: 'Pasted', share: 'Shared to JAGA', demo: 'Demo sample' }
+const DAY = 86_400_000
+export const HISTORY_CHOICES = [0, 30, 90, 365]
+export const DEFAULT_HISTORY_DAYS = 90
 const PAIR_WINDOW = 10 * 60_000 // a pairing must be confirmed on the phone within 10 minutes
 
 export async function browserBridge(): Promise<Native> {
@@ -58,6 +61,18 @@ export async function browserBridge(): Promise<Native> {
   const save = (key: string, value: unknown) => { if (db) kvPut(db, key, value).catch(() => undefined) }
   const refreshNet = () => { if (db) netAll(db).then((n) => { netlog = n }).catch(() => undefined) }
   save('settings', settings)
+  // TBD-13: messages are kept for 90 days unless the user picks 30, 365 or "until I delete" (0) in Settings
+  const historyDays = () => (HISTORY_CHOICES.includes(settings.historyDays as number) ? settings.historyDays as number : DEFAULT_HISTORY_DAYS)
+  const expireOld = () => {
+    const days = historyDays()
+    if (days <= 0) return 0
+    const cutoff = Date.now() - days * DAY
+    const before = events.length
+    events = events.filter((e) => e.receiveTime >= cutoff)
+    if (events.length !== before) save('events', events)
+    return before - events.length
+  }
+  expireOld()
   watchPageRequests(db, refreshNet)
   navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.type === 'netlog') refreshNet() })
 
@@ -74,7 +89,7 @@ export async function browserBridge(): Promise<Native> {
   const receiptJson = (since: number) => ({
     mode: 'LOCAL_ONLY', processedOn: 'browser', platform: 'web', rulesVersion: analyzer.spec.version, internetPermission: true,
     networkCalls: netlog.filter((n) => n.at >= since).map((n) => ({ at: n.at, host: n.host, purpose: `${n.purpose} (${n.path}, by the ${n.by})`, bytesOut: n.bytesOut, bytesIn: n.bytesIn, ok: n.ok })),
-    exports: [], expiry: null,
+    exports: Array.isArray(settings.exports) ? settings.exports : [], expiry: null, expiryDays: historyDays(),
   })
 
   const pairedKey = (): Uint8Array | null => {
@@ -96,6 +111,7 @@ export async function browserBridge(): Promise<Native> {
         rulesStatus: (spec as { status?: string }).status ?? '', internetPermission: true, apps: [],
         lastConnect: null, lastDisconnect: null, lastEvent: events[0]?.receiveTime ?? null, pending: 0, held: 0,
         states: {}, counters, uiLang: settings.uiLang === 'ms' ? 'ms' : 'en',
+        options: { threadBuffer: settings.threadBuffer === true, historyDays: historyDays(), screenLang: settings.screenLang === 'ms' ? 'ms' : 'en' },
         installed: matchMedia('(display-mode: standalone)').matches, offlineReady: !!navigator.serviceWorker?.controller,
       })
     },
@@ -108,6 +124,17 @@ export async function browserBridge(): Promise<Native> {
       emit({ type: 'wiped' })
       return ok()
     },
+    setOption: (key: string, value: string) => {
+      if (key === 'historyDays') {
+        const d = Number(value)
+        if (!HISTORY_CHOICES.includes(d)) return err('bad_value')
+        settings = { ...settings, historyDays: d }; save('settings', settings)
+        return ok({ deleted: expireOld() })
+      }
+      if (key === 'screenLang') { settings = { ...settings, screenLang: value === 'ms' ? 'ms' : 'en' }; save('settings', settings); return ok() }
+      if (key === 'threadBuffer') { settings = { ...settings, threadBuffer: value === 'true' }; save('settings', settings); return ok() }
+      return err('unknown_option')
+    },
     setDemoMode: (on: boolean) => { settings = { ...settings, demoMode: on }; save('settings', settings); return ok() },
     setLanguage: (lang: string) => {
       if (lang !== 'en' && lang !== 'ms') return err('unsupported')
@@ -115,7 +142,7 @@ export async function browserBridge(): Promise<Native> {
     },
     open: () => err('not_on_web'),
     requestAlerts: () => err('not_on_web'),
-    events: (limit: number, demo: boolean) => JSON.stringify(events.filter((e) => e.demo === demo).slice(0, Math.max(1, Math.min(limit, 500))).map(row)),
+    events: (limit: number, demo: boolean) => (expireOld(), JSON.stringify(events.filter((e) => e.demo === demo).slice(0, Math.max(1, Math.min(limit, 500))).map(row))),
     event: (id: number) => {
       const e = events.find((x) => x.id === id)
       if (!e) return err('not_found')
@@ -124,7 +151,9 @@ export async function browserBridge(): Promise<Native> {
     receipt: (id: number) => {
       const e = events.find((x) => x.id === id)
       if (!e) return err('not_found')
-      return JSON.stringify({ ...receiptJson(e.receiveTime), eventId: e.id, app: e.app, receiveTime: e.receiveTime, state: e.state,
+      const ex = (Array.isArray(settings.exports) ? settings.exports as { eventId: number }[] : []).filter((x) => x.eventId === id)
+      const days = historyDays()
+      return JSON.stringify({ ...receiptJson(e.receiveTime), exports: ex, expiry: days > 0 ? e.receiveTime + days * DAY : null, eventId: e.id, app: e.app, receiveTime: e.receiveTime, state: e.state,
         category: e.category, demo: e.demo, maskedKept: true })
     },
     receiptOverall: () => { refreshNet(); return JSON.stringify({ ...receiptJson(0), since: firstUse }) },
@@ -178,6 +207,12 @@ export async function browserBridge(): Promise<Native> {
       settings = { ...rest, handoffLostAt: Date.now(), handoffLostWhy: why }
       save('settings', settings)
       return ok({ cleared: true })
+    },
+    recordExport: (eventId: number, kind: string) => {
+      const list = Array.isArray(settings.exports) ? settings.exports as { at: number; eventId: number; kind: string }[] : []
+      settings = { ...settings, exports: [...list, { at: Date.now(), eventId, kind: String(kind).slice(0, 20) }].slice(-200) }
+      save('settings', settings)
+      return ok()
     },
     handoffAppSeen: () => {
       if (!settings.relatedSeen) { settings = { ...settings, relatedSeen: true }; save('settings', settings) }

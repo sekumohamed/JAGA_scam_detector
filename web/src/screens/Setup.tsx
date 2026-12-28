@@ -3,6 +3,9 @@ import { AndroidWebAppCard, WebPhoneCard } from './PhoneLink'
 import { api, onNative } from '../bridge'
 import { Card, fmtTime, Header, Toast, usePoll } from '../ui'
 import { protectionState } from './Home'
+import { HistoryCard, ScreenLangCard, ThreadBufferCard } from './Options'
+import { SecondOpinionSetting } from './SecondOpinion'
+import { t } from '../i18n'
 
 const ERRORS: Record<string, string> = {
   no_apps: 'Choose at least one app first.',
@@ -24,7 +27,7 @@ export function Setup() {
     refresh()
   }), []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!s) return <Header title="Setup" />
+  if (!s) return <Header title={t('Setup')} />
   const p = protectionState(s)
   const toggleApp = (pkg: string) => {
     const chosen = s.apps.filter(a => a.chosen).map(a => a.pkg)
@@ -41,7 +44,7 @@ export function Setup() {
 
   const wipeCard = (what: string) => (
     <Card>
-      <h3>Delete all JAGA data</h3>
+      <h3>{t('Delete all JAGA data')}</h3>
       {!confirmWipe
         ? <button className="btn btn-danger" onClick={() => setConfirmWipe(true)}>Delete all JAGA data…</button>
         : <>
@@ -56,7 +59,7 @@ export function Setup() {
 
   if (s.platform === 'web') return (
     <>
-      <Header back title="Settings and data" />
+      <Header back title={t('Settings and data')} />
       <Card>
         <h3>How JAGA works in a browser</h3>
         <ul className="bullets">
@@ -72,13 +75,17 @@ export function Setup() {
       </Card>
       <WebPhoneCard />
       <Card>
-        <h3>Demo mode</h3>
+        <h3>{t('Demo mode')}</h3>
         <p className="muted">For a live demo: messages you check go to the demo log, out of your history and counts.</p>
         <label className="check">
           <input type="checkbox" checked={s.demoMode} onChange={e => { api.setDemoMode(e.target.checked); refresh() }} />
           <span>Demo mode</span>
         </label>
       </Card>
+      <ScreenLangCard s={s} />
+      <HistoryCard s={s} refresh={refresh} say={say} />
+      <ThreadBufferCard s={s} refresh={refresh} />
+      <SecondOpinionSetting />
       {wipeCard('This deletes your history, drill sessions, settings and the request log stored by JAGA in this browser.')}
       <Toast text={toast} />
     </>
@@ -86,7 +93,7 @@ export function Setup() {
 
   return (
     <>
-      <Header title="Setup" />
+      <Header title={t('Setup')} />
       <Card className={`tone-${p.tone}`}>
         <p className="status-title">{p.title}</p>
         <p className="status-detail">{p.detail}</p>
@@ -141,7 +148,7 @@ export function Setup() {
       </Card>
 
       <Card>
-        <h3>Demo mode</h3>
+        <h3>{t('Demo mode')}</h3>
         <p className="muted">For a live demo with a second phone (D5). While it is on, new messages are still checked and alerted normally, but they are kept in the demo log, out of your history and counts.</p>
         <label className="check">
           <input type="checkbox" checked={s.demoMode} onChange={e => { api.setDemoMode(e.target.checked); refresh() }} />
@@ -167,6 +174,11 @@ export function Setup() {
       </Card>
 
       <AndroidWebAppCard toast={say} />
+
+      <ScreenLangCard s={s} />
+      <HistoryCard s={s} refresh={refresh} say={say} />
+      <ThreadBufferCard s={s} refresh={refresh} />
+      <SecondOpinionSetting />
 
       {wipeCard("This turns protection off and deletes the app list, history, drill sessions, counters and this phone's JAGA key.")}
       <Toast text={toast} />

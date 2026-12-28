@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { platform } from './bridge'
+import { t } from './i18n'
 import type { Category, Lang, Span } from './types'
 
 // ---------------- routing (hash based, so Android back works through WebView history) ----------------
@@ -28,13 +29,7 @@ export function fmtTime(t: number | null | undefined): string {
     : d.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
 
-export const CATEGORY_TITLE: Record<Category, string> = {
-  CRITICAL: 'Very high risk message',
-  HIGH: 'High risk message',
-  ELEVATED: 'Check this message before you act',
-  CAUTION: 'Small warning sign',
-  INSUFFICIENT: 'No warning signs found by the rules',
-}
+export { CATEGORY_TITLE } from './categories'
 
 const CATEGORY_SHORT: Record<Category, string> = {
   CRITICAL: 'Critical', HIGH: 'High', ELEVATED: 'Elevated', CAUTION: 'Caution', INSUFFICIENT: 'No signs',
@@ -42,7 +37,7 @@ const CATEGORY_SHORT: Record<Category, string> = {
 
 export function CategoryChip({ category, small }: { category: Category | null; small?: boolean }) {
   const c = category ?? 'NONE'
-  return <span className={`chip cat-${c.toLowerCase()} ${small ? 'chip-sm' : ''}`}>{category ? CATEGORY_SHORT[category] : 'Not analysed'}</span>
+  return <span className={`chip cat-${c.toLowerCase()} ${small ? 'chip-sm' : ''}`}>{t(category ? CATEGORY_SHORT[category] : 'Not analysed')}</span>
 }
 
 // ---------------- highlighted masked text ----------------
@@ -167,7 +162,7 @@ export function BottomNav({ current }: { current: string }) {
       {NAV.filter(n => platform === 'web' ? !n.android : !n.web).map(n => (
         <a key={n.path} href={'#/' + n.path} className={current === n.path ? 'on' : ''} aria-current={current === n.path ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={n.icon} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" /></svg>
-          <span>{n.label}</span>
+          <span>{t(n.label)}</span>
         </a>
       ))}
     </nav>

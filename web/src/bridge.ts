@@ -35,6 +35,11 @@ export interface Native {
   handoffAuto?(on: boolean): string
   handoffLost?(why: string): string
   handoffAppSeen?(): string
+  /** Evidence Pack. Android: hand the report to the share sheet. Web: note that a report was saved. */
+  shareReport?(name: string, text: string): string
+  recordExport?(eventId: number, kind: string): string
+  /** historyDays: '0' | '30' | '90' | '365'; threadBuffer: 'true' | 'false' */
+  setOption?(key: string, value: string): string
 }
 
 declare global {
@@ -84,6 +89,10 @@ export interface HandoffStatus {
 
 export const api = {
   status: () => call<Status>(n => n.status()),
+  shareReport: (name: string, text: string) => native?.shareReport ? call<Result>(n => n.shareReport!(name, text)) : null,
+  recordExport: (eventId: number, kind: string) => native?.recordExport ? call<Result>(n => n.recordExport!(eventId, kind)) : null,
+  setOption: (key: 'historyDays' | 'threadBuffer' | 'screenLang', value: string) =>
+    native?.setOption ? call<Result & { deleted?: number }>(n => n.setOption!(key, value)) : null,
   setApps: (pkgs: string[]) => call<Result>(n => n.setApps(JSON.stringify(pkgs))),
   enable: () => call<Result>(n => n.enable()),
   pause: () => call<Result>(n => n.pause()),
