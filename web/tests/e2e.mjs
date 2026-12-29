@@ -212,7 +212,27 @@ check('AI second opinion (English beta): on by default, gives a range on English
   soOnByDefault && /English beta/.test(enAi) && /Possible range/.test(enAi) && !/%/.test(enAi.split('AI second opinion')[1] ?? '') &&
   /English only/.test(msAi) && !/Possible range/.test(msAi) && !/Possible range/.test(offAi) && !/AI second opinion ?English beta/.test(offAi),
   JSON.stringify([soOnByDefault, /English beta/.test(enAi), /Possible range/.test(enAi), /English only/.test(msAi), !/Possible range/.test(msAi), !/Possible range/.test(offAi), !/AI second opinion ?English beta/.test(offAi)]))
+// Ask JAGA guided chat: rules mark likely answers, the person answers, advice and a demonstration-only call card
+const histBefore = await (async () => { await page.goto(BASE + '#/history'); await page.waitForTimeout(800); return page.locator('main .event-card').count() })()
+await page.goto(BASE + '#/ask')
+await page.fill('#ask-msg', 'Mum, this is my new number. Pls send RM500 now, urgent.')
+await page.locator('main button', { hasText: 'Check and continue' }).click()
+await page.waitForSelector('text=1. Who does it say it is from?')
+const noticedFamily = await page.locator('main button.choice', { hasText: 'Family or a friend' }).textContent()
+await page.locator('main button.choice', { hasText: 'Family or a friend' }).click()
+const noticedMoney = await page.locator('main button.choice', { hasText: 'Pay, transfer or top up money' }).textContent()
+await page.locator('main button.choice', { hasText: 'Pay, transfer or top up money' }).click()
+await page.locator('main button', { hasText: /^Next$/ }).click()
+await page.locator('main button.choice', { hasText: 'No, not yet' }).click()
+await page.waitForSelector('text=Stop: this looks like a scam')
+const askText = await page.textContent('main')
+const histAfter = await (async () => { await page.goto(BASE + '#/history'); await page.waitForTimeout(800); return page.locator('main .event-card').count() })()
+check('Ask JAGA: rules mark likely answers, advice fits the answers, 997 card says demonstration only, nothing stored',
+  /JAGA noticed/.test(noticedFamily) && /JAGA noticed/.test(noticedMoney) && /number you saved before/.test(askText) &&
+  /DEMONSTRATION ONLY/.test(askText) && /997/.test(askText) && /You decide/.test(askText) && histAfter === histBefore,
+  JSON.stringify([/JAGA noticed/.test(noticedFamily), /JAGA noticed/.test(noticedMoney), /number you saved before/.test(askText), /DEMONSTRATION ONLY/.test(askText), histBefore, histAfter]))
 // Malay screen drafts (TBD-11): one switch in Settings changes menus, results and reasons; back to English after
+await page.goto(BASE + '#/setup')
 await page.locator('main .seg button', { hasText: 'Bahasa Melayu' }).first().click()
 await page.waitForSelector('text=Bahasa skrin', { timeout: 10000 })   // the page reloads in Malay
 await page.goto(BASE + '#/check')

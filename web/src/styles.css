@@ -276,3 +276,20 @@ body { padding-top: var(--sat); padding-left: var(--sal); padding-right: var(--s
 .msg-from { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
 .msg-from strong { color: var(--ink, #fff); letter-spacing: .02em; }
 .msg-text { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 8px; font-size: 16px; line-height: 1.5; }
+
+/* ---- Ask JAGA guided chat ---- */
+.chat { display: flex; flex-direction: column; gap: 10px; padding: 0 0 12px; }
+.bubble { max-width: 88%; padding: 10px 14px; border-radius: 16px; line-height: 1.45; }
+.bubble-bot { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.bubble-me { align-self: flex-end; background: rgba(45, 212, 191, .16); border: 1px solid rgba(45, 212, 191, .45); border-bottom-right-radius: 4px; }
+.bubble .bullets { margin: 6px 0 0; }
+.chat-line { display: block; }
+.choices { display: flex; flex-direction: column; gap: 8px; }
+.choice { text-align: left; margin: 0; }
+.choice-on { border-color: var(--accent); background: rgba(45, 212, 191, .12); }
+.choice-hint { margin-left: 8px; vertical-align: middle; }
+.ask-urgent { border-color: var(--bad); }
+.ask-urgent h3 { color: var(--bad); }
+.ask-warn { border-color: var(--warn); }
+.ask-warn h3 { color: var(--warn); }
+.ask-calm h3 { color: var(--ok); }

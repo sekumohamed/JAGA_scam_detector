@@ -82,6 +82,11 @@ export function Home() {
         </Card>
       </div>
 
+      <Card className="action" onClick={() => go('ask')}>
+        <h3>{t('Ask JAGA')}</h3>
+        <p className="muted">{t('Not sure about a message or call? Answer 3 quick questions and get plain advice.')}</p>
+      </Card>
+
       <Card className="action" onClick={() => go('challenge')}>
         <h3>{t('Family question')}</h3>
         <p className="muted">{t('A question only your family knows stops "new number, send money" scams.')}</p>

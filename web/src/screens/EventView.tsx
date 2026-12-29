@@ -69,6 +69,7 @@ export function AlertBody({ category, rules, masked, display, from, eventId, sim
         {strong
           ? <button className="btn btn-primary" onClick={() => go('transfer')}>{t('Before you transfer →')}</button>
           : <button className="btn" onClick={() => go('transfer')}>{t('Before you transfer')}</button>}
+        {eventId !== undefined && <button className="btn" onClick={() => go(`ask/${eventId}`)}>{t('Talk it through with Ask JAGA')}</button>}
         {eventId !== undefined && platform === 'android' && <SendToWebButton id={eventId} />}
         {eventId !== undefined && <CaseReportButton id={eventId} />}
         {eventId !== undefined && <button className="btn btn-ghost" onClick={() => go(`receipt/${eventId}`)}>{t('Privacy Receipt for this message')}</button>}

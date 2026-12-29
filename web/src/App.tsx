@@ -11,6 +11,7 @@ import { ReceiptView } from './screens/ReceiptView'
 import { Setup } from './screens/Setup'
 import { Transfer } from './screens/Transfer'
 import { Challenge } from './screens/Challenge'
+import { AskJaga } from './screens/Ask'
 import type { Lang } from './types'
 import { BottomNav, Shield, useRoute } from './ui'
 import { api } from './bridge'
@@ -54,6 +55,7 @@ export function App() {
   else if (a === 'receipt') { screen = <ReceiptView key={b ?? 'all'} id={b ? Number(b) : undefined} /> }
   else if (a === 'transfer') { screen = <Transfer initialLang={lang} />; nav = '' }
   else if (a === 'challenge') { screen = <Challenge />; nav = '' }
+  else if (a === 'ask') { screen = <AskJaga key={b ?? 'new'} eventId={b ? Number(b) : undefined} />; nav = '' }
   else if (a === 'setup') screen = <Setup />
   else if (a === 'sample') { screen = <SampleView text={SAMPLE_SMS} />; nav = 'drill' }
   else if (a === 'drill' && b === 'play' && c) {
