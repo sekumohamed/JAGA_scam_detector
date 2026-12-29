@@ -35,7 +35,7 @@ export function EventList({ rows, empty }: { rows: EventRow[]; empty: string }) 
           </div>
           <p className="event-app">{e.app}{e.alerted ? ' · alert shown' : ''}{e.demo ? ' · demo' : ''}</p>
           <p className="fine">
-            {STATE_NOTE[e.state] ?? (e.category ? `${e.rules.length} rule${e.rules.length === 1 ? '' : 's'} matched` : e.status.toLowerCase().replace('_', ' '))}
+            {STATE_NOTE[e.state] ? t(STATE_NOTE[e.state]) : (e.category ? t(e.rules.length === 1 ? '{n} rule matched' : '{n} rules matched', { n: e.rules.length }) : e.status.toLowerCase().replace('_', ' '))}
             {' · '}{e.length} characters
           </p>
         </Card>
@@ -52,13 +52,13 @@ export function History() {
   return (
     <>
       <Header title={t('History')} />
-      <div className="seg seg-scroll" role="group" aria-label="Filter">
+      <div className="seg seg-scroll" role="group" aria-label={t('Filter')}>
         {([['all', 'All'], ['warnings', 'Warnings'], ['quiet', 'Quiet log'], ['unchecked', 'Not checked']] as [Filter, string][]).map(([k, l]) => (
           <button key={k} className={filter === k ? 'on' : ''} aria-pressed={filter === k} onClick={() => setFilter(k)}>{t(l)}</button>
         ))}
       </div>
       {platform === 'web' && <GetFromPhoneButton />}
-      <p className="fine pad">Stored on this {platform === 'web' ? 'device' : 'phone'} only. Each entry keeps the message with one-time codes, card and account numbers hidden.</p>
+      <p className="fine pad">{platform === 'web' ? t('Stored on this device only. Each entry keeps the message with one-time codes, card and account numbers hidden.') : t('Stored on this phone only. Each entry keeps the message with one-time codes, card and account numbers hidden.')}</p>
       <EventList rows={shown} empty={t(rows ? 'Nothing here yet.' : 'Loading…')} />
     </>
   )

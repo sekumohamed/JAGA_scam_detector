@@ -3,6 +3,7 @@ import { api, type HandoffStatus } from '../bridge'
 import { Card, fmtTime, go, Header } from '../ui'
 import { phoneAppLink } from '../web/handoff'
 import { checkPhoneApp, LINK_EVENT, linkLost } from '../web/phonePresence'
+import { t } from '../i18n'
 
 /**
  * Phone app -> web app hand-off (TBD-22, docs/WEB_FIRST.md section 5).
@@ -25,7 +26,7 @@ const ERRORS: Record<string, string> = {
 /** Saves a hand-off from the phone app, then opens the result. Shared by Check and #/from-phone. */
 export function importHandoff(text: string): string | null {
   const r = api.handoffImport(text)
-  if (!r.ok) return ERRORS[r.error ?? ''] ?? 'Could not read the hand-off.'
+  if (!r.ok) return t(ERRORS[r.error ?? ''] ?? 'Could not read the hand-off.')
   if (r.id) go(`event/${r.id}`)
   else go(`phone-link/${r.added ?? 0}/${r.skipped ?? 0}/${r.differ ?? 0}`)
   return null
@@ -51,8 +52,8 @@ function useHandoffStatus(every: number) {
 function LostNote({ s }: { s: HandoffStatus }) {
   if (s.paired || s.pending || !s.lostAt) return null
   return s.lostWhy === 'unpaired'
-    ? <p className="note warn">JAGA Protect on this phone is no longer paired with this web app (it was reinstalled or unpaired), so the link was ended on {fmtTime(s.lostAt)}. Messages already received stay in your history. Pair again below.</p>
-    : <p className="note warn">JAGA Protect is not installed on this phone any more, so the link was ended on {fmtTime(s.lostAt)}. Messages already received stay in your history. To link again, install JAGA Protect, then tap <b>Pair with the phone app</b>.</p>
+    ? <p className="note warn">{t('JAGA Protect on this phone is no longer paired with this web app (it was reinstalled or unpaired), so the link was ended on {time}. Messages already received stay in your history. Pair again below.', { time: fmtTime(s.lostAt) })}</p>
+    : <p className="note warn">{t('JAGA Protect is not installed on this phone any more, so the link was ended on {time}. Messages already received stay in your history. To link again, install JAGA Protect, then tap', { time: fmtTime(s.lostAt) })} <b>{t('Pair with the phone app')}</b>.</p>
 }
 
 export function WebPhoneCard() {
@@ -67,40 +68,40 @@ export function WebPhoneCard() {
 
   return (
     <Card>
-      <h3>Phone protection</h3>
+      <h3>{t('Phone protection')}</h3>
       {android && (
         <>
           <p className="muted">JAGA Protect, the phone app, reads new SMS and WhatsApp messages on this phone, warns you, and passes them to this web app. Its own icon shows whether it is on and linked; set it up from here or from that icon.</p>
-          <a className="btn" href={PHONE_SETUP}>Open phone protection settings</a>
+          <a className="btn" href={PHONE_SETUP}>{t('Open phone protection settings')}</a>
           <p className="fine">{installed === true ? 'JAGA Protect is installed on this phone.' : installed === false ? 'JAGA Protect is not installed on this phone.' : 'Nothing happens? JAGA Protect is not installed on this phone yet.'}</p>
         </>
       )}
       <LostNote s={s} />
       {s.paired ? (
         <>
-          <p className="ok">Paired with JAGA Protect since {fmtTime(s.pairedAt)}.</p>
-          <p className="muted">{s.received ?? 0} message{s.received === 1 ? '' : 's'} received. New ones come across when you tap a JAGA alert or <b>Get messages from phone</b> on Home or History. Pairing code {s.code}.</p>
-          <button className="btn btn-ghost" onClick={unpair}>Unpair</button>
+          <p className="ok">{t('Paired with JAGA Protect since')} {fmtTime(s.pairedAt)}.</p>
+          <p className="muted">{t('Messages received: {n}. New ones come across when you tap a JAGA alert or', { n: s.received ?? 0 })} <b>{t('Get messages from phone')}</b> {t('on Home or History. Pairing code {code}.', { code: s.code ?? '' })}</p>
+          <button className="btn btn-ghost" onClick={unpair}>{t('Unpair')}</button>
         </>
       ) : s.pending && link ? (
         <>
-          <p>Pairing code: <b className="code">{s.code}</b></p>
+          <p>{t('Pairing code:')} <b className="code">{s.code}</b></p>
           <ol className="bullets">
-            <li><a className="btn btn-primary" href={link}>Open the JAGA phone app</a></li>
-            <li>Check that the phone shows the same six digits, then tap <b>Pair</b> there.</li>
-            <li>The phone opens this web app again and the pairing is done.</li>
+            <li><a className="btn btn-primary" href={link}>{t('Open the JAGA phone app')}</a></li>
+            <li>{t('Check that the phone shows the same six digits, then tap')} <b>{t('Pair')}</b> {t('there.')}</li>
+            <li>{t('The phone opens this web app again and the pairing is done.')}</li>
           </ol>
-          <p className="fine">The code expires in 10 minutes. This needs the JAGA phone app on this same phone.</p>
+          <p className="fine">{t('The code expires in 10 minutes. This needs the JAGA phone app on this same phone.')}</p>
         </>
       ) : (
         <>
-          <p className="muted">The JAGA Android companion reads new SMS and WhatsApp messages on this phone. Pair it with this web app and it can send you what it caught, so your checks are all in one place.</p>
+          <p className="muted">{t('The JAGA Android companion reads new SMS and WhatsApp messages on this phone. Pair it with this web app and it can send you what it caught, so your checks are all in one place.')}</p>
           <ul className="bullets">
-            <li>Each message comes across with one-time codes, card and account numbers hidden and other people's names taken out, on the phone. An unknown sender's number comes across so you can see who sent it; a saved contact's name, chat and group names never do.</li>
-            <li>It goes from app to app on this phone, into this installed web app only. Nothing goes through a server, and it is never put in a link, so it never enters browser history.</li>
-            <li>Each hand-off is encrypted and signed with a key made here; anything else is refused. This web app then checks the message again itself.</li>
+            <li>{t('Each message comes across with one-time codes, card and account numbers hidden and other people\'s names taken out, on the phone. An unknown sender\'s number comes across so you can see who sent it; a saved contact\'s name, chat and group names never do.')}</li>
+            <li>{t('It goes from app to app on this phone, into this installed web app only. Nothing goes through a server, and it is never put in a link, so it never enters browser history.')}</li>
+            <li>{t('Each hand-off is encrypted and signed with a key made here; anything else is refused. This web app then checks the message again itself.')}</li>
           </ul>
-          <button className="btn btn-primary" onClick={pair}>Pair with the phone app</button>
+          <button className="btn btn-primary" onClick={pair}>{t('Pair with the phone app')}</button>
         </>
       )}
     </Card>
@@ -111,13 +112,13 @@ export function WebPhoneCard() {
 export function PhoneLinkResult({ added, skipped, differ }: { added: number; skipped: number; differ: number }) {
   return (
     <>
-      <Header back title="From your phone" />
+      <Header back title={t('From your phone')} />
       <Card>
-        <h3>{added === 0 && skipped === 0 ? 'Paired with the JAGA phone app' : `${added} message${added === 1 ? '' : 's'} received from the phone app`}</h3>
+        <h3>{added === 0 && skipped === 0 ? t('Paired with the JAGA phone app') : t(added === 1 ? '{n} message received from the phone app' : '{n} messages received from the phone app', { n: added })}</h3>
         {skipped > 0 && <p className="muted">{skipped} were already here and were not added again.</p>}
-        {differ > 0 && <p className="note warn">For {differ}, this web app's check gave a different result from the phone's. The web app's result is shown.</p>}
-        <p className="muted">Each one was checked again here before it was saved. Codes and card or account numbers stayed hidden, and names were taken out.</p>
-        <button className="btn btn-primary" onClick={() => go('history')}>Open history</button>
+        {differ > 0 && <p className="note warn">{t('For {n} of them, this web app\'s check gave a different result from the phone\'s. The web app\'s result is shown.', { n: differ })}</p>}
+        <p className="muted">{t('Each one was checked again here before it was saved. Codes and card or account numbers stayed hidden, and names were taken out.')}</p>
+        <button className="btn btn-primary" onClick={() => go('history')}>{t('Open history')}</button>
       </Card>
     </>
   )
@@ -131,38 +132,38 @@ export function AndroidWebAppCard({ toast }: { toast: (t: string) => void }) {
   if (!s) return null
   const send = () => {
     const r = api.handoffSend('new')
-    if (r.ok) toast(r.sent ? `Sending ${r.sent} message${r.sent === 1 ? '' : 's'} to the web app` : 'No new messages to send')
-    else toast(r.error === 'not_paired' ? 'Pair with the web app first' : r.error === 'no_web_app' ? 'Install the JAGA web app first (Chrome menu, Install app)' : 'Could not send')
+    if (r.ok) toast(r.sent ? t('Sending {n} message(s) to the web app', { n: r.sent }) : t('No new messages to send'))
+    else toast(t(r.error === 'not_paired' ? 'Pair with the web app first' : r.error === 'no_web_app' ? 'Install the JAGA web app first (Chrome menu, Install app)' : 'Could not send'))
     refresh()
   }
   return (
     <Card>
-      <h3>JAGA web app</h3>
+      <h3>{t('JAGA web app')}</h3>
       {s.paired ? (
         <>
-          <p className="ok">Paired since {fmtTime(s.pairedAt)} (code {s.code}).</p>
+          <p className="ok">{t('Paired since {time} (code {code}).', { time: fmtTime(s.pairedAt), code: s.code ?? '' })}</p>
           <label className="row-gap">
             <input type="checkbox" checked={!!s.auto} disabled={!s.webAppInstalled} onChange={e => {
               const r = api.handoffAuto(e.target.checked)
-              if (e.target.checked && r.ok) toast(r.sent ? `On. Sending ${r.sent} waiting message${r.sent === 1 ? '' : 's'} now` : 'On. New messages go to the web app whenever you open JAGA')
+              if (e.target.checked && r.ok) toast(r.sent ? t('On. Sending {n} waiting message(s) now', { n: r.sent }) : t('On. New messages go to the web app whenever you open JAGA'))
               refresh()
             }} />
-            <span><b>Send to the web app automatically</b></span>
+            <span><b>{t('Send to the web app automatically')}</b></span>
           </label>
           <p className="fine">{s.auto
-            ? 'On. Messages waiting here are sent when you tap a JAGA alert, or tap "Get messages from phone" in the web app. Android does not let JAGA open the web app by itself in the background, so they arrive the next time you do either.'
-            : 'Off. Use the button below to send.'}</p>
-          <p className="muted">{s.unsent ?? 0} checked message{s.unsent === 1 ? '' : 's'} waiting. Only masked copies are sent, with other people's names taken out, encrypted, from this app to the installed web app on this phone. No server, no link, nothing in browser history. Messages checked before 24 Dec 2026 may contain a name, so they stay on this phone.</p>
+            ? t('On. Messages waiting here are sent when you tap a JAGA alert, or tap "Get messages from phone" in the web app. Android does not let JAGA open the web app by itself in the background, so they arrive the next time you do either.')
+            : t('Off. Use the button below to send.')}</p>
+          <p className="muted">{t('Checked messages waiting: {n}.', { n: s.unsent ?? 0 })} {t('Only masked copies are sent, with other people\'s names taken out, encrypted, from this app to the installed web app on this phone. No server, no link, nothing in browser history. Messages checked before 24 Dec 2026 may contain a name, so they stay on this phone.')}</p>
           <div className="row-gap">
-            <button className="btn btn-primary" onClick={send} disabled={!s.unsent || !s.webAppInstalled}>Send now</button>
-            <button className="btn btn-ghost" onClick={() => { if (confirm('Unpair the web app? It keeps what it already received.')) { api.handoffUnpair(); refresh() } }}>Unpair</button>
+            <button className="btn btn-primary" onClick={send} disabled={!s.unsent || !s.webAppInstalled}>{t('Send now')}</button>
+            <button className="btn btn-ghost" onClick={() => { if (confirm('Unpair the web app? It keeps what it already received.')) { api.handoffUnpair(); refresh() } }}>{t('Unpair')}</button>
           </div>
-          {!s.webAppInstalled && <p className="note warn">The JAGA web app is not installed on this phone, so nothing can be sent. In Chrome, open it and choose menu, Install app.</p>}
+          {!s.webAppInstalled && <p className="note warn">{t('The JAGA web app is not installed on this phone, so nothing can be sent. In Chrome, open it and choose menu, Install app.')}</p>}
         </>
       ) : (
         <>
-          <p className="muted">Send what this app catches to the JAGA web app, so all your checks are in one place. Open the web app, go to Settings, and tap <b>Pair with the phone app</b>.</p>
-          <button className="btn" onClick={() => api.open('webapp')}>Open the web app</button>
+          <p className="muted">{t('Send what this app catches to the JAGA web app, so all your checks are in one place. Open the web app, go to Settings, and tap')} <b>{t('Pair with the phone app')}</b>.</p>
+          <button className="btn" onClick={() => api.open('webapp')}>{t('Open the web app')}</button>
         </>
       )}
     </Card>
@@ -177,14 +178,14 @@ export function GetFromPhoneButton() {
   if (!s.paired && !s.pending && s.lostAt) return (
     <div className="pad">
       <LostNote s={s} />
-      <button className="btn" onClick={() => go('setup')}>Open Settings</button>
+      <button className="btn" onClick={() => go('setup')}>{t('Open Settings')}</button>
     </div>
   )
   if (!s.paired) return null
   return (
     <div className="pad">
-      <button className="btn" onClick={() => { location.href = phoneAppLink('sync') }}>Get messages from phone</button>
-      <p className="fine">Asks the JAGA phone app on this phone for new checked messages. Masked, encrypted, app to app.</p>
+      <button className="btn" onClick={() => { location.href = phoneAppLink('sync') }}>{t('Get messages from phone')}</button>
+      <p className="fine">{t('Asks the JAGA phone app on this phone for new checked messages. Masked, encrypted, app to app.')}</p>
     </div>
   )
 }
@@ -196,7 +197,7 @@ export function SendToWebButton({ id }: { id: number }) {
   if (!s?.paired) return null
   return (
     <>
-      <button className="btn" onClick={() => { const r = api.handoffSend(id); setNote(r.ok ? 'Opening the web app…' : 'Could not send this message.') }}>Send to web app</button>
+      <button className="btn" onClick={() => { const r = api.handoffSend(id); setNote(r.ok ? 'Opening the web app…' : 'Could not send this message.') }}>{t('Send to web app')}</button>
       {note && <p className="fine">{note}</p>}
     </>
   )
@@ -211,21 +212,21 @@ export function PhoneGone({ why }: { why: 'missing' | 'unpaired' }) {
   useEffect(() => { linkLost(why) }, [why])
   return (
     <>
-      <Header back title="Phone protection" />
+      <Header back title={t('Phone protection')} />
       <Card>
         {why === 'missing' ? (
           <>
-            <h3>JAGA Protect is not installed</h3>
-            <p className="muted">This phone does not have the JAGA Protect app any more, so this web app is no longer linked to it. Messages already received stay in your history.</p>
-            <p className="muted">To link again, install JAGA Protect, turn it on, then come back to Settings and tap <b>Pair with the phone app</b>.</p>
+            <h3>{t('JAGA Protect is not installed')}</h3>
+            <p className="muted">{t('This phone does not have the JAGA Protect app any more, so this web app is no longer linked to it. Messages already received stay in your history.')}</p>
+            <p className="muted">{t('To link again, install JAGA Protect, turn it on, then come back to Settings and tap')} <b>{t('Pair with the phone app')}</b>.</p>
           </>
         ) : (
           <>
-            <h3>Pair again</h3>
-            <p className="muted">JAGA Protect on this phone is not paired with this web app any more (it was reinstalled or unpaired), so the old link was ended. Messages already received stay in your history.</p>
+            <h3>{t('Pair again')}</h3>
+            <p className="muted">{t('JAGA Protect on this phone is not paired with this web app any more (it was reinstalled or unpaired), so the old link was ended. Messages already received stay in your history.')}</p>
           </>
         )}
-        <button className="btn btn-primary" onClick={() => go('setup')}>Open Settings</button>
+        <button className="btn btn-primary" onClick={() => go('setup')}>{t('Open Settings')}</button>
       </Card>
     </>
   )

@@ -32,7 +32,7 @@ export function AlertBody({ category, rules, masked, display, from, eventId, sim
       <section className={`alert-head cat-bg-${(category ?? 'none').toLowerCase()}`}>
         <CategoryChip category={category} />
         <h2>{t(category ? CATEGORY_TITLE[category] : 'Not checked')}</h2>
-        {simulated && <p className="tag">[ SIMULATION · RECORDED DEMO ]</p>}
+        {simulated && <p className="tag">{t('[ SIMULATION · RECORDED DEMO ]')}</p>}
         <p className="fine">{aiOn()
           ? t('Result from JAGA\'s rules. For English messages, the AI second opinion (beta) below can add caution, never remove it.')
           : t('Result from JAGA\'s rules only. The AI second opinion is turned off in Settings.')}</p>
@@ -45,7 +45,7 @@ export function AlertBody({ category, rules, masked, display, from, eventId, sim
           <p className="msg-text">{display ?? masked}</p>
           {!simulated && <p className="fine">{display
             ? t('One-time codes, card and account numbers are hidden. Names were taken out.')
-            : 'Saved before JAGA kept links and phone numbers, so those are hidden here too.'}</p>}
+            : t('Saved before JAGA kept links and phone numbers, so those are hidden here too.')}</p>}
         </Card>
       )}
 
@@ -84,7 +84,7 @@ function CaseReportButton({ id }: { id: number }) {
   return (
     <>
       <button className="btn" onClick={() => {
-        try { const e = api.event(id); setNote(saveCaseReport(e)) } catch { setNote('Could not make the report.') }
+        try { const e = api.event(id); setNote(saveCaseReport(e)) } catch { setNote(t('Could not make the report.')) }
       }}>{t('Save a case report')}</button>
       <p className="fine">{note ?? t('For your bank or the National Scam Response Centre (997): the message with codes hidden, why JAGA flagged it, and the times. Made on this device; nothing is uploaded.')}</p>
     </>
@@ -106,7 +106,7 @@ export function EventView({ id }: { id: number }) {
       {/* TBD-20: English beta (owner, 29 Dec 2026); people can turn it off in Settings */}
       {MODEL_GATE.passed && aiOn() && e.masked && e.category && <LiveSecondOpinion masked={e.masked} category={e.category} smsSpeak={rulesSpec.detectors.sms_speak as Record<string, string>} />}
       {threadOn() && <ThreadCard e={e} />}
-      {e.masked === null && <p className="pad muted">JAGA did not check this message ({e.state.toLowerCase().replace('_', ' ')}), so no copy was kept.</p>}
+      {e.masked === null && <p className="pad muted">{t('JAGA did not check this message ({state}), so no copy was kept.', { state: e.state.toLowerCase().replace('_', ' ') })}</p>}
     </>
   )
 }
@@ -115,11 +115,11 @@ export function EventView({ id }: { id: number }) {
 export function SampleView({ text }: { text: string }) {
   let a: AnalysisResult | null = null
   try { a = api.analyse(text) } catch { a = null }
-  if (!a) return <Header back title="Recorded demo" />
+  if (!a) return <Header back title={t('Recorded demo')} />
   return (
     <>
-      <Header back title="Recorded demo" />
-      <p className="pad muted">A fictional SMS, analysed now on this phone. Nothing is stored and no alert is posted.</p>
+      <Header back title={t('Recorded demo')} />
+      <p className="pad muted">{t('A fictional SMS, analysed now on this phone. Nothing is stored and no alert is posted.')}</p>
       <AlertBody category={a.category} rules={a.rules} masked={a.masked} evidence={a.evidence} signals={a.signals} simulated />
     </>
   )

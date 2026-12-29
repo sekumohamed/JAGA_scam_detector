@@ -25,15 +25,15 @@ export function Check({ shared }: { shared?: boolean }) {
 
   useEffect(() => {
     if (!shared) { area.current?.focus(); return }
-    takeShared().then((t) => {
-      if (t && t.trim().startsWith(PREFIX)) setNote(importHandoff(t))
-      else if (t && t.trim()) run(t, 'share')
-      else setNote('The shared message did not arrive. Copy it in your messaging app and paste it here instead.')
+    takeShared().then((got) => {
+      if (got && got.trim().startsWith(PREFIX)) setNote(importHandoff(got))
+      else if (got && got.trim()) run(got, 'share')
+      else setNote(t('The shared message did not arrive. Copy it in your messaging app and paste it here instead.'))
     })
   }, [shared]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const fromClipboard = async () => {
-    try { setText((await navigator.clipboard.readText()).slice(0, MAX)) } catch { setNote('This browser did not allow reading the clipboard. Long-press the box and choose Paste.') }
+    try { setText((await navigator.clipboard.readText()).slice(0, MAX)) } catch { setNote(t('This browser did not allow reading the clipboard. Long-press the box and choose Paste.')) }
   }
 
   return (
@@ -44,8 +44,8 @@ export function Check({ shared }: { shared?: boolean }) {
         <p className="muted">{t('Copy the whole message from WhatsApp, SMS or email and paste it below. Or, on Android, use Share → JAGA from your messaging app.')}</p>
         <textarea id="msg" ref={area} className="paste" rows={7} maxLength={MAX} value={text}
           onChange={(e) => { setText(e.target.value); setNote(null) }}
-          placeholder="e.g. Your account has been suspended. Verify now at …" aria-describedby="msg-help" />
-        <p id="msg-help" className="fine">{[...text].length} / {MAX} characters. Checked on this device. JAGA keeps the text with one-time codes, card and account numbers hidden.</p>
+          placeholder={t('e.g. Your account has been suspended. Verify now at …')} aria-describedby="msg-help" />
+        <p id="msg-help" className="fine">{t('{n} / {max} characters. Checked on this device. JAGA keeps the text with one-time codes, card and account numbers hidden.', { n: [...text].length, max: MAX })}</p>
         {note && <p className="note warn" role="alert">{note}</p>}
         <div className="row-gap">
           <button className="btn btn-primary" onClick={() => run(text, 'paste')} disabled={!text.trim()}>{t('Check message')}</button>

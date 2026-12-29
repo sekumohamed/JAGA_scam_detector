@@ -15,7 +15,7 @@ export function HistoryCard({ s, refresh, say }: { s: Status; refresh: () => voi
   const apply = (d: number) => {
     const r = api.setOption('historyDays', String(d))
     setAsk(null)
-    if (r?.ok) say(r.deleted ? `${r.deleted} older message${r.deleted === 1 ? '' : 's'} deleted.` : `History is now kept for ${LABEL[d].toLowerCase()}.`)
+    if (r?.ok) say(r.deleted ? t(r.deleted === 1 ? '{n} older message deleted.' : '{n} older messages deleted.', { n: r.deleted }) : t('History is now kept for {age}.', { age: t(LABEL[d]).toLowerCase() }))
     refresh()
   }
   const pick = (d: number) => {
@@ -26,21 +26,21 @@ export function HistoryCard({ s, refresh, say }: { s: Status; refresh: () => voi
   return (
     <Card>
       <h3>{t('Keep history for')}</h3>
-      <p className="muted">Messages older than this are deleted automatically on this device. Drill sessions are kept.</p>
-      <div className="row" role="radiogroup" aria-label="Keep history for">
+      <p className="muted">{t('Messages older than this are deleted automatically on this device. Drill sessions are kept.')}</p>
+      <div className="row" role="radiogroup" aria-label={t('Keep history for')}>
         {CHOICES.map((d) => (
           <label key={d} className="check">
             <input type="radio" name="historyDays" checked={days === d} onChange={() => pick(d)} />
-            <span>{LABEL[d]}{d === 90 ? ' (default)' : ''}</span>
+            <span>{t(LABEL[d])}{d === 90 ? ' ' + t('(default)') : ''}</span>
           </label>
         ))}
       </div>
       {ask !== null && (
         <>
-          <p className="warn" role="alert">Messages older than {LABEL[ask].toLowerCase()} will be deleted now. This cannot be undone.</p>
+          <p className="warn" role="alert">{t('Messages older than {age} will be deleted now. This cannot be undone.', { age: t(LABEL[ask]).toLowerCase() })}</p>
           <div className="row">
-            <button className="btn btn-danger" onClick={() => apply(ask)}>Delete older and keep {LABEL[ask].toLowerCase()}</button>
-            <button className="btn btn-ghost" onClick={() => setAsk(null)}>Cancel</button>
+            <button className="btn btn-danger" onClick={() => apply(ask)}>{t('Delete older and keep {age}', { age: t(LABEL[ask]).toLowerCase() })}</button>
+            <button className="btn btn-ghost" onClick={() => setAsk(null)}>{t('Cancel')}</button>
           </div>
         </>
       )}
@@ -54,10 +54,10 @@ export function ThreadBufferCard({ s, refresh }: { s: Status; refresh: () => voi
   return (
     <Card>
       <h3>{t('Read messages in a row')}</h3>
-      <p className="muted">Some scams arrive in several short messages. When this is on, a message from an unknown number is also read together with the messages it sent in the 30 minutes before, and the result shows anything they add. The grouping is approximate: numbers can be faked or change, and saved contacts are never grouped. Nothing new is kept.</p>
+      <p className="muted">{t('Some scams arrive in several short messages. When this is on, a message from an unknown number is also read together with the messages it sent in the 30 minutes before, and the result shows anything they add. The grouping is approximate: numbers can be faked or change, and saved contacts are never grouped. Nothing new is kept.')}</p>
       <label className="check">
         <input type="checkbox" checked={s.options.threadBuffer} onChange={(e) => { api.setOption('threadBuffer', String(e.target.checked)); refresh() }} />
-        <span>Read messages in a row (off by default)</span>
+        <span>{t('Read messages in a row (off by default)')}</span>
       </label>
     </Card>
   )

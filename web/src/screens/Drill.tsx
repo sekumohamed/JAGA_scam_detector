@@ -5,6 +5,7 @@ import type { AnalysisResult, DrillChoice, DrillLine, DrillScenario, Lang } from
 import { Card, CategoryChip, fmtTime, go, Header, Highlighted, LangToggle, usePoll } from '../ui'
 import { EventList } from './History'
 import { TransferChecklist } from './Transfer'
+import { t } from '../i18n'
 
 // ---------------- coach: only what the real analyser returned (REQ-DRL-03) ----------------
 
@@ -45,7 +46,7 @@ function CoachPanel({ coach, lang }: { coach: Coach; lang: Lang }) {
   const { a } = coach
   return (
     <div className="coach">
-      <div className="row-between"><span className="coach-k">JAGA coach</span><CategoryChip small category={a.category} /></div>
+      <div className="row-between"><span className="coach-k">{t('JAGA coach')}</span><CategoryChip small category={a.category} /></div>
       <Highlighted text={a.masked} evidence={a.evidence} signals={a.signals} />
       {a.rules.map(r => <p key={r.id} className="coach-rule">• {r.reason}</p>)}
       <div className="chips">
@@ -54,8 +55,8 @@ function CoachPanel({ coach, lang }: { coach: Coach; lang: Lang }) {
       </div>
       {coach.gaps.map(g => (
         <p key={g.tactic} className={`gap gap-${g.kind}`}>
-          {g.kind === 'language' ? 'Language Gap' : 'Not caught by the rules yet'}: {tacticLabel(g.tactic, lang)}
-          {g.kind === 'language' ? ' is caught in the other language but not in this one.' : '. JAGA misses this tactic on this line.'}
+          {t(g.kind === 'language' ? 'Language Gap' : 'Not caught by the rules yet')}: {tacticLabel(g.tactic, lang)}
+          {g.kind === 'language' ? ' ' + t('is caught in the other language but not in this one.') : '. ' + t('JAGA misses this tactic on this line.')}
         </p>
       ))}
     </div>
@@ -85,17 +86,17 @@ function SpotLine({ coach, lang, onDone }: { coach: Coach; lang: Lang; onDone: (
     for (let i = 0; i < cps.length; i++) if (!/\s/u.test(cps[i]) && (i === 0 || /\s/u.test(cps[i - 1])) && hit(i)) jagaWords++
     return (
       <>
-        <p className="spot-result">You and JAGA both picked {both} word{both === 1 ? '' : 's'}. JAGA marked {jagaWords}; you picked {mine.length}.
-          {mine.length - both > 0 && ` ${mine.length - both} of your picks are not in JAGA's rules — your instinct may still be right.`}</p>
+        <p className="spot-result">{t('You and JAGA both picked {both} word(s). JAGA marked {jaga}; you picked {mine}.', { both, jaga: jagaWords, mine: mine.length })}
+          {mine.length - both > 0 && ' ' + t('{n} of your picks are not in JAGA\'s rules — your instinct may still be right.', { n: mine.length - both })}</p>
         <CoachPanel coach={coach} lang={lang} />
       </>
     )
   }
   return (
     <div className="coach">
-      <p className="coach-k">Tap the words that feel like a tactic, then check.</p>
+      <p className="coach-k">{t('Tap the words that feel like a tactic, then check.')}</p>
       <Highlighted text={a.masked} evidence={[]} picked={picked} onPick={s => { const n = new Set(picked); if (n.has(s)) n.delete(s); else n.add(s); setPicked(n) }} />
-      <button className="btn btn-small" onClick={() => { setChecked(true); onDone() }}>Check with JAGA</button>
+      <button className="btn btn-small" onClick={() => { setChecked(true); onDone() }}>{t('Check with JAGA')}</button>
     </div>
   )
 }
@@ -165,9 +166,9 @@ export function DrillPlay({ scenarioId, initialLang, gentle, spot }: { scenarioI
     <>
       <header className="top drill-top">
         <span className="brand-sm">{sc.title[lang]}</span>
-        <button className="btn btn-stop" onClick={stop} disabled={ended}>Stop</button>
+        <button className="btn btn-stop" onClick={stop} disabled={ended}>{t('Stop')}</button>
       </header>
-      <p className="sim-label">SIMULATION · fictional names, numbers and links · practice only</p>
+      <p className="sim-label">{t('SIMULATION · fictional names, numbers and links · practice only')}</p>
       <div className="pad"><LangToggle lang={lang} onChange={setLang} /></div>
 
       {stopped ? <Stopped lang={lang} /> : ended ? (
@@ -188,19 +189,19 @@ export function DrillPlay({ scenarioId, initialLang, gentle, spot }: { scenarioI
               )
             })}
           </div>
-          {gentle && <p className="gentle-note">Take your time. Nothing here is real, and you can stop whenever you like.</p>}
+          {gentle && <p className="gentle-note">{t('Take your time. Nothing here is real, and you can stop whenever you like.')}</p>}
           <div className="choices">
-            <p className="coach-k">What do you do?</p>
+            <p className="coach-k">{t('What do you do?')}</p>
             {(n.choices ?? []).map(c => (
               <button key={c.id} className="btn choice" onClick={() => choose(c)}>
-                {gentle && c.intent === 'verify' && <span className="safe-hint" title="Safe move">🛡 </span>}{c.label[lang]}
+                {gentle && c.intent === 'verify' && <span className="safe-hint" title={t('Safe move')}>🛡 </span>}{c.label[lang]}
               </button>
             ))}
             <details className="free">
-              <summary>Or type your own reply</summary>
-              <p className="fine">Do not type real names, numbers or codes. JAGA masks anything that looks real before saving.</p>
+              <summary>{t('Or type your own reply')}</summary>
+              <p className="fine">{t('Do not type real names, numbers or codes. JAGA masks anything that looks real before saving.')}</p>
               <textarea value={reply} maxLength={300} onChange={e => setReply(e.target.value)} rows={2} />
-              <button className="btn btn-small" onClick={sendReply}>Send reply</button>
+              <button className="btn btn-small" onClick={sendReply}>{t('Send reply')}</button>
               {replyNote && <p className="warn">{replyNote}</p>}
             </details>
           </div>
@@ -217,7 +218,7 @@ function Stopped({ lang }: { lang: Lang }) {
       <p>{lang === 'ms'
         ? 'Taktik penipuan dibina untuk menimbulkan tekanan. Jika ini mengingatkan anda kepada sesuatu yang pernah berlaku, berbual dengan orang yang anda percaya boleh membantu.'
         : 'Scam scripts are built to feel stressful. If this reminded you of something that happened, talking to someone you trust can help.'}</p>
-      <button className="btn" onClick={() => go('drill')}>Back to drills</button>
+      <button className="btn" onClick={() => go('drill')}>{t('Back to drills')}</button>
     </Card>
   )
 }
@@ -235,12 +236,12 @@ function Debrief({ sc, lang, steps, checks, outcomeText, outcome }: {
   return (
     <>
       <section className={`debrief-head out-${outcome}`}>
-        <p className="tag">[ DEBRIEF ]</p>
+        <p className="tag">{t('[ DEBRIEF ]')}</p>
         <p>{outcomeText}</p>
       </section>
 
       <Card>
-        <h3>Tactics, in order</h3>
+        <h3>{t('Tactics, in order')}</h3>
         <ol className="timeline">
           {lines.map(l => {
             const c = coachFor(l, lang)
@@ -256,26 +257,26 @@ function Debrief({ sc, lang, steps, checks, outcomeText, outcome }: {
             )
           })}
         </ol>
-        <p className="fine">Solid and dashed tags come from JAGA's analyser on that line. "Missed" and "Language Gap" mark tactics the script used that the rules did not catch.</p>
+        <p className="fine">{t('Solid and dashed tags come from JAGA\'s analyser on that line. "Missed" and "Language Gap" mark tactics the script used that the rules did not catch.')}</p>
       </Card>
 
       <Card>
-        <h3>Checks you made</h3>
+        <h3>{t('Checks you made')}</h3>
         <ul className="checks">
           {taken.map(c => <li key={c} className="ck-yes">✓ {DRILL.checks[c][lang]}</li>)}
           {missed.map(c => <li key={c} className="ck-no">○ {DRILL.checks[c][lang]}</li>)}
         </ul>
         <p className="fine">{taken.length > 0
-          ? 'What you did well is listed with a tick. The circles are habits worth practising next time — not marks against you.'
-          : 'Finishing a drill is practice that counts. The circles are habits worth trying next time.'}</p>
+          ? t('What you did well is listed with a tick. The circles are habits worth practising next time — not marks against you.')
+          : t('Finishing a drill is practice that counts. The circles are habits worth trying next time.')}</p>
       </Card>
 
-      <Card><h3>Before you transfer</h3><TransferChecklist lang={lang} compact /></Card>
+      <Card><h3>{t('Before you transfer')}</h3><TransferChecklist lang={lang} compact /></Card>
 
       <div className="pad col">
         <button className="btn btn-primary" onClick={() => { location.hash = `#/drill/play/${sc.id}/${other}/${Date.now()}` }}>Play again in {other === 'ms' ? 'Bahasa Melayu' : 'English'}</button>
-        <button className="btn" onClick={() => { location.hash = `#/drill/play/${sc.id}/${lang}/${Date.now()}` }}>Try different choices</button>
-        <button className="btn btn-ghost" onClick={() => go('drill')}>Back to drills</button>
+        <button className="btn" onClick={() => { location.hash = `#/drill/play/${sc.id}/${lang}/${Date.now()}` }}>{t('Try different choices')}</button>
+        <button className="btn btn-ghost" onClick={() => go('drill')}>{t('Back to drills')}</button>
       </div>
     </>
   )
@@ -300,47 +301,47 @@ export function DrillHome({ lang, setLang, gentle, setGentle, spot, setSpot }: {
   }
   return (
     <>
-      <Header title="Scam Drill" />
+      <Header title={t('Scam Drill')} />
       <section className="hero hero-drill">
-        <p className="tag">[ PRACTICE · SIMULATION ]</p>
-        <h2 className="hero-title">Practise <span>spotting</span> the tactics.</h2>
-        <p className="muted">The drill helps you practise recognising common tactics. Every message is fictional, and the coach shows what JAGA's analyser finds on each line, including what it misses.</p>
+        <p className="tag">{t('[ PRACTICE · SIMULATION ]')}</p>
+        <h2 className="hero-title">{t('Practise')} <span>{t('spotting')}</span> {t('the tactics.')}</h2>
+        <p className="muted">{t('The drill helps you practise recognising common tactics. Every message is fictional, and the coach shows what JAGA\'s analyser finds on each line, including what it misses.')}</p>
       </section>
       <div className="pad"><LangToggle lang={lang} onChange={l => { setLang(l); try { api.setLanguage(l) } catch { /* dev */ } }} /></div>
       <div className="pad toggles">
-        <label className="check"><input type="checkbox" checked={gentle} onChange={e => setGentle(e.target.checked)} /><span>Gentle mode: softer look, safe moves marked, reminders that you can stop</span></label>
-        <label className="check"><input type="checkbox" checked={spot} onChange={e => setSpot(e.target.checked)} /><span>Spot-the-tactic: tap suspicious words before the coach shows its answer</span></label>
+        <label className="check"><input type="checkbox" checked={gentle} onChange={e => setGentle(e.target.checked)} /><span>{t('Gentle mode: softer look, safe moves marked, reminders that you can stop')}</span></label>
+        <label className="check"><input type="checkbox" checked={spot} onChange={e => setSpot(e.target.checked)} /><span>{t('Spot-the-tactic: tap suspicious words before the coach shows its answer')}</span></label>
       </div>
       {limitNote && <p className="pad warn">{limitNote}</p>}
       {DRILL.scenarios.map(s => (
         <Card key={s.id} className="scenario" onClick={() => start(s.id)}>
           <h3>{s.title[lang]}</h3>
           <p className="muted">{s.summary[lang]}</p>
-          <span className="link">Start ›</span>
+          <span className="link">{t('Start ›')}</span>
         </Card>
       ))}
-      <p className="fine pad">Drill text: draft, not yet reviewed by fluent speakers or a fraud adviser. Every name, bank, number and link in it is made up.</p>
+      <p className="fine pad">{t('Drill text: draft, not yet reviewed by fluent speakers or a fraud adviser. Every name, bank, number and link in it is made up.')}</p>
 
-      <div className="section-head"><h3>Live SMS demo</h3></div>
+      <div className="section-head"><h3>{t('Live SMS demo')}</h3></div>
       <Card>
-        <p className="muted">For a presenter: switch Demo mode on, then send a fictional SMS from a second phone. It goes through the real notification path and alert, and is kept here, out of your history.</p>
+        <p className="muted">{t('For a presenter: switch Demo mode on, then send a fictional SMS from a second phone. It goes through the real notification path and alert, and is kept here, out of your history.')}</p>
         <label className="check">
           <input type="checkbox" checked={!!status?.demoMode} onChange={e => { api.setDemoMode(e.target.checked); refresh() }} />
-          <span>Demo mode {status?.demoMode ? 'on' : 'off'}</span>
+          <span>{t('Demo mode')} {t(status?.demoMode ? 'on' : 'off')}</span>
         </label>
-        <button className="btn btn-ghost" onClick={() => go('sample')}>Recorded fallback: replay the demo SMS</button>
-        <p className="fine">Fallback message: "{SAMPLE_SMS}"</p>
+        <button className="btn btn-ghost" onClick={() => go('sample')}>{t('Recorded fallback: replay the demo SMS')}</button>
+        <p className="fine">{t('Fallback message: "{text}"', { text: SAMPLE_SMS })}</p>
       </Card>
-      <EventList rows={demoEvents ?? []} empty="No demo messages yet." />
+      <EventList rows={demoEvents ?? []} empty={t('No demo messages yet.')} />
 
       {sessions && sessions.length > 0 && (
         <>
-          <div className="section-head"><h3>Your past drills</h3></div>
+          <div className="section-head"><h3>{t('Your past drills')}</h3></div>
           <Card>
             <ul className="plain">
               {sessions.map(s => <li key={s.id}>{fmtTime(s.started)} · {titles[s.scenario]?.[s.lang as Lang] ?? s.scenario} · {s.outcome ?? 'unfinished'}</li>)}
             </ul>
-            <p className="fine">Kept on this phone in a separate drill store, apart from your message history.</p>
+            <p className="fine">{t('Kept on this phone in a separate drill store, apart from your message history.')}</p>
           </Card>
         </>
       )}

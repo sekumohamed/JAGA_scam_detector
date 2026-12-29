@@ -15,7 +15,7 @@ import { AskJaga } from './screens/Ask'
 import type { Lang } from './types'
 import { BottomNav, Shield, useRoute } from './ui'
 import { api } from './bridge'
-import { setScreenLang } from './i18n'
+import { screenLang, setScreenLang } from './i18n'
 
 // TBD-11: the screen language is read once at start; changing it in Settings reloads the page.
 try { setScreenLang(api.status().options?.screenLang) } catch { /* bridge missing: English */ }
@@ -24,8 +24,8 @@ function initialLang(): Lang {
   try {
     const raw = window.JagaNative?.status()
     const l = raw ? JSON.parse(raw).uiLang : 'en'
-    return l === 'ms' ? 'ms' : 'en'
-  } catch { return 'en' }
+    return l === 'ms' || screenLang() === 'ms' ? 'ms' : 'en'   // drills start in the screen language; the drill can still switch
+  } catch { return screenLang() }
 }
 
 export function App() {

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { platform } from './bridge'
-import { t } from './i18n'
+import { t, t as tr } from './i18n'
 import type { Category, Lang, Span } from './types'
 
 // ---------------- routing (hash based, so Android back works through WebView history) ----------------
@@ -104,7 +104,7 @@ const TAGS: Record<string, string> = {
 const TAG_RE = /\[(?:URL|PHONE|ACCOUNT|CARD|OTP|EMAIL|NUMBER)\]/g
 
 export function Tag({ t }: { t: string }) {
-  return <span className="jtag" role="img" aria-label={`${TAGS[t]} hidden by JAGA`} title="Hidden by JAGA">{TAGS[t]}</span>
+  return <span className="jtag" role="img" aria-label={`${TAGS[t]} hidden by JAGA`} title={tr('Hidden by JAGA')}>{TAGS[t]}</span>
 }
 
 function withTags(s: string, key: number): ReactNode {
@@ -140,8 +140,8 @@ export function Header({ title, back }: { title?: string; back?: boolean }) {
   return (
     <header className="top">
       {back
-        ? <button className="icon-btn" aria-label="Back" onClick={() => history.length > 1 ? history.back() : go('')}>‹</button>
-        : <span className="brand"><Shield /><span>JAGA</span></span>}
+        ? <button className="icon-btn" aria-label={t('Back')} onClick={() => history.length > 1 ? history.back() : go('')}>‹</button>
+        : <span className="brand"><Shield /><span>{t('JAGA')}</span></span>}
       {title && <h1 className="top-title">{title}</h1>}
     </header>
   )
@@ -158,7 +158,7 @@ const NAV: { path: string; label: string; icon: string; web?: boolean; android?:
 
 export function BottomNav({ current }: { current: string }) {
   return (
-    <nav className="bottom" aria-label="Main">
+    <nav className="bottom" aria-label={t('Main')}>
       {NAV.filter(n => platform === 'web' ? !n.android : !n.web).map(n => (
         <a key={n.path} href={'#/' + n.path} className={current === n.path ? 'on' : ''} aria-current={current === n.path ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={n.icon} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" /></svg>
@@ -171,7 +171,7 @@ export function BottomNav({ current }: { current: string }) {
 
 export function LangToggle({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => void }) {
   return (
-    <div className="seg" role="group" aria-label="Language">
+    <div className="seg" role="group" aria-label={t('Language')}>
       {(['en', 'ms'] as Lang[]).map(l => (
         <button key={l} className={lang === l ? 'on' : ''} onClick={() => onChange(l)} aria-pressed={lang === l}>
           {l === 'en' ? 'English' : 'Bahasa Melayu'}

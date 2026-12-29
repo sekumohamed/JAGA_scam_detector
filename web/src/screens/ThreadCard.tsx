@@ -2,6 +2,7 @@ import { api } from '../bridge'
 import { higher, newRules, THREAD_WINDOW, threadOf, type ThreadItem } from '../thread'
 import type { EventDetail } from '../types'
 import { CategoryChip, Card } from '../ui'
+import { t } from '../i18n'
 
 /** CAP-12: shown only when the thread buffer is turned on in Settings. */
 export function ThreadCard({ e }: { e: EventDetail }) {
@@ -20,15 +21,15 @@ export function ThreadCard({ e }: { e: EventDetail }) {
   const worse = higher(together.category, e.category)
   return (
     <Card>
-      <h3>Read with the {group.length} message{group.length === 1 ? '' : 's'} before it</h3>
-      <p className="fine">Approximate: grouped by the same unknown number in this app within 30 minutes. Numbers can be faked or change, and saved contacts are never grouped.</p>
+      <h3>{t(group.length === 1 ? 'Read with the {n} message before it' : 'Read with the {n} messages before it', { n: group.length })}</h3>
+      <p className="fine">{t('Approximate: grouped by the same unknown number in this app within 30 minutes. Numbers can be faked or change, and saved contacts are never grouped.')}</p>
       {worse || added.length > 0 ? (
         <>
-          <p>Together they look like <CategoryChip category={together.category} small />.</p>
+          <p>{t('Together they look like')} <CategoryChip category={together.category} small />.</p>
           {added.length > 0 && <ul className="bullets">{added.map((r) => <li key={r.id}>{r.reason}</li>)}</ul>}
-          <p className="fine">This note does not change the result for this message.</p>
+          <p className="fine">{t('This note does not change the result for this message.')}</p>
         </>
-      ) : <p className="muted">Read together, they show no extra warning signs.</p>}
+      ) : <p className="muted">{t('Read together, they show no extra warning signs.')}</p>}
     </Card>
   )
 }
