@@ -76,6 +76,15 @@ The app asks for notification access only for the messaging apps you pick.
 
 This is a hackathon prototype. All test and drill messages are made up: names are fictional, links use
 the reserved `.invalid` domain and phone numbers are dummies. The rules cover English, Malay,
-Manglish and some Tamil and Chinese; `docs/LANGUAGE_SUPPORT.md` says how well each is covered. The
-small classifier from Phase 4 is trained on generated data only and stays off in the live checks until it
-is trained and tested on real messages; results today come from the rules alone.
+Manglish and some Tamil and Chinese; `docs/LANGUAGE_SUPPORT.md` says how well each is covered. JAGA
+claims English and Bahasa Melayu for this prototype; Chinese and Tamil are experimental and not claimed.
+
+**AI second opinion (English beta).** A small on-device classifier (`rules/model`, 384 KB) adds a
+calibrated possible range to English messages. It can only raise the rules' result, never lower it, and
+people can turn it off in Settings. It was trained on masked public SMS datasets (CC BY 4.0, credited in
+`data/EXTERNAL_CREDITS.md` and on the app's Privacy screen) plus fictional genuine notices
+(`analysis/make_notices.py`), calibrated and tested on held-back data, and checked on a frozen fictional
+Malaysian-style set (`data/synthetic/beta_heldout.jsonl`). It has not been tested on human-written
+Malaysian messages, so no language is called Supported. Rebuild it with
+`python -I -X utf8 analysis/train_classifier.py --external-beta --notice-weight=5` after
+`analysis/prepare_external.py` (the public data itself is not in this repository).

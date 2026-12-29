@@ -57,4 +57,5 @@ export default defineConfig({
     target: 'es2022',                   // top-level await in bridge.ts
   },
   server: { fs: { allow: ['..'] } },
+  assetsInclude: ['**/*.bin'],          // the English beta model weights (rules/model), imported with ?inline
 })

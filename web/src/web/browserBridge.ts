@@ -111,7 +111,7 @@ export async function browserBridge(): Promise<Native> {
         rulesStatus: (spec as { status?: string }).status ?? '', internetPermission: true, apps: [],
         lastConnect: null, lastDisconnect: null, lastEvent: events[0]?.receiveTime ?? null, pending: 0, held: 0,
         states: {}, counters, uiLang: settings.uiLang === 'ms' ? 'ms' : 'en',
-        options: { threadBuffer: settings.threadBuffer === true, historyDays: historyDays(), screenLang: settings.screenLang === 'ms' ? 'ms' : 'en' },
+        options: { threadBuffer: settings.threadBuffer === true, historyDays: historyDays(), screenLang: settings.screenLang === 'ms' ? 'ms' : 'en', secondOpinion: settings.secondOpinion !== false },
         installed: matchMedia('(display-mode: standalone)').matches, offlineReady: !!navigator.serviceWorker?.controller,
       })
     },
@@ -133,6 +133,7 @@ export async function browserBridge(): Promise<Native> {
       }
       if (key === 'screenLang') { settings = { ...settings, screenLang: value === 'ms' ? 'ms' : 'en' }; save('settings', settings); return ok() }
       if (key === 'threadBuffer') { settings = { ...settings, threadBuffer: value === 'true' }; save('settings', settings); return ok() }
+      if (key === 'secondOpinion') { settings = { ...settings, secondOpinion: value !== 'false' }; save('settings', settings); return ok() }
       return err('unknown_option')
     },
     setDemoMode: (on: boolean) => { settings = { ...settings, demoMode: on }; save('settings', settings); return ok() },

@@ -7,7 +7,7 @@
 import { CATEGORIES, type Category } from './analyzer'
 import { isWord } from './text'
 
-export interface ModelMeta { classes: string[]; ngrams: number[]; buckets: number; sha256: string }
+export interface ModelMeta { classes: string[]; ngrams: number[]; buckets: number; sha256: string; weights?: string }
 
 const FNV_OFFSET = 0x811c9dc5
 const FNV_PRIME = 0x01000193

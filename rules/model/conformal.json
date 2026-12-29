@@ -1,0 +1,21 @@
+{
+  "artifact": "jaga-conformal",
+  "model": "jaga-clf:f1e7da4a42b7",
+  "alpha": 0.1,
+  "alpha_high": 0.1,
+  "min_cell": 30,
+  "classes": [
+    "INSUFFICIENT",
+    "ELEVATED",
+    "HIGH"
+  ],
+  "cells": {
+    "en|full": {
+      "n": 2906,
+      "n_high": 2251,
+      "qhat": 0.7168659888309442,
+      "lambda_high": 0.25768181647189925
+    }
+  },
+  "status": "ENGLISH BETA: calibrated on the public-data calibration split, English cell only."
+}

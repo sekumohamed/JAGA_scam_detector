@@ -1,0 +1,32 @@
+{
+  "artifact": "jaga-hashed-classifier",
+  "version": "0.1.0",
+  "status": "ENGLISH BETA. Trained and calibrated on public SMS datasets (UCI, Mendeley, Zenodo, IMC 2025; CC BY 4.0), mostly UK, US and Indian messages, not Malaysian. Tested on a held-back part of the same data only. Not tested on human-written Malaysian messages (TBD-17): never \"Supported\".",
+  "trained_on": "data/external (public, CC BY 4.0) English beta train split + data/synthetic/beta_train_notices.jsonl (fictional genuine notices)",
+  "classes": [
+    "INSUFFICIENT",
+    "ELEVATED",
+    "HIGH"
+  ],
+  "ngrams": [
+    2,
+    3,
+    4
+  ],
+  "buckets": 32768,
+  "input": "normalised masked text",
+  "level": "beta",
+  "languages": [
+    "en"
+  ],
+  "split_salt": "jaga-external-beta-v1",
+  "split_share": {
+    "train": 0.7,
+    "dev": 0.1,
+    "calibration": 0.1,
+    "test": 0.1
+  },
+  "notice_weight": 5.0,
+  "weights": "jaga-clf.bin",
+  "sha256": "f1e7da4a42b7662dfe623fdb5235fb351b557ac3d8d5a612f417151193a3e0e0"
+}

@@ -135,6 +135,17 @@ function WebReceipt({ r, id, since }: { r: Receipt; id?: number; since: number |
           ? 'None. Nothing has been saved or shared from this browser.'
           : <>{r.exports.length} case report{r.exports.length === 1 ? '' : 's'} saved as a file on this device, last on {fmtTime(Math.max(...(r.exports as { at: number }[]).map((x) => x.at)))}. Each holds the message with codes, card and account numbers hidden and names taken out. Saving a file sends nothing; where it goes after that is up to you.</>}</span></div>
       </section>
+      <Card>
+        <h3>AI second opinion and data credits</h3>
+        <p className="fine">The English beta AI second opinion is a small model inside this app ({'<'}400 KB). It runs on this device and sends nothing anywhere. It was trained on masked public SMS datasets, used under the Creative Commons Attribution 4.0 licence (CC BY 4.0), plus fictional notices written for JAGA:</p>
+        <ul className="bullets fine">
+          <li>SMS Spam Collection: T. A. Almeida and J. M. G. Hidalgo, UCI Machine Learning Repository, doi 10.24432/C5CC84.</li>
+          <li>SMS Phishing Dataset: S. Mishra and D. Soni, Mendeley Data, doi 10.17632/f45bkkt8pr.1.</li>
+          <li>Dataset for smishing message classification: A. Liutkevičius, A. Janavičiūtė and N. Morkevičius, Zenodo, doi 10.5281/zenodo.25485809.</li>
+          <li>Smishing dataset of "Fishing for Smishing": S. Agarwal, A. Papasavva, G. Suarez-Tangil and M. Vasek, ACM IMC 2025.</li>
+        </ul>
+        <p className="fine">JAGA changed them: phone numbers, links, codes and personal names masked, duplicates removed, labels mapped to JAGA's risk levels. Licence: https://creativecommons.org/licenses/by/4.0/</p>
+      </Card>
       <Card><p className="fine">This receipt describes engineering safeguards, not a legal conclusion. A Malaysian legal review is still pending (REQ-PRV-01).</p></Card>
     </>
   )

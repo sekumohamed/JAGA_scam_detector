@@ -32,7 +32,7 @@ export interface Status {
   counters: Record<string, number>
   uiLang: Lang
   /** TBD-13 history expiry in days (0 = until deleted) and CAP-12 thread buffer; absent in older phone builds */
-  options?: { threadBuffer: boolean; historyDays: number; screenLang?: 'en' | 'ms' }
+  options?: { threadBuffer: boolean; historyDays: number; screenLang?: 'en' | 'ms'; secondOpinion?: boolean }
 }
 
 export interface EventRow {

@@ -311,6 +311,8 @@ class JagaStore private constructor(context: Context) :
     /** Days a message is kept; 0 means until the user deletes it. Default 90 (TBD-13, 28 Dec 2026). */
     fun historyDays(): Int = setting(K_HISTORY_DAYS)?.toIntOrNull()?.takeIf { it in HISTORY_CHOICES } ?: DEFAULT_HISTORY_DAYS
     fun threadBuffer() = setting(K_THREAD_BUFFER) == "1"
+    /** English beta AI second opinion: on unless the person turned it off (owner, 29 Dec 2026). */
+    fun secondOpinion() = setting(K_SECOND_OPINION) != "0"
 
     /** Deletes messages (and their duplicate-check hashes) older than the chosen period. Returns how many messages. */
     fun expireOld(now: Long = System.currentTimeMillis()): Int {
@@ -430,6 +432,7 @@ class JagaStore private constructor(context: Context) :
         const val K_HISTORY_DAYS = "history_days"
         const val K_THREAD_BUFFER = "thread_buffer"
         const val K_SCREEN_LANG = "screen_lang"
+        const val K_SECOND_OPINION = "second_opinion"
         const val DEFAULT_HISTORY_DAYS = 90
         val HISTORY_CHOICES = setOf(0, 30, 90, 365)
 

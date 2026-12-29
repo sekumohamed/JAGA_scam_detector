@@ -18,14 +18,20 @@ class ModelParityTest {
     private val spec = Spec.parse(File(root, "rules/spec/jaga-rules.json").readText())
     private val analyzer = Analyzer(spec)
     private val langId = LangId(File(root, "rules/spec/langid.json").readText())
-    private val fixture = File(root, "analysis/fixtures/model")
-    private val clf = HashedClassifier(File(fixture, "fixture.json").readText(), File(fixture, "fixture.bin").readBytes())
-    private val conformal = Conformal(File(fixture, "conformal.json").readText())
 
     private fun lines(name: String) = File(root, "rules/golden/$name").readLines().filter { it.isNotBlank() }.map(::JSONObject)
 
-    @Test fun kotlinMatchesPythonModelLayer() {
-        val expected = lines("expected_model.jsonl").associateBy { it.getString("id") }
+    @Test fun kotlinMatchesPythonModelLayer() = check("analysis/fixtures/model", "fixture.json", "expected_model.jsonl")
+
+    /** The shipped English beta model (rules/model, 29 Dec 2026). */
+    @Test fun kotlinMatchesPythonEnglishBeta() = check("rules/model", "jaga-clf.json", "expected_beta.jsonl")
+
+    private fun check(dir: String, metaName: String, expectedName: String) {
+        val d = File(root, dir)
+        val metaText = File(d, metaName).readText()
+        val clf = HashedClassifier(metaText, File(d, JSONObject(metaText).getString("weights")).readBytes())
+        val conformal = Conformal(File(d, "conformal.json").readText())
+        val expected = lines(expectedName).associateBy { it.getString("id") }
         val cases = lines("cases.jsonl")
         assertTrue(cases.size >= 90)
         val bad = ArrayList<String>()

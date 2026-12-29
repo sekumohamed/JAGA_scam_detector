@@ -85,7 +85,7 @@ export function Setup() {
       <ScreenLangCard s={s} />
       <HistoryCard s={s} refresh={refresh} say={say} />
       <ThreadBufferCard s={s} refresh={refresh} />
-      <SecondOpinionSetting />
+      {s.options && <SecondOpinionSetting on={s.options.secondOpinion !== false} onChange={(on) => { api.setOption('secondOpinion', String(on)); refresh() }} />}
       {wipeCard('This deletes your history, drill sessions, settings and the request log stored by JAGA in this browser.')}
       <Toast text={toast} />
     </>
@@ -178,7 +178,7 @@ export function Setup() {
       <ScreenLangCard s={s} />
       <HistoryCard s={s} refresh={refresh} say={say} />
       <ThreadBufferCard s={s} refresh={refresh} />
-      <SecondOpinionSetting />
+      {s.options && <SecondOpinionSetting on={s.options.secondOpinion !== false} onChange={(on) => { api.setOption('secondOpinion', String(on)); refresh() }} />}
 
       {wipeCard("This turns protection off and deletes the app list, history, drill sessions, counters and this phone's JAGA key.")}
       <Toast text={toast} />

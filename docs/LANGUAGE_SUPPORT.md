@@ -22,4 +22,8 @@ What the app says for each tier:
 - **Experimental**: "Experimental for this language: tested on N messages, may miss scams or raise false alarms."
 - **Unsupported**: "Not tested for this language yet. Warning-sign rules still run; the result may be less reliable."
 
+JAGA claims **English and Bahasa Melayu** for this prototype (owner, 29 Dec 2026). Chinese and Tamil are experimental and not claimed.
+
+The English beta AI second opinion is tested on public, non-Malaysian data only, so it does not change any tier here.
+
 See `data/README.md` for the human-written data each language needs.

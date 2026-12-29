@@ -70,7 +70,8 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
             .put("counters", JSONObject(counters as Map<*, *>))
             .put("uiLang", store.setting(JagaStore.K_UI_LANG) ?: "en")
             .put("options", JSONObject().put("threadBuffer", store.threadBuffer()).put("historyDays", store.historyDays())
-                .put("screenLang", if (store.setting(JagaStore.K_SCREEN_LANG) == "ms") "ms" else "en"))
+                .put("screenLang", if (store.setting(JagaStore.K_SCREEN_LANG) == "ms") "ms" else "en")
+                .put("secondOpinion", store.secondOpinion()))
             .toString()
     }
 
@@ -107,7 +108,8 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
     @JavascriptInterface
     fun setDemoMode(on: Boolean): String { store.setDemoMode(on); return ok() }
 
-    /** Settings the page may change: history expiry in days (0, 30, 90, 365) and the thread buffer (off by default). */
+    /** Settings the page may change: history expiry in days (0, 30, 90, 365), the thread buffer (off by default),
+     *  the screen language and the English beta AI second opinion (on by default). */
     @JavascriptInterface
     fun setOption(key: String, value: String): String = when (key) {
         "historyDays" -> value.toIntOrNull()?.takeIf { it in JagaStore.HISTORY_CHOICES }?.let {
@@ -116,6 +118,7 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
         } ?: err("bad_value")
         "screenLang" -> { store.putSettings(mapOf(JagaStore.K_SCREEN_LANG to if (value == "ms") "ms" else "en")); ok() }
         "threadBuffer" -> { store.putSettings(mapOf(JagaStore.K_THREAD_BUFFER to if (value == "true") "1" else "0")); ok() }
+        "secondOpinion" -> { store.putSettings(mapOf(JagaStore.K_SECOND_OPINION to if (value == "false") "0" else "1")); ok() }
         else -> err("unknown_option")
     }
 

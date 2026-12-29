@@ -194,9 +194,24 @@ check('history: kept 90 days by default, receipt gives the date; 30 days asks fi
   /no longer stored/.test(await page.textContent('main')))
 await page.goto(BASE + '#/setup')
 await page.locator('text=90 days (default)').click()
-const soBox = page.locator('text=AI second opinion (off; cannot be turned on yet)').locator('..').locator('input')
-check('AI second opinion is shown in Settings as a locked switch (off until the TBD-17 test data passes)',
-  (await soBox.isDisabled()) && !(await soBox.isChecked()) && /Not tested yet on real, human-written messages/.test(await page.textContent('main')))
+const soBox = page.locator('text=AI second opinion for English messages (beta)').locator('..').locator('input')
+const soOnByDefault = !(await soBox.isDisabled()) && (await soBox.isChecked())
+const checkText = async (text) => {
+  await page.goto(BASE + '#/check'); await page.fill('#msg', text); await page.click('text=Check message')
+  await page.waitForURL(/#\/event\/\d+/); await page.waitForSelector('main .alert-head', { timeout: 10000 }); await page.waitForTimeout(1500)
+  return page.textContent('main')
+}
+const enAi = await checkText('Hi, your parcel is waiting. Pay the RM3.20 redelivery fee today to avoid return to sender.')
+const msAi = await checkText('Akaun anda telah disekat. Sila sahkan segera melalui pautan yang kami hantar.')
+await page.goto(BASE + '#/setup')
+await page.locator('text=AI second opinion for English messages (beta)').click()
+const offAi = await checkText('Hi, your parcel is waiting. Pay the RM3.20 redelivery fee today to avoid return to sender.')
+await page.goto(BASE + '#/setup')
+await page.locator('text=AI second opinion for English messages (beta)').click()
+check('AI second opinion (English beta): on by default, gives a range on English, says English only on Malay, can be turned off',
+  soOnByDefault && /English beta/.test(enAi) && /Possible range/.test(enAi) && !/%/.test(enAi.split('AI second opinion')[1] ?? '') &&
+  /English only/.test(msAi) && !/Possible range/.test(msAi) && !/Possible range/.test(offAi) && !/AI second opinion ?English beta/.test(offAi),
+  JSON.stringify([soOnByDefault, /English beta/.test(enAi), /Possible range/.test(enAi), /English only/.test(msAi), !/Possible range/.test(msAi), !/Possible range/.test(offAi), !/AI second opinion ?English beta/.test(offAi)]))
 // Malay screen drafts (TBD-11): one switch in Settings changes menus, results and reasons; back to English after
 await page.locator('main .seg button', { hasText: 'Bahasa Melayu' }).first().click()
 await page.waitForSelector('text=Bahasa skrin', { timeout: 10000 })   // the page reloads in Malay

@@ -40,6 +40,7 @@ google-services.json
 *.pt
 *.bin
 !analysis/fixtures/model/fixture.bin
+!rules/model/jaga-clf.bin
 
 # Local downloads, logs and device captures
 tools/_downloads/
@@ -51,3 +52,6 @@ probe-output/
 Thumbs.db
 .DS_Store
 .vscode/
+
+# Public datasets prepared for training (real messages, masked; never pushed)
+data/external/

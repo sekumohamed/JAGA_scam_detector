@@ -33,7 +33,9 @@ export function AlertBody({ category, rules, masked, display, from, eventId, sim
         <CategoryChip category={category} />
         <h2>{t(category ? CATEGORY_TITLE[category] : 'Not checked')}</h2>
         {simulated && <p className="tag">[ SIMULATION · RECORDED DEMO ]</p>}
-        <p className="fine">{t('Rules-only result. No uncertainty range yet: that needs the AI second opinion, which is off until it is tested on real messages.')}</p>
+        <p className="fine">{aiOn()
+          ? t('Result from JAGA\'s rules. For English messages, the AI second opinion (beta) below can add caution, never remove it.')
+          : t('Result from JAGA\'s rules only. The AI second opinion is turned off in Settings.')}</p>
       </section>
 
       {masked !== null && (
@@ -88,6 +90,7 @@ function CaseReportButton({ id }: { id: number }) {
   )
 }
 
+const aiOn = () => { try { return api.status().options?.secondOpinion !== false } catch { return true } }
 const threadOn = () => { try { return api.status().options?.threadBuffer === true } catch { return false } }
 
 export function EventView({ id }: { id: number }) {
@@ -99,8 +102,8 @@ export function EventView({ id }: { id: number }) {
       <Header back title={t('Message')} />
       <p className="pad muted">{e.app} · {fmtTime(e.receiveTime)}{e.alerted ? ' · alert shown' : ''}{e.demo ? ' · demo log' : ''}</p>
       <AlertBody category={e.category} rules={e.rules} masked={e.masked} display={e.display} from={e.from} evidence={e.evidence} signals={e.signals} eventId={e.id} />
-      {/* TBD-20: MODEL_GATE is a constant false in this build, so this is never shown */}
-      {MODEL_GATE.passed && e.masked && e.category && <LiveSecondOpinion masked={e.masked} category={e.category} smsSpeak={rulesSpec.detectors.sms_speak as Record<string, string>} />}
+      {/* TBD-20: English beta (owner, 29 Dec 2026); people can turn it off in Settings */}
+      {MODEL_GATE.passed && aiOn() && e.masked && e.category && <LiveSecondOpinion masked={e.masked} category={e.category} smsSpeak={rulesSpec.detectors.sms_speak as Record<string, string>} />}
       {threadOn() && <ThreadCard e={e} />}
       {e.masked === null && <p className="pad muted">JAGA did not check this message ({e.state.toLowerCase().replace('_', ' ')}), so no copy was kept.</p>}
     </>

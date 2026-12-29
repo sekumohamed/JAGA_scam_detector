@@ -8,13 +8,19 @@ const TIER_NOTE: Record<string, string> = {
   Unsupported: 'Not tested on real messages in this language yet: treat the result as a rough guide.',
 }
 
+// Languages JAGA claims for the prototype (owner, 29 Dec 2026): English and Bahasa Melayu.
+const CLAIM: Record<string, string> = {
+  zh: 'Chinese is experimental in this prototype and not one of the languages JAGA claims.',
+  ta: 'Tamil is experimental in this prototype and not one of the languages JAGA claims.',
+}
+
 export function LanguageCard({ masked }: { masked: string }) {
   const l = useMemo(() => languageOf(masked), [masked])
   return (
     <Card>
       <h3>Language</h3>
       <p><span className={`tier tier-${l.tier.toLowerCase()}`}>{l.name} · {l.tier}</span></p>
-      <p className="fine">{l.cell === 'unk' ? 'JAGA could not tell the language from the words left after masking.' : TIER_NOTE[l.tier]} The rules work the same in every language. The AI second opinion is off in this prototype: it will be switched on only after it is trained and tested on real, human-written messages.</p>
+      <p className="fine">{l.cell === 'unk' ? 'JAGA could not tell the language from the words left after masking.' : TIER_NOTE[l.tier]} {CLAIM[l.cell] ?? ''} The rules work the same in every language. The AI second opinion is an English beta: it adds a range to English messages only.</p>
     </Card>
   )
 }
