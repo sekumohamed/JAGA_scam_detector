@@ -23,7 +23,6 @@ export function Home() {
   const flagged = (events ?? []).filter(e => e.category && e.category !== 'INSUFFICIENT').slice(0, 3)
   const analysed = (events ?? []).filter(e => e.category).length
   const web = status.platform === 'web'
-  const requests = web ? api.receiptOverall().networkCalls.length : 0
 
   return (
     <>
@@ -43,21 +42,6 @@ export function Home() {
         {!web && !status.enabled && <button className="btn btn-primary" onClick={() => go('setup')}>{t('Set up protection →')}</button>}
         {status.demoMode && <p className="note warn">{t('Demo mode is on: new messages go to the demo log, not your history.')}</p>}
       </section>
-
-      <Card className="receipt-card" onClick={() => go('setup')}>
-        <div className="row-between">
-          <h3>{t('Privacy')}</h3><span className="chip chip-ok">{t('Local-only')}</span>
-        </div>
-        {web ? <>
-          <p className="big-num">0 <small>{t('requests carrying messages')}</small></p>
-          <p className="muted">{t("Messages are checked in this browser and never sent. The page is blocked from opening any connection. Requests that loaded the app's own files: {n}. Settings lists each one, and every message has its own privacy receipt.", { n: requests })}</p>
-        </> : <>
-          <p className="big-num">{status.internetPermission ? '?' : '0'} <small>{t('network calls')}</small></p>
-          <p className="muted">{status.internetPermission
-            ? t('This build can use the internet. Setup lists every call.')
-            : t('This build of JAGA has no internet permission, so Android blocks every network call. Messages are checked on this phone.')}</p>
-        </>}
-      </Card>
 
       <div className="section-head"><h3>{t('Recent warnings')}</h3><a href="#/history">{t('All history ›')}</a></div>
       {flagged.length === 0
@@ -81,16 +65,6 @@ export function Home() {
           <p className="muted">{t('A short checklist before you move money.')}</p>
         </Card>
       </div>
-
-      <Card className="action" onClick={() => go('ask')}>
-        <h3>{t('Ask JAGA')}</h3>
-        <p className="muted">{t('Not sure about a message or call? Answer 3 quick questions and get plain advice.')}</p>
-      </Card>
-
-      <Card className="action" onClick={() => go('challenge')}>
-        <h3>{t('Family question')}</h3>
-        <p className="muted">{t('A question only your family knows stops "new number, send money" scams.')}</p>
-      </Card>
 
       {web && <p className="pad"><a href="#/setup">{t('Settings and your data ›')}</a></p>}
       <p className="fine pad">{t('Prototype. JAGA helps you pause and verify messages it can see; some messages may not be visible to it. Rules {v}: word lists not yet reviewed by fluent speakers, so every language is experimental.', { v: status.rulesVersion })}</p>

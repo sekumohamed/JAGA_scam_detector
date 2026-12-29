@@ -4,12 +4,13 @@ import type { Status } from '../types'
 import { Card, LangToggle } from '../ui'
 import { t } from '../i18n'
 
-const LABEL: Record<number, string> = { 30: '30 days', 90: '90 days', 365: '1 year', 0: 'Until I delete it' }
-const CHOICES = [30, 90, 365, 0]
+const LABEL: Record<number, string> = { 7: '7 days', 30: '30 days', 90: '90 days', 365: '1 year', 0: 'Until I delete it' }
+const CHOICES = [7, 30, 90, 365, 0]
+const DEFAULT_DAYS = 7
 
 /** TBD-13: how long history is kept. A shorter period deletes older messages now, so it asks first. */
 export function HistoryCard({ s, refresh, say }: { s: Status; refresh: () => void; say: (t: string) => void }) {
-  const days = s.options?.historyDays ?? 90
+  const days = s.options?.historyDays ?? DEFAULT_DAYS
   const [ask, setAsk] = useState<number | null>(null)
   if (!s.options) return null
   const apply = (d: number) => {
@@ -31,7 +32,7 @@ export function HistoryCard({ s, refresh, say }: { s: Status; refresh: () => voi
         {CHOICES.map((d) => (
           <label key={d} className="check">
             <input type="radio" name="historyDays" checked={days === d} onChange={() => pick(d)} />
-            <span>{t(LABEL[d])}{d === 90 ? ' ' + t('(default)') : ''}</span>
+            <span>{t(LABEL[d])}{d === DEFAULT_DAYS ? ' ' + t('(default)') : ''}</span>
           </label>
         ))}
       </div>
@@ -74,4 +75,32 @@ export function ScreenLangCard({ s }: { s: Status }) {
       <LangToggle lang={lang} onChange={(l) => { if (l !== lang) { api.setOption('screenLang', l); setTimeout(() => location.reload(), 400) /* let the browser finish saving first */ } }} />
     </Card>
   )
+}
+
+/** Manual delete of the whole history (owner, 29 Dec 2026). Asks first; settings, pairing and drills stay. */
+export function DeleteHistory({ done, compact = false }: { done?: (n: number) => void; compact?: boolean }) {
+  const [ask, setAsk] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+  const body = (
+    <>
+      {!compact && <h3>{t('Delete history')}</h3>}
+      {!ask && <button className="btn btn-danger" onClick={() => { setAsk(true); setNote(null) }}>{t('Delete all history')}</button>}
+      {ask && (
+        <>
+          <p className="warn" role="alert">{t('Every message in history on this device will be deleted. This cannot be undone. Settings, pairing and drill sessions stay.')}</p>
+          <div className="row">
+            <button className="btn btn-danger" onClick={() => {
+              const r = api.deleteHistory(); setAsk(false)
+              const n = r?.deleted ?? 0
+              setNote(t(n === 1 ? '{n} message deleted.' : '{n} messages deleted.', { n }))
+              done?.(n)
+            }}>{t('Yes, delete all history')}</button>
+            <button className="btn btn-ghost" onClick={() => setAsk(false)}>{t('Cancel')}</button>
+          </div>
+        </>
+      )}
+      {note && <p className="ok" role="status">{note}</p>}
+    </>
+  )
+  return compact ? <div className="pad">{body}</div> : <Card>{body}</Card>
 }

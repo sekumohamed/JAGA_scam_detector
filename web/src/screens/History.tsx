@@ -5,6 +5,7 @@ import { Card, CategoryChip, fmtTime, go, Header, usePoll } from '../ui'
 import { t } from '../i18n'
 import { GetFromPhoneButton } from './PhoneLink'
 import { platform } from '../bridge'
+import { DeleteHistory } from './Options'
 
 type Filter = 'all' | 'warnings' | 'quiet' | 'unchecked'
 
@@ -47,7 +48,7 @@ export function EventList({ rows, empty }: { rows: EventRow[]; empty: string }) 
 /** On-phone history from the local store; works with no server or pairing (ALR-05, REQ-PRV-11). */
 export function History() {
   const [filter, setFilter] = useState<Filter>('all')
-  const [rows] = usePoll(() => api.events(200, false))
+  const [rows, refresh] = usePoll(() => api.events(200, false))
   const shown = (rows ?? []).filter(e => matches(e, filter))
   return (
     <>
@@ -60,6 +61,7 @@ export function History() {
       {platform === 'web' && <GetFromPhoneButton />}
       <p className="fine pad">{platform === 'web' ? t('Stored on this device only. Each entry keeps the message with one-time codes, card and account numbers hidden.') : t('Stored on this phone only. Each entry keeps the message with one-time codes, card and account numbers hidden.')}</p>
       <EventList rows={shown} empty={t(rows ? 'Nothing here yet.' : 'Loading…')} />
+      {(rows ?? []).length > 0 && <DeleteHistory compact done={refresh} />}
     </>
   )
 }

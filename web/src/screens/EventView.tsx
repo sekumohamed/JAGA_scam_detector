@@ -107,6 +107,7 @@ export function EventView({ id }: { id: number }) {
       {MODEL_GATE.passed && aiOn() && e.masked && e.category && <LiveSecondOpinion masked={e.masked} category={e.category} smsSpeak={rulesSpec.detectors.sms_speak as Record<string, string>} />}
       {threadOn() && <ThreadCard e={e} />}
       {e.masked !== null && <MessageReceipt id={e.id} />}
+      <DeleteMessage id={e.id} />
       {e.masked === null && <p className="pad muted">{t('JAGA did not check this message ({state}), so no copy was kept.', { state: e.state.toLowerCase().replace('_', ' ') })}</p>}
     </>
   )
@@ -123,5 +124,23 @@ export function SampleView({ text }: { text: string }) {
       <p className="pad muted">{t('A fictional SMS, analysed now on this phone. Nothing is stored and no alert is posted.')}</p>
       <AlertBody category={a.category} rules={a.rules} masked={a.masked} evidence={a.evidence} signals={a.signals} simulated />
     </>
+  )
+}
+
+/** Manual delete of one message (owner, 29 Dec 2026). Asks first. */
+function DeleteMessage({ id }: { id: number }) {
+  const [ask, setAsk] = useState(false)
+  return (
+    <div className="pad">
+      {!ask
+        ? <button className="btn btn-ghost btn-danger-text" onClick={() => setAsk(true)}>{t('Delete this message')}</button>
+        : <>
+            <p className="warn" role="alert">{t('This message and its privacy receipt will be deleted from this device. This cannot be undone. A case report you already saved as a file is not touched.')}</p>
+            <div className="row">
+              <button className="btn btn-danger" onClick={() => { api.deleteEvent(id); go('history') }}>{t('Yes, delete it')}</button>
+              <button className="btn btn-ghost" onClick={() => setAsk(false)}>{t('Cancel')}</button>
+            </div>
+          </>}
+    </div>
   )
 }

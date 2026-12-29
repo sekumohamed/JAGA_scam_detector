@@ -38,7 +38,10 @@ export interface Native {
   /** Evidence Pack. Android: hand the report to the share sheet. Web: note that a report was saved. */
   shareReport?(name: string, text: string): string
   recordExport?(eventId: number, kind: string): string
-  /** historyDays: '0' | '30' | '90' | '365'; threadBuffer, secondOpinion: 'true' | 'false'; screenLang: 'en' | 'ms' */
+  /** Manual delete: one message, or every message in history (settings, pairing and drills stay). */
+  deleteEvent?(id: number): string
+  deleteHistory?(): string
+  /** historyDays: '0' | '7' | '30' | '90' | '365'; threadBuffer, secondOpinion: 'true' | 'false'; screenLang: 'en' | 'ms' */
   setOption?(key: string, value: string): string
 }
 
@@ -93,6 +96,8 @@ export const api = {
   recordExport: (eventId: number, kind: string) => native?.recordExport ? call<Result>(n => n.recordExport!(eventId, kind)) : null,
   setOption: (key: 'historyDays' | 'threadBuffer' | 'screenLang' | 'secondOpinion', value: string) =>
     native?.setOption ? call<Result & { deleted?: number }>(n => n.setOption!(key, value)) : null,
+  deleteEvent: (id: number) => native?.deleteEvent ? call<Result & { deleted?: number }>(n => n.deleteEvent!(id)) : null,
+  deleteHistory: () => native?.deleteHistory ? call<Result & { deleted?: number }>(n => n.deleteHistory!()) : null,
   setApps: (pkgs: string[]) => call<Result>(n => n.setApps(JSON.stringify(pkgs))),
   enable: () => call<Result>(n => n.enable()),
   pause: () => call<Result>(n => n.pause()),

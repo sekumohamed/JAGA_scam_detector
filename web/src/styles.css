@@ -300,3 +300,4 @@ body { padding-top: var(--sat); padding-left: var(--sal); padding-right: var(--s
 .msg-receipt h3 { margin: 0; }
 .rc-more { margin-top: 8px; }
 .rc-more summary { cursor: pointer; color: var(--accent); padding: 6px 0; }
+.btn-danger-text { color: var(--bad); }

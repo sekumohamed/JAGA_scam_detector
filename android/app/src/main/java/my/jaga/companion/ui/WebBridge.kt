@@ -108,7 +108,14 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
     @JavascriptInterface
     fun setDemoMode(on: Boolean): String { store.setDemoMode(on); return ok() }
 
-    /** Settings the page may change: history expiry in days (0, 30, 90, 365), the thread buffer (off by default),
+    /** Manual delete (owner, 29 Dec 2026): one message, or the whole history. */
+    @JavascriptInterface
+    fun deleteEvent(id: Int): String = JSONObject().put("ok", true).put("deleted", store.deleteEvent(id.toLong())).toString()
+
+    @JavascriptInterface
+    fun deleteHistory(): String = JSONObject().put("ok", true).put("deleted", store.deleteHistory()).toString()
+
+    /** Settings the page may change: history expiry in days (0, 7, 30, 90, 365), the thread buffer (off by default),
      *  the screen language and the English beta AI second opinion (on by default). */
     @JavascriptInterface
     fun setOption(key: String, value: String): String = when (key) {

@@ -308,7 +308,7 @@ class JagaStore private constructor(context: Context) :
 
     // ---------------- options: history expiry (TBD-13) and thread buffer (CAP-12) ----------------
 
-    /** Days a message is kept; 0 means until the user deletes it. Default 90 (TBD-13, 28 Dec 2026). */
+    /** Days a message is kept; 0 means until the user deletes it. Default 7 (owner, 29 Dec 2026; was 90). */
     fun historyDays(): Int = setting(K_HISTORY_DAYS)?.toIntOrNull()?.takeIf { it in HISTORY_CHOICES } ?: DEFAULT_HISTORY_DAYS
     fun threadBuffer() = setting(K_THREAD_BUFFER) == "1"
     /** English beta AI second opinion: on unless the person turned it off (owner, 29 Dec 2026). */
@@ -324,6 +324,10 @@ class JagaStore private constructor(context: Context) :
         db.delete("seen", "at<?", arrayOf(cutoff))
         return n
     }
+    /** The person deletes one message, or all of them (owner, 29 Dec 2026). Settings, pairing and drills stay. */
+    fun deleteEvent(id: Long): Int = writableDatabase.delete("events", "id=?", arrayOf(id.toString()))
+    fun deleteHistory(): Int = writableDatabase.delete("events", null, null)
+
     fun setDemoMode(on: Boolean) = putSettings(mapOf(K_DEMO to if (on) "1" else "0"))
 
     // ---------------- network-call log (REQ-PRV-02) ----------------
@@ -433,8 +437,8 @@ class JagaStore private constructor(context: Context) :
         const val K_THREAD_BUFFER = "thread_buffer"
         const val K_SCREEN_LANG = "screen_lang"
         const val K_SECOND_OPINION = "second_opinion"
-        const val DEFAULT_HISTORY_DAYS = 90
-        val HISTORY_CHOICES = setOf(0, 30, 90, 365)
+        const val DEFAULT_HISTORY_DAYS = 7
+        val HISTORY_CHOICES = setOf(0, 7, 30, 90, 365)
 
         @Volatile private var instance: JagaStore? = null
         fun get(context: Context): JagaStore =

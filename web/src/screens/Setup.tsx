@@ -3,7 +3,7 @@ import { AndroidWebAppCard, WebPhoneCard } from './PhoneLink'
 import { api, onNative } from '../bridge'
 import { Card, fmtTime, Header, Toast, usePoll } from '../ui'
 import { protectionState } from './Home'
-import { HistoryCard, ScreenLangCard, ThreadBufferCard } from './Options'
+import { DeleteHistory, HistoryCard, ScreenLangCard, ThreadBufferCard } from './Options'
 import { SecondOpinionSetting } from './SecondOpinion'
 import { NetworkActivity } from './ReceiptView'
 import { t } from '../i18n'
@@ -85,6 +85,7 @@ export function Setup() {
       </Card>
       <ScreenLangCard s={s} />
       <HistoryCard s={s} refresh={refresh} say={say} />
+      <DeleteHistory />
       <ThreadBufferCard s={s} refresh={refresh} />
       {s.options && <SecondOpinionSetting on={s.options.secondOpinion !== false} onChange={(on) => { api.setOption('secondOpinion', String(on)); refresh() }} />}
       <NetworkActivity />
@@ -179,6 +180,7 @@ export function Setup() {
 
       <ScreenLangCard s={s} />
       <HistoryCard s={s} refresh={refresh} say={say} />
+      <DeleteHistory />
       <ThreadBufferCard s={s} refresh={refresh} />
       {s.options && <SecondOpinionSetting on={s.options.secondOpinion !== false} onChange={(on) => { api.setOption('secondOpinion', String(on)); refresh() }} />}
 

@@ -470,7 +470,17 @@
     "This build declares the internet permission; every call it makes is listed in Setup.": "Binaan ini mengisytiharkan kebenaran internet; setiap panggilan yang dibuatnya disenaraikan dalam Persediaan.",
     "This build of JAGA has no internet permission, so Android blocks every network call.": "Binaan JAGA ini tiada kebenaran internet, jadi Android menyekat setiap panggilan rangkaian.",
     "Around the time of the check, {n} request loaded one of JAGA's own files (listed in Settings).": "Sekitar masa semakan, {n} permintaan memuatkan salah satu fail JAGA sendiri (disenaraikan dalam Tetapan).",
-    "Around the time of the check, {n} requests loaded JAGA's own files (listed in Settings).": "Sekitar masa semakan, {n} permintaan memuatkan fail JAGA sendiri (disenaraikan dalam Tetapan)."
+    "Around the time of the check, {n} requests loaded JAGA's own files (listed in Settings).": "Sekitar masa semakan, {n} permintaan memuatkan fail JAGA sendiri (disenaraikan dalam Tetapan).",
+    "Delete this message": "Padam mesej ini",
+    "This message and its privacy receipt will be deleted from this device. This cannot be undone. A case report you already saved as a file is not touched.": "Mesej ini dan resit privasinya akan dipadam daripada peranti ini. Tindakan ini tidak boleh dibatalkan. Laporan kes yang sudah anda simpan sebagai fail tidak terjejas.",
+    "Yes, delete it": "Ya, padamkan",
+    "Delete history": "Padam sejarah",
+    "Delete all history": "Padam semua sejarah",
+    "Every message in history on this device will be deleted. This cannot be undone. Settings, pairing and drill sessions stay.": "Setiap mesej dalam sejarah pada peranti ini akan dipadam. Tindakan ini tidak boleh dibatalkan. Tetapan, gandingan dan sesi latihan kekal.",
+    "Yes, delete all history": "Ya, padam semua sejarah",
+    "{n} message deleted.": "{n} mesej dipadam.",
+    "{n} messages deleted.": "{n} mesej dipadam.",
+    "7 days": "7 hari"
   },
   "reasons": {
     "CREDENTIAL_REQUEST": "Meminta PIN, nombor kad, kata laluan atau log masuk perbankan anda. Bank dan pegawai tidak pernah memintanya melalui mesej.",

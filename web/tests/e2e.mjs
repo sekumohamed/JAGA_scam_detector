@@ -173,26 +173,28 @@ await page.waitForTimeout(500)
 const threadText = await page.textContent('main')
 check('thread buffer is off by default; when on, a message is read with the one before it from the same number (labelled approximate)',
   tbOff && /Read with the 1 message before it/.test(threadText) && /Approximate/.test(threadText), page.url().split('#')[1])
-// history expiry (TBD-13): 90 days by default; a shorter period asks first, then deletes older messages
+// history expiry: 7 days by default (owner, 29 Dec 2026); a longer period applies at once, a shorter one asks first
+await page.goto(BASE + '#/setup')
+const defaultDays = await page.locator('text=7 days (default)').locator('..').locator('input').isChecked()
+await page.locator('text=30 days').click()
+await page.waitForTimeout(200)
 await page.goto(BASE)
-await sharePost(envelope([{ id: 303, app: 'Messages', at: Date.now() - 40 * 86400000, m: m1, s: [[m1.indexOf('[URL]'), m1.indexOf('[URL]') + 5, ['url']]], cat: 'HIGH' }]))
+await sharePost(envelope([{ id: 303, app: 'Messages', at: Date.now() - 20 * 86400000, m: m1, s: [[m1.indexOf('[URL]'), m1.indexOf('[URL]') + 5, ['url']]], cat: 'HIGH' }]))
 await page.waitForURL(/#\/event\/\d+/, { timeout: 10000 }).catch(() => undefined)
 const oldKept = /message/i.test(await page.textContent('main')) && !/no longer stored/.test(await page.textContent('main'))
 const oldUrl = page.url()
 const oldReceipt = await page.textContent('main')            // each message carries its own privacy receipt
 await page.goto(BASE + '#/setup')
-const defaultDays = await page.locator('text=90 days (default)').locator('..').locator('input').isChecked()
-await page.locator('text=30 days').click()
+await page.locator('text=7 days (default)').click()
 const asked = /will be deleted now/.test(await page.textContent('main'))
-await page.click('text=Delete older and keep 30 days')
+await page.click('text=Delete older and keep 7 days')
 await page.waitForTimeout(300)
 const toastText = await page.textContent('body')
 await page.goto(oldUrl)
-check('history: kept 90 days by default, receipt gives the date; 30 days asks first, then deletes a 40-day-old message',
+check('history: kept 7 days by default, receipt gives the date; going back to 7 days from 30 asks first, then deletes a 20-day-old message',
   oldKept && defaultDays && /Deleted automatically on/.test(oldReceipt) && asked && /1 older message deleted/.test(toastText) &&
   /no longer stored/.test(await page.textContent('main')))
 await page.goto(BASE + '#/setup')
-await page.locator('text=90 days (default)').click()
 const soBox = page.locator('text=AI second opinion for English messages (beta)').locator('..').locator('input')
 const soOnByDefault = !(await soBox.isDisabled()) && (await soBox.isChecked())
 const checkText = async (text) => {
@@ -336,12 +338,40 @@ await page.click('text=Check message')
 await page.waitForURL(/#\/event\/\d+/)
 const msgReceipt = await page.textContent('main')
 const navText = await page.textContent('nav.bottom')
+await page.goto(BASE)
+const homeText = await page.textContent('main')
 await page.goto(BASE + '#/setup')
 const receipt = await page.textContent('main')
-check('privacy: each message has its own receipt (0 requests carrying it, delete date); Settings lists every request; no Privacy tab, Ask instead',
+check('privacy: each message has its own receipt (0 requests carrying it, delete date); Settings lists every request; no Privacy tab, Ask instead; Home has no Ask, Family or Privacy cards',
   /Privacy receipt for this message/.test(msgReceipt) && /Requests carrying this message\s*0/.test(msgReceipt) && /Deleted automatically on/.test(msgReceipt) &&
   /Network activity/.test(receipt) && /save an app file for offline use|load an app file|load the app page/.test(receipt) &&
-  !/Privacy/.test(navText) && /Ask/.test(navText), navText)
+  !/Privacy/.test(navText) && /Ask/.test(navText) &&
+  !/Ask JAGA|Family question|requests carrying messages/.test(homeText), navText)
+
+// manual delete (owner, 29 Dec 2026): one message asks first; Delete all history asks first, settings stay
+await page.goto(BASE + '#/check')
+await page.fill('#msg', 'Pos Contoh: your parcel is held. Pay RM1.90 at https://pos-fee.invalid today.')
+await page.click('text=Check message')
+await page.waitForURL(/#\/event\/\d+/)
+const delUrl = page.url()
+await page.click('text=Delete this message')
+const delAsked = /cannot be undone/.test(await page.textContent('main'))
+await page.click('text=Yes, delete it')
+await page.waitForURL(/#\/history/)
+await page.goto(delUrl)
+const delGone = /no longer stored/.test(await page.textContent('main'))
+await page.goto(BASE + '#/history')
+await page.waitForTimeout(300)
+const rowsBefore = await page.locator('.event-card').count()
+await page.click('main >> text=Delete all history')
+const allAsked = /cannot be undone/.test(await page.textContent('main'))
+await page.click('text=Yes, delete all history')
+await page.waitForTimeout(3000)
+const rowsAfter = await page.locator('.event-card').count()
+await page.goto(BASE + '#/setup')
+const settingsKept = await page.locator('text=7 days (default)').locator('..').locator('input').isChecked()
+check('delete: one message (asks first, then gone); Delete all history (asks first, empties History, keeps settings)',
+  delAsked && delGone && rowsBefore > 0 && allAsked && rowsAfter === 0 && settingsKept, `${delAsked} ${delGone} ${allAsked} ${rowsBefore} → ${rowsAfter} ${settingsKept}`)
 
 // offline
 await ctx.setOffline(true)

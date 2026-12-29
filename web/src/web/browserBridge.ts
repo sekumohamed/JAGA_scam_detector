@@ -44,8 +44,8 @@ interface DrillSession { id: number; started: number; ended: number | null; scen
 
 const SOURCES: Record<string, string> = { paste: 'Pasted', share: 'Shared to JAGA', demo: 'Demo sample' }
 const DAY = 86_400_000
-export const HISTORY_CHOICES = [0, 30, 90, 365]
-export const DEFAULT_HISTORY_DAYS = 90
+export const HISTORY_CHOICES = [0, 7, 30, 90, 365]
+export const DEFAULT_HISTORY_DAYS = 7
 const PAIR_WINDOW = 10 * 60_000 // a pairing must be confirmed on the phone within 10 minutes
 
 export async function browserBridge(): Promise<Native> {
@@ -63,7 +63,7 @@ export async function browserBridge(): Promise<Native> {
   const save = (key: string, value: unknown) => { if (db) kvPut(db, key, value).catch(() => undefined) }
   const refreshNet = () => { if (db) netAll(db).then((n) => { netlog = n }).catch(() => undefined) }
   save('settings', settings)
-  // TBD-13: messages are kept for 90 days unless the user picks 30, 365 or "until I delete" (0) in Settings
+  // TBD-13: messages are kept for 7 days (owner, 29 Dec 2026; was 90) unless the user picks 30, 90, 365 or "until I delete" (0)
   const historyDays = () => (HISTORY_CHOICES.includes(settings.historyDays as number) ? settings.historyDays as number : DEFAULT_HISTORY_DAYS)
   const expireOld = () => {
     const days = historyDays()
@@ -125,6 +125,23 @@ export async function browserBridge(): Promise<Native> {
       if (db) clearAll(db).then(() => save('settings', settings)).catch(() => undefined)
       emit({ type: 'wiped' })
       return ok()
+    },
+    // manual delete (owner, 29 Dec 2026): one message or the whole history; the record of case
+    // reports saved from those messages goes too (a saved file stays wherever the person put it)
+    deleteEvent: (id: number) => {
+      const before = events.length
+      events = events.filter((e) => e.id !== id)
+      const ex = Array.isArray(settings.exports) ? settings.exports as { eventId?: number }[] : []
+      settings = { ...settings, exports: ex.filter((x) => x.eventId !== id) }
+      save('events', events); save('settings', settings)
+      return ok({ deleted: before - events.length })
+    },
+    deleteHistory: () => {
+      const n = events.length
+      events = []
+      settings = { ...settings, exports: [] }
+      save('events', events); save('settings', settings)
+      return ok({ deleted: n })
     },
     setOption: (key: string, value: string) => {
       if (key === 'historyDays') {
