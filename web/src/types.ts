@@ -84,6 +84,9 @@ export interface Receipt {
   category?: Category | null
   demo?: boolean
   maskedKept?: boolean
+  /** when the check ran on this device, and how many network requests were logged around it */
+  checkedAt?: number
+  checkCalls?: number
 }
 
 export interface AnalysisResult {

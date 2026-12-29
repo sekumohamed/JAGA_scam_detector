@@ -19,6 +19,8 @@ interface WebEvent {
   app: string
   receiveTime: number
   entryTime: number
+  /** when this browser ran the check (a phone message is checked again when it arrives here) */
+  checkedAt?: number
   state: 'NEW' | 'TRUNCATED'
   status: 'DONE'
   length: number
@@ -154,7 +156,10 @@ export async function browserBridge(): Promise<Native> {
       if (!e) return err('not_found')
       const ex = (Array.isArray(settings.exports) ? settings.exports as { eventId: number }[] : []).filter((x) => x.eventId === id)
       const days = historyDays()
-      return JSON.stringify({ ...receiptJson(e.receiveTime), exports: ex, expiry: days > 0 ? e.receiveTime + days * DAY : null, eventId: e.id, app: e.app, receiveTime: e.receiveTime, state: e.state,
+      // the requests logged around the check itself: from 1 s before to 5 s after it ran here
+      const at = e.checkedAt ?? e.entryTime
+      const checkCalls = netlog.filter((n) => n.at >= at - 1000 && n.at <= at + 5000).length
+      return JSON.stringify({ ...receiptJson(e.receiveTime), checkedAt: at, checkCalls, exports: ex, expiry: days > 0 ? e.receiveTime + days * DAY : null, eventId: e.id, app: e.app, receiveTime: e.receiveTime, state: e.state,
         category: e.category, demo: e.demo, maskedKept: true })
     },
     receiptOverall: () => { refreshNet(); return JSON.stringify({ ...receiptJson(0), since: firstUse }) },
@@ -167,7 +172,7 @@ export async function browserBridge(): Promise<Native> {
       const display = analyzer.detector.extract(kept).display
       const now = Date.now()
       const e: WebEvent = {
-        id: (events[0]?.id ?? 0) + 1, app: SOURCES[source] ?? 'Pasted', receiveTime: now, entryTime: now,
+        id: (events[0]?.id ?? 0) + 1, app: SOURCES[source] ?? 'Pasted', receiveTime: now, entryTime: now, checkedAt: now,
         state: truncated ? 'TRUNCATED' : 'NEW', status: 'DONE', length: [...text].length, category: a.category, rules: a.rules,
         alerted: false, demo: !!settings.demoMode, masked: a.masked, evidence: a.evidence, signals: a.signals, features: a.features,
         display,
@@ -233,7 +238,7 @@ export async function browserBridge(): Promise<Native> {
         const a = analyzer.evaluate({ masked: h.masked, features: h.features, spans: h.spans })
         if (h.phoneCategory && h.phoneCategory !== a.category) differ++
         const e: WebEvent = {
-          id: (events[0]?.id ?? 0) + 1, app: `${h.app} · from phone`, receiveTime: h.at, entryTime: h.at,
+          id: (events[0]?.id ?? 0) + 1, app: `${h.app} · from phone`, receiveTime: h.at, entryTime: h.at, checkedAt: Date.now(),
           state: 'NEW', status: 'DONE', length: [...h.masked].length, category: a.category, rules: a.rules,
           alerted: false, demo: h.app === 'Demo', masked: a.masked, evidence: a.evidence, signals: a.signals, features: a.features,
           phoneId: h.id, phoneCategory: h.phoneCategory, display: h.display, from: h.from,

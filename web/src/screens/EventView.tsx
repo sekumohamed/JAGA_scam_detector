@@ -6,6 +6,7 @@ import { PLAYBOOK_STEP } from '../playbook'
 import { useState } from 'react'
 import { saveCaseReport } from '../evidence'
 import { ThreadCard } from './ThreadCard'
+import { MessageReceipt } from './ReceiptView'
 import { LiveSecondOpinion } from './SecondOpinion'
 import { MODEL_GATE } from '../secondOpinion'
 import rulesSpec from '../../../rules/spec/jaga-rules.json'
@@ -72,7 +73,6 @@ export function AlertBody({ category, rules, masked, display, from, eventId, sim
         {eventId !== undefined && <button className="btn" onClick={() => go(`ask/${eventId}`)}>{t('Talk it through with Ask JAGA')}</button>}
         {eventId !== undefined && platform === 'android' && <SendToWebButton id={eventId} />}
         {eventId !== undefined && <CaseReportButton id={eventId} />}
-        {eventId !== undefined && <button className="btn btn-ghost" onClick={() => go(`receipt/${eventId}`)}>{t('Privacy Receipt for this message')}</button>}
       </Card>
     </>
   )
@@ -106,6 +106,7 @@ export function EventView({ id }: { id: number }) {
       {/* TBD-20: English beta (owner, 29 Dec 2026); people can turn it off in Settings */}
       {MODEL_GATE.passed && aiOn() && e.masked && e.category && <LiveSecondOpinion masked={e.masked} category={e.category} smsSpeak={rulesSpec.detectors.sms_speak as Record<string, string>} />}
       {threadOn() && <ThreadCard e={e} />}
+      {e.masked !== null && <MessageReceipt id={e.id} />}
       {e.masked === null && <p className="pad muted">{t('JAGA did not check this message ({state}), so no copy was kept.', { state: e.state.toLowerCase().replace('_', ' ') })}</p>}
     </>
   )

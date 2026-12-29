@@ -293,3 +293,10 @@ body { padding-top: var(--sat); padding-left: var(--sal); padding-right: var(--s
 .ask-warn { border-color: var(--warn); }
 .ask-warn h3 { color: var(--warn); }
 .ask-calm h3 { color: var(--ok); }
+/* new version ready (installed web app) */
+.update-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 16px 0; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 12px; background: var(--card2); }
+.update-banner .btn { width: auto; margin: 0; padding: 8px 16px; }
+/* privacy receipt on each message */
+.msg-receipt h3 { margin: 0; }
+.rc-more { margin-top: 8px; }
+.rc-more summary { cursor: pointer; color: var(--accent); padding: 6px 0; }

@@ -7,13 +7,12 @@ import { DrillHome, DrillPlay } from './screens/Drill'
 import { EventView, SampleView } from './screens/EventView'
 import { History } from './screens/History'
 import { Home } from './screens/Home'
-import { ReceiptView } from './screens/ReceiptView'
 import { Setup } from './screens/Setup'
 import { Transfer } from './screens/Transfer'
 import { Challenge } from './screens/Challenge'
 import { AskJaga } from './screens/Ask'
 import type { Lang } from './types'
-import { BottomNav, Shield, useRoute } from './ui'
+import { BottomNav, Shield, UpdateBanner, useRoute } from './ui'
 import { api } from './bridge'
 import { screenLang, setScreenLang } from './i18n'
 
@@ -52,10 +51,12 @@ export function App() {
   else if (a === 'phone-link') { screen = <PhoneLinkResult added={Number(b) || 0} skipped={Number(c) || 0} differ={Number(d) || 0} />; nav = 'history' }
   else if (a === 'phone-missing' || a === 'phone-unpaired') { screen = <PhoneGone why={a === 'phone-missing' ? 'missing' : 'unpaired'} />; nav = 'setup' }
   else if (a === 'event' && b) { screen = <EventView key={b} id={Number(b)} />; nav = 'history' }
-  else if (a === 'receipt') { screen = <ReceiptView key={b ?? 'all'} id={b ? Number(b) : undefined} /> }
+  // owner, 29 Dec 2026: no Privacy Receipt page; each message has its own, the request log is in Settings
+  else if (a === 'receipt' && b) { screen = <EventView key={b} id={Number(b)} />; nav = 'history' }
+  else if (a === 'receipt') { screen = <Setup />; nav = 'setup' }
   else if (a === 'transfer') { screen = <Transfer initialLang={lang} />; nav = '' }
   else if (a === 'challenge') { screen = <Challenge />; nav = '' }
-  else if (a === 'ask') { screen = <AskJaga key={b ?? 'new'} eventId={b ? Number(b) : undefined} />; nav = '' }
+  else if (a === 'ask') { screen = <AskJaga key={b ?? 'new'} eventId={b ? Number(b) : undefined} />; nav = 'ask' }
   else if (a === 'setup') screen = <Setup />
   else if (a === 'sample') { screen = <SampleView text={SAMPLE_SMS} />; nav = 'drill' }
   else if (a === 'drill' && b === 'play' && c) {
@@ -69,7 +70,7 @@ export function App() {
   const playing = a === 'drill' && b === 'play'
   return (
     <>
-      <main className={`app ${playing ? 'app-drill' : ''}`}>{screen}</main>
+      <main className={`app ${playing ? 'app-drill' : ''}`}><UpdateBanner />{screen}</main>
       {!playing && <BottomNav current={nav} />}
     </>
   )

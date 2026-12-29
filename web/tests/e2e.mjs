@@ -179,8 +179,7 @@ await sharePost(envelope([{ id: 303, app: 'Messages', at: Date.now() - 40 * 8640
 await page.waitForURL(/#\/event\/\d+/, { timeout: 10000 }).catch(() => undefined)
 const oldKept = /message/i.test(await page.textContent('main')) && !/no longer stored/.test(await page.textContent('main'))
 const oldUrl = page.url()
-await page.goto(BASE + '#/receipt/' + oldUrl.split('/').pop())
-const oldReceipt = await page.textContent('main')
+const oldReceipt = await page.textContent('main')            // each message carries its own privacy receipt
 await page.goto(BASE + '#/setup')
 const defaultDays = await page.locator('text=90 days (default)').locator('..').locator('input').isChecked()
 await page.locator('text=30 days').click()
@@ -318,9 +317,11 @@ const famText = await page.textContent('main')
 // Evidence Pack: a masked case report saved as a file; nothing is uploaded, and the receipt lists it
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=Save a case report')])
 const reportText = readFileSync(await dl.path(), 'utf8')
-await page.goto(BASE + '#/receipt')
+await page.waitForTimeout(300)
+const famUrl = page.url()
+await page.goto(BASE); await page.goto(famUrl)
 const receiptText = await page.textContent('main')
-check('case report saved as a file: readable message, reasons, 997, and the receipt counts it',
+check('case report saved as a file: readable message, reasons, 997, and the message\'s receipt counts it',
   /^JAGA-case-\d{8}-\d{4}\.txt$/.test(dl.suggestedFilename()) && /new number/.test(reportText) && /997/.test(reportText) && /Why:/.test(reportText) &&
   /1 case report saved as a file/.test(receiptText), dl.suggestedFilename())
 await page.goto(BASE + '#/challenge')
@@ -328,10 +329,19 @@ const guideInputs = await page.locator('main input, main textarea').count()
 check('family "new number" message shows the family-question card; the guide has no field to type the question',
   /Is it really them\?/.test(famText) && /saved for them/.test(famText) && guideInputs === 0 && /never asks for it/.test(await page.textContent('main')))
 
-// receipt
-await page.goto(BASE + '#/receipt')
+// privacy: no separate page (owner, 29 Dec 2026). Each message has its own receipt; Settings lists every request
+await page.goto(BASE + '#/check')
+await page.fill('#msg', 'Your parcel is held. Pay RM2.50 at https://parcel-fee.invalid to release it today.')
+await page.click('text=Check message')
+await page.waitForURL(/#\/event\/\d+/)
+const msgReceipt = await page.textContent('main')
+const navText = await page.textContent('nav.bottom')
+await page.goto(BASE + '#/setup')
 const receipt = await page.textContent('main')
-check('receipt lists the requests that loaded the app', /save an app file for offline use|load an app file|load the app page/.test(receipt))
+check('privacy: each message has its own receipt (0 requests carrying it, delete date); Settings lists every request; no Privacy tab, Ask instead',
+  /Privacy receipt for this message/.test(msgReceipt) && /Requests carrying this message\s*0/.test(msgReceipt) && /Deleted automatically on/.test(msgReceipt) &&
+  /Network activity/.test(receipt) && /save an app file for offline use|load an app file|load the app page/.test(receipt) &&
+  !/Privacy/.test(navText) && /Ask/.test(navText), navText)
 
 // offline
 await ctx.setOffline(true)

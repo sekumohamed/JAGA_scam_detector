@@ -5,6 +5,7 @@ import { Card, fmtTime, Header, Toast, usePoll } from '../ui'
 import { protectionState } from './Home'
 import { HistoryCard, ScreenLangCard, ThreadBufferCard } from './Options'
 import { SecondOpinionSetting } from './SecondOpinion'
+import { NetworkActivity } from './ReceiptView'
 import { t } from '../i18n'
 
 const ERRORS: Record<string, string> = {
@@ -86,6 +87,7 @@ export function Setup() {
       <HistoryCard s={s} refresh={refresh} say={say} />
       <ThreadBufferCard s={s} refresh={refresh} />
       {s.options && <SecondOpinionSetting on={s.options.secondOpinion !== false} onChange={(on) => { api.setOption('secondOpinion', String(on)); refresh() }} />}
+      <NetworkActivity />
       {wipeCard(t('This deletes your history, drill sessions, settings and the request log stored by JAGA in this browser.'))}
       <Toast text={toast} />
     </>
@@ -180,6 +182,7 @@ export function Setup() {
       <ThreadBufferCard s={s} refresh={refresh} />
       {s.options && <SecondOpinionSetting on={s.options.secondOpinion !== false} onChange={(on) => { api.setOption('secondOpinion', String(on)); refresh() }} />}
 
+      <NetworkActivity />
       {wipeCard(t("This turns protection off and deletes the app list, history, drill sessions, counters and this phone's JAGA key."))}
       <Toast text={toast} />
     </>

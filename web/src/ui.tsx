@@ -152,7 +152,7 @@ const NAV: { path: string; label: string; icon: string; web?: boolean; android?:
   { path: 'check', label: 'Check', icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4', web: true },
   { path: 'history', label: 'History', icon: 'M12 7v5l3 2M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9Z' },
   { path: 'drill', label: 'Drill', icon: 'M8 5v14l11-7Z' },
-  { path: 'receipt', label: 'Privacy', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2Zm3 5h6m-6 4h6' },
+  { path: 'ask', label: 'Ask', icon: 'M4 5h16v11H9l-5 4Zm5 5h.01M12 10h.01M15 10h.01' },
   { path: 'setup', label: 'Setup', android: true, icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.2-1.3L14.4 3h-4l-.4 2.4a7.5 7.5 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7.5 7.5 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6a7.4 7.4 0 0 0 .1-1.3Z' },
 ]
 
@@ -185,6 +185,23 @@ export function Card({ children, className = '', onClick }: { children: ReactNod
   return onClick
     ? <button className={`card card-btn ${className}`} onClick={onClick}>{children}</button>
     : <section className={`card ${className}`}>{children}</section>
+}
+
+/** Shown when a new version of the installed web app has taken over: the open page still runs the old code. */
+export function UpdateBanner() {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const on = () => setReady(true)
+    window.addEventListener('jaga-update-ready', on)
+    return () => window.removeEventListener('jaga-update-ready', on)
+  }, [])
+  if (!ready) return null
+  return (
+    <div className="update-banner" role="status">
+      <span>{t('A new version of JAGA is ready.')}</span>
+      <button className="btn btn-primary" onClick={() => location.reload()}>{t('Reload')}</button>
+    </div>
+  )
 }
 
 export function Toast({ text }: { text: string | null }) {

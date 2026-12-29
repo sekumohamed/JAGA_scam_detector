@@ -44,17 +44,17 @@ export function Home() {
         {status.demoMode && <p className="note warn">{t('Demo mode is on: new messages go to the demo log, not your history.')}</p>}
       </section>
 
-      <Card className="receipt-card" onClick={() => go('receipt')}>
+      <Card className="receipt-card" onClick={() => go('setup')}>
         <div className="row-between">
-          <h3>{t('Privacy Receipt')}</h3><span className="chip chip-ok">{t('Local-only')}</span>
+          <h3>{t('Privacy')}</h3><span className="chip chip-ok">{t('Local-only')}</span>
         </div>
         {web ? <>
           <p className="big-num">0 <small>{t('requests carrying messages')}</small></p>
-          <p className="muted">{t("Messages are checked in this browser and never sent. The page is blocked from opening any connection. Requests that loaded the app's own files: {n}. The receipt lists each one.", { n: requests })}</p>
+          <p className="muted">{t("Messages are checked in this browser and never sent. The page is blocked from opening any connection. Requests that loaded the app's own files: {n}. Settings lists each one, and every message has its own privacy receipt.", { n: requests })}</p>
         </> : <>
           <p className="big-num">{status.internetPermission ? '?' : '0'} <small>{t('network calls')}</small></p>
           <p className="muted">{status.internetPermission
-            ? t('This build can use the internet. Open the receipt to see every call.')
+            ? t('This build can use the internet. Setup lists every call.')
             : t('This build of JAGA has no internet permission, so Android blocks every network call. Messages are checked on this phone.')}</p>
         </>}
       </Card>
