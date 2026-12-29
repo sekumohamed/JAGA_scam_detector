@@ -83,10 +83,11 @@ fictional messages (`python -I -X utf8 analysis/language_results.py`).
 `docs/STUDY_KIT.md` is a protocol for a task-completion study (decide scam or not, with and without JAGA,
 per language); no study with people has been run yet.
 
-**AI second opinion (English beta).** A small on-device classifier (`rules/model`, 384 KB) adds a
-calibrated possible range to English messages. It can only raise the rules' result, never lower it, and
-people can turn it off in Settings. It was trained on masked public SMS datasets (CC BY 4.0, credited in
-`data/EXTERNAL_CREDITS.md` and on the app's Privacy screen) plus fictional genuine notices
+**One verdict: rules + AI (English beta).** Each message gets one result: the higher of the rules'
+result and the low end of the calibrated range from a small on-device classifier (`rules/model`, 384 KB),
+for English messages (REQ-INT-02). The AI can only raise the rules' result, never lower it, and people can
+turn it off in Settings. The web app and the phone app (for its alerts too) use the same arithmetic. It was trained on masked public SMS datasets (CC BY 4.0, credited in
+`data/EXTERNAL_CREDITS.md` and in the app's Settings) plus fictional genuine notices
 (`analysis/make_notices.py`), calibrated and tested on held-back data, and checked on a frozen fictional
 Malaysian-style set (`data/synthetic/beta_heldout.jsonl`). It has not been tested on human-written
 Malaysian messages, so no language is called Supported. Rebuild it with

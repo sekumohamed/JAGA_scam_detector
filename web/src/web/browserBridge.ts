@@ -9,6 +9,8 @@ import { Analyzer, type Analysis, type RulesSpec } from '../analysis/analyzer'
 import type { Native } from '../bridge'
 import { clearAll, kvGetAll, kvPut, netAdd, netAll, openDb, type NetEntry } from './db'
 import { b64url, fromB64url, keyId, openEnvelope, pairCode, pairLink } from './handoff'
+import { loadModel, MODEL_GATE, secondOpinion } from '../secondOpinion'
+import type { Category } from '../types'
 
 const MAX_TEXT = 2000
 const DRILLS_PER_HOUR = 12
@@ -39,6 +41,11 @@ interface WebEvent {
   display?: string
   /** an unknown sender's number (phone messages only; never a contact's name) */
   from?: string
+  /** One verdict per message (owner, 29 Dec 2026): category = max(rules, lower end of the AI's range),
+   *  REQ-INT-02. ruleCategory is what the rules alone found; ai says what the AI did. */
+  ruleCategory?: string
+  ai?: 'raised' | 'same' | 'other' | 'off' | 'pending'
+  aiCell?: string
 }
 interface DrillSession { id: number; started: number; ended: number | null; scenario: string; lang: string; outcome: string | null; log: unknown }
 
@@ -61,6 +68,29 @@ export async function browserBridge(): Promise<Native> {
   if (!settings.firstUse) settings = { ...settings, firstUse }
 
   const save = (key: string, value: unknown) => { if (db) kvPut(db, key, value).catch(() => undefined) }
+  // ---- the AI part of the verdict: final = max(rules, lower end of the calibrated range) ----
+  let model: Awaited<ReturnType<typeof loadModel>> | null = null
+  const smsSpeak = (spec as unknown as { detectors: { sms_speak: Record<string, string> } }).detectors.sms_speak
+  /** Applies the AI to a message once; true if the message changed. Never lowers the rules' result. */
+  const applyAi = (e: WebEvent): boolean => {
+    if (e.ai && e.ai !== 'pending') return false
+    if (settings.secondOpinion === false) { e.ai = 'off'; return true }
+    if (!model || !e.masked) { const was = e.ai; e.ai = 'pending'; return was !== 'pending' }
+    const rc = (e.ruleCategory ?? e.category) as Category
+    const o = secondOpinion(model.clf, model.cal, model.lid, e.masked, smsSpeak, rc, e.state)
+    e.ruleCategory = rc
+    e.aiCell = o.cell
+    if (!MODEL_GATE.languages.includes(o.cell)) { e.ai = 'other'; return true }
+    e.category = o.final
+    e.ai = o.final !== rc ? 'raised' : 'same'
+    return true
+  }
+  loadModel().then((m) => {
+    model = m
+    let changed = false
+    for (const e of events) changed = applyAi(e) || changed
+    if (changed) { save('events', events); emit({ type: 'events' }) }
+  }).catch(() => undefined)
   const refreshNet = () => { if (db) netAll(db).then((n) => { netlog = n }).catch(() => undefined) }
   save('settings', settings)
   // TBD-13: messages are kept for 7 days (owner, 29 Dec 2026; was 90) unless the user picks 30, 90, 365 or "until I delete" (0)
@@ -166,7 +196,8 @@ export async function browserBridge(): Promise<Native> {
     event: (id: number) => {
       const e = events.find((x) => x.id === id)
       if (!e) return err('not_found')
-      return JSON.stringify({ ...row(e), rules: e.rules.map(ruleJson), evidence: e.evidence, signals: e.signals, masked: e.masked, features: e.features, display: e.display ?? null, from: e.from ?? null })
+      return JSON.stringify({ ...row(e), rules: e.rules.map(ruleJson), evidence: e.evidence, signals: e.signals, masked: e.masked, features: e.features, display: e.display ?? null, from: e.from ?? null,
+        ruleCategory: e.ruleCategory ?? e.category, ai: e.ai ?? null, aiCell: e.aiCell ?? null })
     },
     receipt: (id: number) => {
       const e = events.find((x) => x.id === id)
@@ -192,8 +223,9 @@ export async function browserBridge(): Promise<Native> {
         id: (events[0]?.id ?? 0) + 1, app: SOURCES[source] ?? 'Pasted', receiveTime: now, entryTime: now, checkedAt: now,
         state: truncated ? 'TRUNCATED' : 'NEW', status: 'DONE', length: [...text].length, category: a.category, rules: a.rules,
         alerted: false, demo: !!settings.demoMode, masked: a.masked, evidence: a.evidence, signals: a.signals, features: a.features,
-        display,
+        display, ruleCategory: a.category,
       }
+      applyAi(e)
       events = [e, ...events].slice(0, MAX_EVENTS)
       save('events', events)
       return ok({ id: e.id })
@@ -258,8 +290,9 @@ export async function browserBridge(): Promise<Native> {
           id: (events[0]?.id ?? 0) + 1, app: `${h.app} · from phone`, receiveTime: h.at, entryTime: h.at, checkedAt: Date.now(),
           state: 'NEW', status: 'DONE', length: [...h.masked].length, category: a.category, rules: a.rules,
           alerted: false, demo: h.app === 'Demo', masked: a.masked, evidence: a.evidence, signals: a.signals, features: a.features,
-          phoneId: h.id, phoneCategory: h.phoneCategory, display: h.display, from: h.from,
+          phoneId: h.id, phoneCategory: h.phoneCategory, display: h.display, from: h.from, ruleCategory: a.category,
         }
+        applyAi(e)
         events = [e, ...events].slice(0, MAX_EVENTS)
         firstId = e.id
         added++

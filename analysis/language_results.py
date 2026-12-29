@@ -6,7 +6,7 @@ Test sets (both frozen before they were measured, both FICTIONAL and written by 
   English  data/synthetic/beta_heldout.jsonl  100 scams + 100 genuine-but-risky notices
   Malay    data/synthetic/ms_heldout.jsonl    100 scams + 100 genuine messages, incl. hard negatives
 Systems, all on masked text: a keyword checker (baseline, English + Malay words), JAGA's rules alone, and
-rules + the AI second opinion (English beta: it abstains on other languages, so for Malay it equals the
+JAGA as shown: the higher of the rules and the AI (English beta: it abstains on other languages, so for Malay it equals the
 rules). A "warning" is Elevated or above. The 107 golden cases are shown per language as development
 cases only (the rules were written against them).
 """
@@ -31,7 +31,7 @@ eval_beta.KEYWORDS = eval_beta.KEYWORDS + ['akaun', 'sahkan', 'klik', 'hadiah', 
                                            'disekat', 'dibekukan', 'bungkusan', 'pautan', 'menang', 'percuma', 'wang']
 SETS = {'en': ('English', ROOT / 'data' / 'synthetic' / 'beta_heldout.jsonl'),
         'ms': ('Bahasa Melayu', ROOT / 'data' / 'synthetic' / 'ms_heldout.jsonl')}
-SYSTEMS = {'keyword': 'Keyword checker (baseline)', 'rules': 'JAGA rules alone', 'combined': 'Rules + AI second opinion'}
+SYSTEMS = {'keyword': 'Keyword checker (baseline)', 'rules': 'JAGA rules alone', 'combined': 'JAGA (rules + AI, the higher of the two)'}
 
 
 def sha(p):
@@ -97,8 +97,8 @@ def write(res):
             m = X['results'][k]
             L.append(f"| {nm} | {pct(m['warning_recall'])} | {pct(m['false_alarm_rate_on_legit'])} | {pct(m['high_recall_on_scam'])} |")
         if lang != 'en':
-            L += ['', f"The AI second opinion is an English beta and gave no range on {X['ai_abstained']} of {X['n']} messages here, "
-                  'so "Rules + AI" is the rules alone.']
+            L += ['', f"The AI is an English beta and gave no range on {X['ai_abstained']} of {X['n']} messages here, "
+                  "so JAGA's result is the rules alone."]
         g = X['golden_dev']
         L += ['', f"Development cases (the {g['n']} golden cases in this language, which the rules were written against; not independent): "
               f"rules catch {pct(g['rules']['warning_recall'])}, false alarms {pct(g['rules']['false_alarm_rate_on_legit'])}.", '']

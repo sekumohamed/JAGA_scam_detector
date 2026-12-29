@@ -1,21 +1,17 @@
 import { api, platform } from '../bridge'
 import { SendToWebButton } from './PhoneLink'
-import { LanguageCard } from './LanguageCard'
 import { ChallengeCard, FAMILY_PLAYBOOK } from './Challenge'
 import { PLAYBOOK_STEP } from '../playbook'
 import { useState } from 'react'
 import { saveCaseReport } from '../evidence'
 import { ThreadCard } from './ThreadCard'
 import { MessageReceipt } from './ReceiptView'
-import { LiveSecondOpinion } from './SecondOpinion'
-import { MODEL_GATE } from '../secondOpinion'
-import rulesSpec from '../../../rules/spec/jaga-rules.json'
-import type { AnalysisResult, Category, EventDetail, RuleInfo, Span } from '../types'
+import type { AiUse, AnalysisResult, Category, EventDetail, RuleInfo, Span } from '../types'
 import { Card, CATEGORY_TITLE, CategoryChip, fmtTime, go, Header } from '../ui'
 import { reasonOf, stepOf, t } from '../i18n'
 
 /** ALR-04: category, range, plain reasons and next steps. */
-export function AlertBody({ category, rules, masked, display, from, eventId, simulated }: {
+export function AlertBody({ category, rules, masked, display, from, eventId, simulated, ai }: {
   category: Category | null
   rules: RuleInfo[]
   masked: string | null
@@ -25,6 +21,7 @@ export function AlertBody({ category, rules, masked, display, from, eventId, sim
   signals?: Span[]
   eventId?: number
   simulated?: boolean
+  ai?: AiUse | null
 }) {
   const strong = category === 'HIGH' || category === 'CRITICAL'
   const steps = Array.from(new Set(rules.map(r => stepOf(r.playbook, PLAYBOOK_STEP[r.playbook])).filter((s): s is string => !!s)))
@@ -34,9 +31,9 @@ export function AlertBody({ category, rules, masked, display, from, eventId, sim
         <CategoryChip category={category} />
         <h2>{t(category ? CATEGORY_TITLE[category] : 'Not checked')}</h2>
         {simulated && <p className="tag">{t('[ SIMULATION · RECORDED DEMO ]')}</p>}
-        <p className="fine">{aiOn()
-          ? t('Result from JAGA\'s rules. For English messages, the AI second opinion (beta) below can add caution, never remove it.')
-          : t('Result from JAGA\'s rules only. The AI second opinion is turned off in Settings.')}</p>
+        <p className="fine">{t(aiOn()
+          ? "JAGA's result: the higher of its rules and, for English messages, its on-device AI model (beta). The AI can only add caution."
+          : "JAGA's result from its rules. The on-device AI model is turned off in Settings.")}</p>
       </section>
 
       {masked !== null && (
@@ -52,14 +49,16 @@ export function AlertBody({ category, rules, masked, display, from, eventId, sim
 
       <Card>
         <h3>{t('Why')}</h3>
-        {rules.length === 0
+        {rules.length === 0 && ai !== 'raised'
           ? <p>{t('No rule matched. Rules alone cannot clear a message: if anything feels off, check with the sender another way.')}</p>
-          : <ul className="bullets">{rules.map(r => <li key={r.id}>{reasonOf(r)}</li>)}</ul>}
+          : <ul className="bullets">
+              {rules.map(r => <li key={r.id}>{reasonOf(r)}</li>)}
+              {ai === 'raised' && category && <li>{t('JAGA\'s on-device AI model (English beta) rated this message at least {level}, higher than the rules alone, so JAGA shows {level}.', { level: t(LEVEL_NAME[category]) })}</li>}
+            </ul>}
       </Card>
 
       {rules.some(r => r.playbook === FAMILY_PLAYBOOK) && <ChallengeCard />}
 
-      {masked !== null && <LanguageCard masked={masked} />}
 
       <Card>
         <h3>{t('What to do now')}</h3>
@@ -92,6 +91,7 @@ function CaseReportButton({ id }: { id: number }) {
 }
 
 const aiOn = () => { try { return api.status().options?.secondOpinion !== false } catch { return true } }
+const LEVEL_NAME: Record<Category, string> = { CRITICAL: 'Critical', HIGH: 'High', ELEVATED: 'Elevated', CAUTION: 'Caution', INSUFFICIENT: 'No signs' }
 const threadOn = () => { try { return api.status().options?.threadBuffer === true } catch { return false } }
 
 export function EventView({ id }: { id: number }) {
@@ -102,11 +102,10 @@ export function EventView({ id }: { id: number }) {
     <>
       <Header back title={t('Message')} />
       <p className="pad muted">{e.app} · {fmtTime(e.receiveTime)}{e.alerted ? ' · alert shown' : ''}{e.demo ? ' · demo log' : ''}</p>
-      <AlertBody category={e.category} rules={e.rules} masked={e.masked} display={e.display} from={e.from} evidence={e.evidence} signals={e.signals} eventId={e.id} />
-      {/* TBD-20: English beta (owner, 29 Dec 2026); people can turn it off in Settings */}
-      {MODEL_GATE.passed && aiOn() && e.masked && e.category && <LiveSecondOpinion masked={e.masked} category={e.category} smsSpeak={rulesSpec.detectors.sms_speak as Record<string, string>} />}
+      {/* One verdict (owner, 29 Dec 2026): the stored category is max(rules, lower end of the AI's range) */}
+      <AlertBody category={e.category} rules={e.rules} masked={e.masked} display={e.display} from={e.from} evidence={e.evidence} signals={e.signals} eventId={e.id} ai={e.ai} />
       {threadOn() && <ThreadCard e={e} />}
-      {e.masked !== null && <MessageReceipt id={e.id} />}
+      {e.masked !== null && <MessageReceipt id={e.id} masked={e.masked} ai={e.ai ?? null} />}
       <DeleteMessage id={e.id} />
       {e.masked === null && <p className="pad muted">{t('JAGA did not check this message ({state}), so no copy was kept.', { state: e.state.toLowerCase().replace('_', ' ') })}</p>}
     </>

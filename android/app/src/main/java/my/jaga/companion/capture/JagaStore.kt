@@ -16,7 +16,7 @@ import my.jaga.companion.gate.Protection
  * single SQLite transaction (REQ-INP-40, D2).
  */
 class JagaStore private constructor(context: Context) :
-    SQLiteOpenHelper(context, "jaga.db", null, 3), GateStore {
+    SQLiteOpenHelper(context, "jaga.db", null, 4), GateStore {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)")
@@ -30,7 +30,7 @@ class JagaStore private constructor(context: Context) :
             state TEXT NOT NULL, status TEXT NOT NULL, sender_type TEXT NOT NULL,
             text_len INTEGER NOT NULL, hold_until INTEGER,
             extracted TEXT, category TEXT, rules TEXT, evidence TEXT, alerted INTEGER NOT NULL DEFAULT 0,
-            demo INTEGER NOT NULL DEFAULT 0)""")
+            demo INTEGER NOT NULL DEFAULT 0, rule_category TEXT, ai TEXT)""")
         db.execSQL("CREATE INDEX events_status ON events(status)")
         db.execSQL("CREATE TABLE counters (name TEXT PRIMARY KEY, n INTEGER NOT NULL)")
         createV3(db)
@@ -53,6 +53,11 @@ class JagaStore private constructor(context: Context) :
         if (oldVersion < 3) {
             db.execSQL("ALTER TABLE events ADD COLUMN demo INTEGER NOT NULL DEFAULT 0")
             createV3(db)
+        }
+        if (oldVersion < 4) {
+            // One verdict per message (owner, 29 Dec 2026): what the rules alone found, and what the AI did.
+            db.execSQL("ALTER TABLE events ADD COLUMN rule_category TEXT")
+            db.execSQL("ALTER TABLE events ADD COLUMN ai TEXT")
         }
     }
 
@@ -233,12 +238,23 @@ class JagaStore private constructor(context: Context) :
         }
     }
 
-    fun saveAnalysis(id: Long, category: String, rules: String, evidenceJson: String, alerted: Boolean) {
+    /** [category] is the verdict shown, max(rules, AI); [ruleCategory] what the rules alone found; [ai] what the AI did. */
+    fun saveAnalysis(id: Long, category: String, rules: String, evidenceJson: String, alerted: Boolean,
+                     ruleCategory: String = category, ai: String? = null) {
         writableDatabase.compileStatement(
-            "UPDATE events SET category=?, rules=?, evidence=?, alerted=?, status='${EventStatus.DONE.name}' WHERE id=?"
+            "UPDATE events SET category=?, rules=?, evidence=?, alerted=?, rule_category=?, ai=?, status='${EventStatus.DONE.name}' WHERE id=?"
         ).use {
             it.bindString(1, category); it.bindString(2, rules); it.bindString(3, evidenceJson)
-            it.bindLong(4, if (alerted) 1 else 0); it.bindLong(5, id); it.executeUpdateDelete()
+            it.bindLong(4, if (alerted) 1 else 0); it.bindString(5, ruleCategory)
+            if (ai == null) it.bindNull(6) else it.bindString(6, ai)
+            it.bindLong(7, id); it.executeUpdateDelete()
+        }
+    }
+
+    /** Applies the AI to a message checked before it was used (raise only); sets the verdict and what the AI did. */
+    fun saveAi(id: Long, category: String, ruleCategory: String, ai: String) {
+        writableDatabase.compileStatement("UPDATE events SET category=?, rule_category=?, ai=? WHERE id=?").use {
+            it.bindString(1, category); it.bindString(2, ruleCategory); it.bindString(3, ai); it.bindLong(4, id); it.executeUpdateDelete()
         }
     }
 
@@ -265,14 +281,16 @@ class JagaStore private constructor(context: Context) :
         val state: CaptureState, val status: EventStatus, val textLength: Int,
         val category: String?, val rules: String?, val extracted: String?, val evidence: String?, val alerted: Boolean,
         val demo: Boolean = false,
+        val ruleCategory: String? = null, val ai: String? = null,
     )
 
-    private val eventCols = "id,pkg,entry_time,receive_time,state,status,text_len,category,rules,extracted,evidence,alerted,demo"
+    private val eventCols = "id,pkg,entry_time,receive_time,state,status,text_len,category,rules,extracted,evidence,alerted,demo,rule_category,ai"
 
     private fun row(c: android.database.Cursor) = EventRow(
         c.getLong(0), c.getString(1), if (c.isNull(2)) null else c.getLong(2), c.getLong(3),
         CaptureState.valueOf(c.getString(4)), EventStatus.valueOf(c.getString(5)), c.getInt(6),
         c.getString(7), c.getString(8), c.getString(9), c.getString(10), c.getInt(11) == 1, c.getInt(12) == 1,
+        c.getString(13), c.getString(14),
     )
 
     fun event(id: Long): EventRow? =

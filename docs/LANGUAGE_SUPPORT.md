@@ -24,6 +24,6 @@ What the app says for each tier:
 
 JAGA claims **English and Bahasa Melayu** for this prototype (owner, 29 Dec 2026). Chinese and Tamil are experimental and not claimed.
 
-The English beta AI second opinion is tested on public, non-Malaysian data only, so it does not change any tier here.
+The English beta AI model (combined with the rules: JAGA shows the higher) is tested on public, non-Malaysian data only, so it does not change any tier here.
 
 See `data/README.md` for the human-written data each language needs.

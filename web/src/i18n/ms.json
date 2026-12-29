@@ -480,7 +480,21 @@
     "Yes, delete all history": "Ya, padam semua sejarah",
     "{n} message deleted.": "{n} mesej dipadam.",
     "{n} messages deleted.": "{n} mesej dipadam.",
-    "7 days": "7 hari"
+    "7 days": "7 hari",
+    "JAGA's on-device AI model (English beta) rated this message at least {level}, higher than the rules alone, so JAGA shows {level}.": "Model AI JAGA pada peranti (beta Bahasa Inggeris) menilai mesej ini sekurang-kurangnya {level}, lebih tinggi daripada peraturan sahaja, jadi JAGA menunjukkan {level}.",
+    "JAGA's result: the higher of its rules and, for English messages, its on-device AI model (beta). The AI can only add caution.": "Keputusan JAGA: yang lebih tinggi antara peraturannya dan, untuk mesej Bahasa Inggeris, model AI pada peranti (beta). AI hanya boleh menambah amaran.",
+    "JAGA's result from its rules. The on-device AI model is turned off in Settings.": "Keputusan JAGA daripada peraturannya. Model AI pada peranti dimatikan dalam Tetapan.",
+    "Checked by": "Disemak oleh",
+    "{name}. Not yet tested on real messages in this language, so treat the result as a guide.": "{name}. Belum diuji pada mesej sebenar dalam bahasa ini, jadi anggap keputusan ini sebagai panduan.",
+    "Not clear": "Tidak jelas",
+    "On-device AI model": "Model AI pada peranti",
+    "For English messages, JAGA shows the higher of its rules and a small AI model on this device, so the AI can raise the result but never lower it. Malay, Chinese and Tamil messages are checked by the rules only. Applies to messages checked from now on.": "Untuk mesej Bahasa Inggeris, JAGA menunjukkan yang lebih tinggi antara peraturannya dan model AI kecil pada peranti ini, jadi AI boleh menaikkan keputusan tetapi tidak sekali-kali menurunkannya. Mesej Bahasa Melayu, Cina dan Tamil disemak oleh peraturan sahaja. Terpakai pada mesej yang disemak mulai sekarang.",
+    "Use the AI model for English messages (beta)": "Guna model AI untuk mesej Bahasa Inggeris (beta)",
+    "Rules, and the on-device AI model (English beta), which raised the result.": "Peraturan, dan model AI pada peranti (beta Bahasa Inggeris), yang menaikkan keputusan.",
+    "Rules, and the on-device AI model (English beta), which agreed or found less, so the rules' result stands.": "Peraturan, dan model AI pada peranti (beta Bahasa Inggeris), yang bersetuju atau mendapati kurang, jadi keputusan peraturan kekal.",
+    "Rules only: the on-device AI model is an English beta and this message is not in English.": "Peraturan sahaja: model AI pada peranti ialah beta Bahasa Inggeris dan mesej ini bukan dalam Bahasa Inggeris.",
+    "Rules only: the on-device AI model is turned off in Settings.": "Peraturan sahaja: model AI pada peranti dimatikan dalam Tetapan.",
+    "Rules only so far: the on-device AI model had not loaded yet.": "Peraturan sahaja setakat ini: model AI pada peranti belum dimuatkan."
   },
   "reasons": {
     "CREDENTIAL_REQUEST": "Meminta PIN, nombor kad, kata laluan atau log masuk perbankan anda. Bank dan pegawai tidak pernah memintanya melalui mesej.",

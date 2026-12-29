@@ -16,7 +16,7 @@ Test set `data/synthetic/beta_heldout.jsonl` (SHA-256 `c3a2813a2d6a02fd…`): 10
 |---|---|---|---|
 | Keyword checker (baseline) | 82% | 82% | 65% |
 | JAGA rules alone | 72% | 3% | 25% |
-| Rules + AI second opinion | 73% | 5% | 30% |
+| JAGA (rules + AI, the higher of the two) | 73% | 5% | 30% |
 
 Development cases (the 55 golden cases in this language, which the rules were written against; not independent): rules catch 96%, false alarms 0%.
 
@@ -43,9 +43,9 @@ Test set `data/synthetic/ms_heldout.jsonl` (SHA-256 `7f7aebf5f621437e…`): 100 
 |---|---|---|---|
 | Keyword checker (baseline) | 76% | 65% | 59% |
 | JAGA rules alone | 76% | 0% | 36% |
-| Rules + AI second opinion | 76% | 0% | 36% |
+| JAGA (rules + AI, the higher of the two) | 76% | 0% | 36% |
 
-The AI second opinion is an English beta and gave no range on 200 of 200 messages here, so "Rules + AI" is the rules alone.
+The AI is an English beta and gave no range on 200 of 200 messages here, so JAGA's result is the rules alone.
 
 Development cases (the 23 golden cases in this language, which the rules were written against; not independent): rules catch 100%, false alarms 0%.
 

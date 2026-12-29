@@ -1,5 +1,7 @@
 import { api } from '../bridge'
-import type { Receipt } from '../types'
+import { useMemo } from 'react'
+import { languageOf } from '../analysis/language'
+import type { AiUse, Receipt } from '../types'
 import { Card, fmtTime } from '../ui'
 import { t } from '../i18n'
 
@@ -33,7 +35,16 @@ const KEPT_PHONE = [
 ]
 
 /** The receipt for one message, shown on its own message screen. */
-export function MessageReceipt({ id }: { id: number }) {
+const AI_NOTE: Record<AiUse, string> = {
+  raised: 'Rules, and the on-device AI model (English beta), which raised the result.',
+  same: 'Rules, and the on-device AI model (English beta), which agreed or found less, so the rules\' result stands.',
+  other: 'Rules only: the on-device AI model is an English beta and this message is not in English.',
+  off: 'Rules only: the on-device AI model is turned off in Settings.',
+  pending: 'Rules only so far: the on-device AI model had not loaded yet.',
+}
+
+export function MessageReceipt({ id, masked, ai }: { id: number; masked?: string; ai?: AiUse | null }) {
+  const lang = useMemo(() => (masked ? languageOf(masked) : null), [masked])
   let r: (Receipt & { ok?: boolean }) | null = null
   try { r = api.receipt(id) } catch { r = null }
   if (!r || r.ok === false) return null
@@ -55,6 +66,14 @@ export function MessageReceipt({ id }: { id: number }) {
           {fromPhone && <> {t('The JAGA phone app checked it first; this web app checked it again itself.')}</>}
         </span>
       </div>
+      <div className="rc-row">
+        <span className="rc-k">{t('Checked by')}</span>
+        <span className="rc-v">{t(AI_NOTE[ai ?? 'pending'])}</span>
+      </div>
+      {lang && <div className="rc-row">
+        <span className="rc-k">{t('Language')}</span>
+        <span className="rc-v">{t('{name}. Not yet tested on real messages in this language, so treat the result as a guide.', { name: lang.cell === 'unk' ? t('Not clear') : lang.name })}</span>
+      </div>}
       <div className="rc-row">
         <span className="rc-k">{t('Requests carrying this message')}</span>
         <span className="rc-v">

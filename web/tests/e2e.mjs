@@ -195,24 +195,29 @@ check('history: kept 7 days by default, receipt gives the date; going back to 7 
   oldKept && defaultDays && /Deleted automatically on/.test(oldReceipt) && asked && /1 older message deleted/.test(toastText) &&
   /no longer stored/.test(await page.textContent('main')))
 await page.goto(BASE + '#/setup')
-const soBox = page.locator('text=AI second opinion for English messages (beta)').locator('..').locator('input')
+const soBox = page.locator('text=Use the AI model for English messages (beta)').locator('..').locator('input')
 const soOnByDefault = !(await soBox.isDisabled()) && (await soBox.isChecked())
 const checkText = async (text) => {
   await page.goto(BASE + '#/check'); await page.fill('#msg', text); await page.click('text=Check message')
-  await page.waitForURL(/#\/event\/\d+/); await page.waitForSelector('main .alert-head', { timeout: 10000 }); await page.waitForTimeout(1500)
+  await page.waitForURL(/#\/event\/\d+/); await page.waitForSelector('main .alert-head', { timeout: 10000 }); await page.waitForTimeout(500)
   return page.textContent('main')
 }
-const enAi = await checkText('Hi, your parcel is waiting. Pay the RM3.20 redelivery fee today to avoid return to sender.')
+// one verdict per message (owner, 29 Dec 2026): max(rules, lower end of the AI's range); no separate AI or Language card
+const PRIZE = 'Congratulations! You have won a RM500 shopping voucher. Reply YES to claim your prize now.'
+const enAi = await checkText(PRIZE)
 const msAi = await checkText('Akaun anda telah disekat. Sila sahkan segera melalui pautan yang kami hantar.')
 await page.goto(BASE + '#/setup')
-await page.locator('text=AI second opinion for English messages (beta)').click()
-const offAi = await checkText('Hi, your parcel is waiting. Pay the RM3.20 redelivery fee today to avoid return to sender.')
+await page.locator('text=Use the AI model for English messages (beta)').click()
+const offAi = await checkText(PRIZE)
 await page.goto(BASE + '#/setup')
-await page.locator('text=AI second opinion for English messages (beta)').click()
-check('AI second opinion (English beta): on by default, gives a range on English, says English only on Malay, can be turned off',
-  soOnByDefault && /English beta/.test(enAi) && /Possible range/.test(enAi) && !/%/.test(enAi.split('AI second opinion')[1] ?? '') &&
-  /English only/.test(msAi) && !/Possible range/.test(msAi) && !/Possible range/.test(offAi) && !/AI second opinion ?English beta/.test(offAi),
-  JSON.stringify([soOnByDefault, /English beta/.test(enAi), /Possible range/.test(enAi), /English only/.test(msAi), !/Possible range/.test(msAi), !/Possible range/.test(offAi), !/AI second opinion ?English beta/.test(offAi)]))
+await page.locator('text=Use the AI model for English messages (beta)').click()
+const raisedLine = /on-device AI model \(English beta\) rated this message at least Elevated/
+check('one verdict: rules + AI (max, AI can only raise); English prize message raised to Elevated with the reason under Why; Malay is rules only; the AI can be turned off; no AI or Language card',
+  soOnByDefault && /Check this message before you act/.test(enAi) && raisedLine.test(enAi) && /which raised the result/.test(enAi) &&
+  /not in English/.test(msAi) && !raisedLine.test(msAi) &&
+  /No warning signs/.test(offAi) && /turned off in Settings/.test(offAi) &&
+  !/Possible range|AI second opinion/.test(enAi + msAi + offAi),
+  JSON.stringify([soOnByDefault, /Check this message before you act/.test(enAi), raisedLine.test(enAi), /which raised the result/.test(enAi), /not in English/.test(msAi), /No warning signs/.test(offAi), /turned off in Settings/.test(offAi), !/Possible range|AI second opinion/.test(enAi + msAi + offAi)]))
 // Ask JAGA guided chat: rules mark likely answers, the person answers, advice and a demonstration-only call card
 const histBefore = await (async () => { await page.goto(BASE + '#/history'); await page.waitForTimeout(800); return page.locator('main .event-card').count() })()
 await page.goto(BASE + '#/ask')

@@ -48,11 +48,11 @@ export function SecondOpinionNotEnglish({ cell }: { cell: string }) {
 export function SecondOpinionSetting({ on, onChange }: { on: boolean; onChange?: (on: boolean) => void }) {
   return (
     <Card>
-      <h3>{t('AI second opinion')} <span className="tier tier-experimental">{t('English beta')}</span></h3>
-      <p className="muted">{t('A small model on this device adds a possible range to English messages and can raise the result, never lower it. Malay, Chinese and Tamil messages are checked by the rules only.')} {t(MODEL_GATE.why)}</p>
+      <h3>{t('On-device AI model')} <span className="tier tier-experimental">{t('English beta')}</span></h3>
+      <p className="muted">{t('For English messages, JAGA shows the higher of its rules and a small AI model on this device, so the AI can raise the result but never lower it. Malay, Chinese and Tamil messages are checked by the rules only. Applies to messages checked from now on.')} {t(MODEL_GATE.why)}</p>
       <label className="check">
         <input type="checkbox" checked={on} disabled={!onChange} onChange={(e) => onChange?.(e.target.checked)} />
-        <span>{t('AI second opinion for English messages (beta)')}</span>
+        <span>{t('Use the AI model for English messages (beta)')}</span>
       </label>
     </Card>
   )

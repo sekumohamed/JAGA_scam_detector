@@ -8,6 +8,7 @@ import android.service.notification.StatusBarNotification
 import android.util.Log
 import my.jaga.companion.alert.AlertPolicy
 import my.jaga.companion.alert.Alerter
+import my.jaga.companion.analysis.AiCheck
 import my.jaga.companion.analysis.Analyzer
 import my.jaga.companion.analysis.Extracted
 import my.jaga.companion.analysis.Spec
@@ -94,21 +95,26 @@ class JagaListenerService : NotificationListenerService() {
         }
     }
 
-    /** Rules, then the alert decision. Logs carry category and rule ids only (REQ-INP-24). */
+    /** Rules, then the AI (raise only), then the alert decision. Logs carry category and rule ids only (REQ-INP-24). */
     private fun finish(id: Long, pkg: String, extracted: Extracted, truncated: Boolean) {
         val a = analyzer().evaluate(extracted)
-        val action = AlertPolicy.decide(a.category, store.elevatedAlertsSince(System.currentTimeMillis() - AlertPolicy.HOUR_MS))
+        // One verdict per message (owner, 29 Dec 2026): max(rules, lower end of the AI's range), English beta
+        val v = if (!store.secondOpinion()) AiCheck.Result(a.category, "off", "")
+            else runCatching { AiCheck.get(this, analyzer().spec).apply(a.masked, a.category, if (truncated) "TRUNCATED" else "NEW") }
+                .getOrElse { AiCheck.Result(a.category, "pending", "") }
+        val category = v.category
+        val action = AlertPolicy.decide(category, store.elevatedAlertsSince(System.currentTimeMillis() - AlertPolicy.HOUR_MS))
         val top = analyzer().spec.rules.filter { it.id in a.rules }.maxByOrNull { it.category }
-        val reason = (top?.reason ?: "") + if (truncated) " Only part of the message was visible." else ""
+        val reason = (top?.reason ?: if (v.ai == "raised") "JAGA's on-device AI model rated this message ${category.name.lowercase()}." else "") + if (truncated) " Only part of the message was visible." else ""
         val evidence = JSONArray().apply { a.evidence.forEach { put(JSONArray().put(it.start).put(it.end).put(it.rule)) } }
-        val alerted = Alerter.post(this, id, action, a.category, MainActivity.label(pkg), reason)
-        store.saveAnalysis(id, a.category.name, a.rules.joinToString(","), evidence.toString(), alerted)
+        val alerted = Alerter.post(this, id, action, category, MainActivity.label(pkg), reason)
+        store.saveAnalysis(id, category.name, a.rules.joinToString(","), evidence.toString(), alerted, a.category.name, v.ai)
         // DRL-16: Demo-mode events stay out of the analysed and alert metrics.
         val demo = store.event(id)?.demo == true
         store.commit("", null, emptyList(), emptyList(),
             if (demo) mapOf("demo_analysed" to 1)
-            else mapOf("analysed_${a.category.name.lowercase()}" to 1) + (if (alerted) mapOf("alert_posted" to 1) else emptyMap()))
-        Log.i(TAG, "analysed: category=${a.category} rules=${a.rules} action=$action posted=$alerted demo=$demo")
+            else mapOf("analysed_${category.name.lowercase()}" to 1) + (if (alerted) mapOf("alert_posted" to 1) else emptyMap()))
+        Log.i(TAG, "analysed: category=$category ruleCategory=${a.category} ai=${v.ai} rules=${a.rules} action=$action posted=$alerted demo=$demo")
     }
 
     private fun recoverPending(): Int {

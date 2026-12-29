@@ -61,7 +61,15 @@ export interface EventDetail extends Omit<EventRow, 'rules'> {
   display?: string | null
   /** an unknown sender's number; null for saved contacts, pasted messages and older entries */
   from?: string | null
+  /** what the rules alone found, and what the AI did (category is the higher of the two) */
+  ruleCategory?: Category | null
+  ai?: AiUse | null
+  aiCell?: string | null
 }
+
+/** raised: the AI made the result higher; same: it agreed or was lower; other: not English, rules only;
+ *  off: turned off in Settings; pending: the model had not loaded yet */
+export type AiUse = 'raised' | 'same' | 'other' | 'off' | 'pending'
 
 export interface NetCall { at: number; host: string; purpose: string; bytesOut: number; bytesIn: number; ok: boolean }
 

@@ -10,6 +10,7 @@ import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import my.jaga.companion.alert.Alerter
+import my.jaga.companion.analysis.AiCheck
 import my.jaga.companion.analysis.Analysis
 import my.jaga.companion.analysis.Category
 import my.jaga.companion.analysis.Extracted
@@ -193,7 +194,15 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
     /** One event: masked text, the stored rule result, and the rules' plain reasons (ALR-04). */
     @JavascriptInterface
     fun event(id: Long): String {
-        val r = store.event(id) ?: return err("not_found")
+        var r = store.event(id) ?: return err("not_found")
+        // A message checked before the AI was part of the verdict: apply it once now (raise only).
+        if (r.ai == null && r.extracted != null && r.category != null) runCatching {
+            val rc = Category.valueOf(r.category!!)
+            val v = if (!store.secondOpinion()) AiCheck.Result(rc, "off", "")
+                else AiCheck.get(activity, analyzer.spec).apply(Extracted.fromJson(r.extracted!!).masked, rc, r.state.name)
+            store.saveAi(r.id, v.category.name, rc.name, v.ai)
+            r = store.event(id) ?: r
+        }
         val rules = analyzer.spec.rules.associateBy { it.id }
         val fired = r.rules?.split(",")?.filter { it.isNotBlank() }.orEmpty()
         val o = JSONObject()
@@ -205,6 +214,7 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
                 fired.forEach { rid -> rules[rid]?.let { put(ruleJson(it.id, it.category, it.reason, it.playbook)) } }
             })
             .put("evidence", JSONArray(r.evidence ?: "[]"))
+            .put("ruleCategory", r.ruleCategory ?: r.category ?: JSONObject.NULL).put("ai", r.ai ?: JSONObject.NULL)
         if (r.extracted != null) {
             val ex = Extracted.fromJson(r.extracted)
             o.put("masked", ex.masked).put("features", JSONArray(ex.features))

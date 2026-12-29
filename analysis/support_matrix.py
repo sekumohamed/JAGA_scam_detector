@@ -115,7 +115,7 @@ def main():
            '- **Experimental**: "Experimental for this language: tested on N messages, may miss scams or raise false alarms."',
            '- **Unsupported**: "Not tested for this language yet. Warning-sign rules still run; the result may be less reliable."',
            '', 'JAGA claims **English and Bahasa Melayu** for this prototype (owner, 29 Dec 2026). Chinese and Tamil are experimental and not claimed.',
-           '', 'The English beta AI second opinion is tested on public, non-Malaysian data only, so it does not change any tier here.',
+           '', 'The English beta AI model (combined with the rules: JAGA shows the higher) is tested on public, non-Malaysian data only, so it does not change any tier here.',
            '', 'See `data/README.md` for the human-written data each language needs.', '']
     (ROOT / 'docs' / 'LANGUAGE_SUPPORT.md').write_text('\n'.join(md), encoding='utf-8')
     for r in rows:

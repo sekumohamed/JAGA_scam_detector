@@ -25,6 +25,8 @@ android {
 
     // REQ-ARC-01: the app bundles the same rule spec the Python runtime reads.
     sourceSets.getByName("main").assets.directories.add("../../rules/spec")
+    // One verdict per message (owner, 29 Dec 2026): the English beta model, so alerts use max(rules, AI).
+    sourceSets.getByName("main").assets.directories.add("../../rules/model")
     // REQ-PRV-11, D6: the React interface, built by web/ (npm run build) into web/dist/web.
     sourceSets.getByName("main").assets.directories.add("../../web/dist")
 }

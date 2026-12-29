@@ -94,7 +94,7 @@ def main():
     n5 = normalise(a5.masked, an.sms)
     u5 = conformal.apply(art, clf.probabilities(n5.cps), li.identify(n5)[0], 'NEW')
     systems = {'keyword': 'Keyword checker (baseline)', 'rules': 'JAGA rules alone (today)', 'model': 'Model alone (reference)',
-               'combined': 'Rules + AI second opinion (beta)'}
+               'combined': 'JAGA: rules + AI, the higher (beta)'}
     res = {'model': clf.meta['sha256'][:12], 'split_salt': BETA_SALT, 'split_share': BETA_SHARE, 'test_n': len(test),
            'test_truth': dict(Counter(NAMES[r['truth']] for r in test)), 'test_cells': dict(Counter(r['cell'] for r in test)),
            'test': {k: metrics(test, k) for k in systems}, 'golden_synthetic': {k: metrics(gold, k) for k in systems},
