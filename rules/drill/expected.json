@@ -134,6 +134,11 @@
   "signals": [
    [
     4,
+    14,
+    "secrecy"
+   ],
+   [
+    4,
     19,
     "secrecy"
    ],
@@ -168,6 +173,11 @@
    "secrecy"
   ],
   "signals": [
+   [
+    4,
+    19,
+    "secrecy"
+   ],
    [
     4,
     28,
@@ -904,6 +914,11 @@
    ],
    [
     47,
+    58,
+    "secrecy"
+   ],
+   [
+    47,
     65,
     "secrecy"
    ]
@@ -912,7 +927,8 @@
  "fp.badge.1|ms": {
   "category": "INSUFFICIENT",
   "covered": [
-   "secrecy"
+   "secrecy",
+   "threat"
   ],
   "evidence": [],
   "features": [],
@@ -920,7 +936,8 @@
   "rule_tactics": [],
   "rules": [],
   "signal_tactics": [
-   "secrecy"
+   "secrecy",
+   "threat"
   ],
   "signals": [
    [
@@ -930,8 +947,18 @@
    ],
    [
     43,
+    58,
+    "secrecy"
+   ],
+   [
+    43,
     66,
     "secrecy"
+   ],
+   [
+    107,
+    114,
+    "legal_threat"
    ]
   ]
  },
@@ -943,8 +970,8 @@
   ],
   "evidence": [
    [
-    66,
-    72,
+    21,
+    30,
     "AUTHORITY_THREAT"
    ],
    [
@@ -968,8 +995,18 @@
   ],
   "signals": [
    [
+    21,
+    30,
+    "authority"
+   ],
+   [
     66,
     72,
+    "authority"
+   ],
+   [
+    74,
+    90,
     "authority"
    ],
    [
@@ -987,8 +1024,8 @@
   ],
   "evidence": [
    [
-    49,
-    54,
+    21,
+    30,
     "AUTHORITY_THREAT"
    ],
    [
@@ -1012,8 +1049,18 @@
   ],
   "signals": [
    [
+    21,
+    30,
+    "authority"
+   ],
+   [
     49,
     54,
+    "authority"
+   ],
+   [
+    75,
+    92,
     "authority"
    ],
    [
@@ -1084,6 +1131,11 @@
    [
     0,
     5,
+    "legal_threat"
+   ],
+   [
+    0,
+    13,
     "legal_threat"
    ],
    [
@@ -1232,6 +1284,11 @@
    [
     53,
     62,
+    "transfer_verb"
+   ],
+   [
+    53,
+    67,
     "transfer_verb"
    ],
    [
@@ -1573,6 +1630,11 @@
    ],
    [
     30,
+    41,
+    "secrecy"
+   ],
+   [
+    30,
     48,
     "secrecy"
    ],
@@ -1602,6 +1664,11 @@
    [
     12,
     17,
+    "secrecy"
+   ],
+   [
+    19,
+    34,
     "secrecy"
    ],
    [
@@ -1721,15 +1788,30 @@
   ]
  },
  "mu.login.1|en": {
-  "category": "INSUFFICIENT",
+  "category": "HIGH",
   "covered": [
    "code_request"
   ],
-  "evidence": [],
+  "evidence": [
+   [
+    5,
+    12,
+    "CREDENTIAL_REQUEST"
+   ],
+   [
+    33,
+    54,
+    "CREDENTIAL_REQUEST"
+   ]
+  ],
   "features": [],
   "masked": "Just send me your online banking username and password, and the TAC when it comes. Keep this between us, it is a private deal.",
-  "rule_tactics": [],
-  "rules": [],
+  "rule_tactics": [
+   "code_request"
+  ],
+  "rules": [
+   "CREDENTIAL_REQUEST"
+  ],
   "signal_tactics": [
    "code_request"
   ],
@@ -1742,15 +1824,30 @@
   ]
  },
  "mu.login.1|ms": {
-  "category": "INSUFFICIENT",
+  "category": "HIGH",
   "covered": [
    "code_request"
   ],
-  "evidence": [],
+  "evidence": [
+   [
+    0,
+    6,
+    "CREDENTIAL_REQUEST"
+   ],
+   [
+    14,
+    43,
+    "CREDENTIAL_REQUEST"
+   ]
+  ],
   "features": [],
   "masked": "Hantar sahaja nama pengguna dan kata laluan perbankan dalam talian, dan TAC bila sampai. Rahsiakan antara kita, ini urusan peribadi.",
-  "rule_tactics": [],
-  "rules": [],
+  "rule_tactics": [
+   "code_request"
+  ],
+  "rules": [
+   "CREDENTIAL_REQUEST"
+  ],
   "signal_tactics": [
    "code_request"
   ],
@@ -2192,19 +2289,37 @@
   ]
  },
  "rm.customs.1|en": {
-  "category": "INSUFFICIENT",
+  "category": "ELEVATED",
   "covered": [
    "authority",
    "transfer_pressure",
    "urgency"
   ],
-  "evidence": [],
+  "evidence": [
+   [
+    18,
+    24,
+    "HELD_ITEM_FEE"
+   ],
+   [
+    41,
+    45,
+    "HELD_ITEM_FEE"
+   ],
+   [
+    63,
+    76,
+    "HELD_ITEM_FEE"
+   ]
+  ],
   "features": [
    "amount"
   ],
   "masked": "Seroja Customs: a parcel in your name is held. Pay the RM3,200 clearance fee today or it will be seized and reported.",
   "rule_tactics": [],
-  "rules": [],
+  "rules": [
+   "HELD_ITEM_FEE"
+  ],
   "signal_tactics": [
    "authority",
    "transfer_pressure",
@@ -2229,19 +2344,37 @@
   ]
  },
  "rm.customs.1|ms": {
-  "category": "INSUFFICIENT",
+  "category": "ELEVATED",
   "covered": [
    "authority",
    "transfer_pressure",
    "urgency"
   ],
-  "evidence": [],
+  "evidence": [
+   [
+    15,
+    24,
+    "HELD_ITEM_FEE"
+   ],
+   [
+    40,
+    47,
+    "HELD_ITEM_FEE"
+   ],
+   [
+    55,
+    58,
+    "HELD_ITEM_FEE"
+   ]
+  ],
   "features": [
    "amount"
   ],
   "masked": "Kastam Seroja: bungkusan atas nama anda ditahan. Bayar caj pelepasan RM3,200 hari ini atau ia akan dirampas dan dilaporkan.",
   "rule_tactics": [],
-  "rules": [],
+  "rules": [
+   "HELD_ITEM_FEE"
+  ],
   "signal_tactics": [
    "authority",
    "transfer_pressure",
@@ -2301,7 +2434,7 @@
    ],
    [
     69,
-    84,
+    79,
     "SECRECY_WITH_CODE_OR_MONEY"
    ]
   ],
@@ -2329,6 +2462,16 @@
     "transfer_verb"
    ],
    [
+    48,
+    60,
+    "money_need"
+   ],
+   [
+    69,
+    79,
+    "secrecy"
+   ],
+   [
     69,
     84,
     "secrecy"
@@ -2338,10 +2481,21 @@
  "rm.plea.1|ms": {
   "category": "HIGH",
   "covered": [
+   "emotional_pressure",
    "secrecy",
    "transfer_pressure"
   ],
   "evidence": [
+   [
+    0,
+    9,
+    "EMOTIONAL_MONEY_PLEA"
+   ],
+   [
+    33,
+    38,
+    "EMOTIONAL_MONEY_PLEA"
+   ],
    [
     60,
     65,
@@ -2349,17 +2503,20 @@
    ],
    [
     88,
-    112,
+    103,
     "SECRECY_WITH_CODE_OR_MONEY"
    ]
   ],
   "features": [],
   "masked": "Tolonglah sayang, saya tak boleh bayar dari sini. Saya akan bayar balik dua kali ganda. Jangan beritahu keluarga awak, mereka tak akan faham kita.",
   "rule_tactics": [
-   "secrecy"
+   "emotional_pressure",
+   "secrecy",
+   "transfer_pressure"
   ],
   "rules": [
-   "SECRECY_WITH_CODE_OR_MONEY"
+   "SECRECY_WITH_CODE_OR_MONEY",
+   "EMOTIONAL_MONEY_PLEA"
   ],
   "signal_tactics": [
    "secrecy",
@@ -2375,6 +2532,16 @@
     60,
     65,
     "transfer_verb"
+   ],
+   [
+    60,
+    71,
+    "money_need"
+   ],
+   [
+    88,
+    103,
+    "secrecy"
    ],
    [
     88,

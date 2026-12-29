@@ -116,6 +116,16 @@
     "Result from JAGA's rules only. The AI second opinion is turned off in Settings.": "Keputusan daripada peraturan JAGA sahaja. Pendapat kedua AI dimatikan dalam Tetapan."
   },
   "reasons": {
+    "CREDENTIAL_REQUEST": "Meminta PIN, nombor kad, kata laluan atau log masuk perbankan anda. Bank dan pegawai tidak pernah memintanya melalui mesej.",
+    "GIFT_CARD_CODES": "Meminta anda membeli kad top-up atau kad hadiah dan menghantar kodnya. Wang itu tidak boleh dikesan atau dipulangkan.",
+    "THREAT_WITH_PAYMENT": "Mengugut tangkapan, pertuduhan atau kes dan meminta anda membayar. Kes sebenar tidak diselesaikan melalui mesej.",
+    "EMOTIONAL_MONEY_PLEA": "Rayuan beremosi untuk wang dengan segera. Telefon orang itu di nombor yang anda sudah tahu sebelum menghantar apa-apa.",
+    "HELD_ITEM_FEE": "Mengatakan bungkusan atau hadiah ditahan dan meminta yuran untuk melepaskannya.",
+    "FEE_TO_RELEASE": "Meminta yuran sebelum pinjaman, hadiah atau bayaran dilepaskan. Yang sebenar menolak yuran daripada jumlah, bukan dahulu.",
+    "MULE_RECRUIT": "Meminta untuk menggunakan akaun bank anda bagi menerima wang orang lain. Ini menjadikan anda akaun keldai, satu jenayah.",
+    "INVESTMENT_PUSH": "Mempromosikan kumpulan dagangan atau pelaburan dan meminta anda deposit dengan cepat.",
+    "PRIZE_WITH_DETAILS": "Mengatakan anda menang atau layak menerima wang dan meminta butiran bank atau peribadi anda.",
+    "FAKE_TECH_SUPPORT": "Mengatakan telefon anda ada virus dan meminta anda memasang aplikasi. Sokongan sebenar tidak berbuat begitu melalui mesej.",
     "OTP_REQUEST": "Meminta anda berkongsi kod sekali guna. Bank dan pegawai tidak pernah memintanya.",
     "SECRECY_WITH_CODE_OR_MONEY": "Menyuruh anda merahsiakannya sambil meminta kod atau wang.",
     "SAFE_ACCOUNT_TRANSFER": "Meminta anda memindahkan wang ke 'akaun selamat'. Tiada bank atau agensi yang berbuat begini.",

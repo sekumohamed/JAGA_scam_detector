@@ -1,6 +1,6 @@
 {
   "spec": "jaga-rules",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "status": "PROTOTYPE. Lexicons written by the build assistant and NOT yet reviewed by fluent speakers (LNG-06). Treat every language as Experimental.",
   "notes": [
     "One spec, three runtimes: analysis/jaga (Python), android/.../analysis (Kotlin) and web/src/analysis (TypeScript) all read this file (REQ-ARC-01, ARC-06).",
@@ -8,7 +8,8 @@
     "Han and kana phrases match without word boundaries.",
     "Windows and offsets count Unicode code points in the masked text.",
     "signal_lexicons are reported as warning-sign words, [start, end, lexicon], for explanations and the drill coach. They never change the category.",
-    "0.3.0 (TBD-24): digits split by spaces, dots or dashes are masked; links with a scheme are read before e-mail addresses, and a link with an @ before its host is flagged; bracketed tags typed by the sender get full-width brackets so they cannot pass for JAGA placeholders or labels."
+    "0.3.0 (TBD-24): digits split by spaces, dots or dashes are masked; links with a scheme are read before e-mail addresses, and a link with an @ before its host is flagged; bracketed tags typed by the sender get full-width brackets so they cannot pass for JAGA placeholders or labels.",
+    "0.4.0 (29 Dec 2026): digits glued to letters (parcel numbers like X79852620MY) are no longer masked as codes; 10 new rules and more English and Malay phrases for credential requests, gift-card codes, threats with payment, emotional pleas, held parcels, upfront fees, money mules, investment pushes, prize details and fake tech support. Developed on rules/dev/rule_practice.jsonl only."
   ],
   "categories": ["INSUFFICIENT", "CAUTION", "ELEVATED", "HIGH", "CRITICAL"],
   "signal_lexicons": ["authority", "legal_threat", "account_threat", "urgency", "urgency_strong", "secrecy", "transfer_verb", "safe_account", "install_lure", "otp_word", "new_number", "money_need"],
@@ -17,13 +18,15 @@
       "otp", "tac", "one time password", "one-time password", "verification code", "security code", "otp code", "tac code",
       "kod pengesahan", "kod keselamatan", "kod tac", "kod otp", "nombor tac", "nombor otp",
       "验证码", "驗證碼", "动态码", "一次性密码",
-      "ஒருமுறை கடவுச்சொல்*", "சரிபார்ப்பு குறியீடு*", "otp எண்*"
+      "ஒருமுறை கடவுச்சொல்*", "சரிபார்ப்பு குறியீடு*", "otp எண்*",
+      "code we sent", "the code we sent", "code sent to your phone", "kod yang kami hantar", "kod yang dihantar"
     ],
     "share_verb": [
       "share", "send", "give", "forward", "tell", "provide", "reply with", "send back", "screenshot",
       "kongsi*", "hantar*", "beri", "berikan", "bagi", "beritahu", "bagitau", "bgtau", "kasi",
       "提供", "发送", "发给", "告诉", "转发", "分享", "给我",
-      "பகிர*", "அனுப்ப*", "சொல்ல*", "கொடு*", "anuppu*", "sollu*", "kodu*"
+      "பகிர*", "அனுப்ப*", "சொல்ல*", "கொடு*", "anuppu*", "sollu*", "kodu*",
+      "read us", "read me", "read out", "bacakan"
     ],
     "negation": [
       "never", "do not", "don't", "dont", "not", "no one", "nobody",
@@ -52,25 +55,29 @@
       "unusual activity", "suspicious activity", "unauthorised", "unauthorized", "restricted",
       "disekat", "dibekukan", "digantung", "ditutup", "akan ditutup", "aktiviti mencurigakan", "disekat sementara",
       "冻结", "封锁", "停用", "暂停", "异常", "被锁",
-      "முடக்க*", "தடை*", "நிறுத்தப்*"
+      "முடக்க*", "தடை*", "நிறுத்தப்*",
+      "disconnected", "diputuskan"
     ],
     "authority": [
       "police", "polis", "pdrm", "court", "mahkamah", "magistrate", "majistret", "lhdn", "inland revenue", "hasil",
       "bank negara", "bnm", "customs", "kastam", "immigration", "imigresen", "mcmc", "sprm", "macc", "officer", "pegawai",
       "警察", "警方", "法院", "海关", "国家银行", "税务局", "反贪会", "移民局",
-      "காவல்*", "போலீஸ்*", "நீதிமன்ற*", "kaaval"
+      "காவல்*", "போலீஸ்*", "நீதிமன்ற*", "kaaval",
+      "inspector", "inspektor", "sergeant", "sarjan", "commercial crime", "jenayah komersial", "investigating officer", "pegawai penyiasat"
     ],
     "legal_threat": [
       "arrest", "arrested", "warrant", "summons", "money laundering", "jail", "prison", "lawsuit", "legal action", "blacklisted",
       "saman", "waran", "tangkap", "ditangkap", "pengubahan wang haram", "penjara", "tindakan undang-undang", "disenarai hitam",
       "逮捕", "通缉", "洗钱", "传票", "坐牢", "法律行动", "黑名单",
-      "கைது*", "வாரண்ட்*", "பணமோசடி*", "சிறை*"
+      "கைது*", "வாரண்ட்*", "பணமோசடி*", "சிறை*",
+      "charged in court", "be prosecuted", "didakwa", "mule account", "akaun keldai", "drug case", "kes dadah", "illegal activity", "aktiviti haram", "case has been filed", "kes telah difailkan", "police will come", "polis akan datang", "investigated", "disiasat", "arrest warrant", "waran tangkap"
     ],
     "transfer_verb": [
       "transfer", "bank in", "bank-in", "pay", "payment", "deposit", "send money", "top up", "top-up", "duitnow",
       "pindahkan", "pindah", "masukkan wang", "masukkan duit", "bayar", "bayaran", "tambah nilai",
       "转账", "转帐", "汇款", "付款", "打款", "存入",
-      "பணம் அனுப்ப*", "செலுத்த*", "panam anuppu*"
+      "பணம் அனுப்ப*", "செலுத்த*", "panam anuppu*",
+      "move your money", "move your savings", "pindahkan wang", "pindahkan simpanan"
     ],
     "safe_account": [
       "safe account", "secure account", "safety account", "holding account", "akaun selamat", "akaun yang selamat", "akaun keselamatan",
@@ -81,7 +88,8 @@
       "keep this secret", "keep it secret", "keep this confidential", "secret", "confidential", "don't tell anyone", "do not tell anyone", "don't tell your", "do not tell your",
       "rahsia", "sulit", "jangan beritahu sesiapa", "jangan bagitau sesiapa", "jangan beritahu keluarga",
       "保密", "不要告诉任何人", "不要告诉家人", "别告诉",
-      "ரகசிய*", "யாரிடமும் சொல்ல*"
+      "ரகசிய*", "யாரிடமும் சொல்ல*",
+      "don't tell", "do not tell", "jangan beritahu", "jangan bagitau", "do not inform", "jangan maklumkan", "do not call anyone", "don't call anyone", "jangan telefon sesiapa", "settle it quietly", "secara senyap"
     ],
     "install_lure": [
       "download", "install", "apk", "muat turun", "pasang aplikasi", "pasang app",
@@ -98,17 +106,20 @@
       "fee", "fees", "processing fee", "admin fee", "delivery fee", "handling fee", "customs fee", "tax",
       "cukai", "yuran", "caj", "bayaran pemprosesan", "bayaran pentadbiran",
       "手续费", "费用", "税费", "运费",
-      "கட்டணம்*"
+      "கட்டணம்*",
+      "administrative charge", "admin charge", "release fee", "clearance fee", "yuran pelepasan", "caj pentadbiran", "yuran proses"
     ],
     "new_number": [
       "my new number", "this is my new number", "new number", "changed my number", "nombor baru", "no baru", "nombor baharu",
       "我的新号码", "换号码", "新号码", "新號碼",
-      "புதிய எண்*", "pudhiya number", "puthiya number"
+      "புதிய எண்*", "pudhiya number", "puthiya number",
+      "lost my phone", "using my friend number", "using my friend's number", "guna nombor kawan", "phone hilang", "telefon hilang", "handphone hilang"
     ],
     "money_need": [
       "need money", "urgent money", "borrow", "lend me", "help me pay", "pinjam", "pinjamkan", "perlu duit", "perlukan duit", "tolong bayar",
       "借钱", "急需钱", "借我", "帮我付",
-      "பணம் தேவை*", "panam venum", "kadan"
+      "பணம் தேவை*", "panam venum", "kadan",
+      "need rm*", "perlukan rm*", "perlu rm*", "send rm*", "hantar rm*", "i owe", "pay you back", "repay you", "bayar balik"
     ],
     "callback": [
       "call", "call us", "call this number", "call back", "contact", "whatsapp", "reply", "hubungi", "telefon", "call balik",
@@ -121,7 +132,8 @@
     "parcel": [
       "parcel", "package", "delivery", "courier", "shipment", "bungkusan", "penghantaran", "kurier", "pos laju",
       "包裹", "快递", "快遞", "货件",
-      "பார்சல்*", "டெலிவரி*"
+      "பார்சல்*", "டெலிவரி*",
+      "gift box", "kotak hadiah"
     ],
     "job": [
       "part time job", "part-time job", "work from home", "daily salary", "earn rm", "commission per task",
@@ -133,12 +145,46 @@
       "guaranteed return", "guaranteed profit", "guaranteed returns", "risk free", "risk-free", "double your money",
       "pulangan dijamin", "untung dijamin", "keuntungan dijamin", "tanpa risiko",
       "保证回报", "稳赚", "保本", "无风险", "翻倍",
-      "உறுதியான லாபம்*", "இரட்டிப்பு*"
+      "உறுதியான லாபம்*", "இரட்டிப்பு*",
+      "guaranteed daily returns", "guaranteed daily", "pulangan harian terjamin", "pulangan terjamin", "keuntungan terjamin"
     ],
     "click_verb": [
       "click", "tap", "visit", "open", "log in", "login", "verify", "update your", "klik", "tekan", "layari", "log masuk", "sahkan", "kemas kini",
       "点击", "打开", "登录", "验证",
       "கிளிக்*", "திற*", "சரிபார்*"
+    ],
+    "ask_verb": [
+      "confirm", "confirming", "replying with", "reply with", "give us", "give me", "send us", "send me", "share", "provide", "membalas", "balas", "berikan", "hantar*", "kongsi*", "sahkan"
+    ],
+    "credential": [
+      "your pin", "pin number", "6-digit pin", "6 digit pin", "atm pin", "card pin", "pin 6 digit", "pin anda", "nombor pin", "cvv", "cvc", "card number", "nombor kad", "online banking login", "banking login", "online banking password", "banking password", "bank password", "login details", "kata laluan bank", "kata laluan perbankan", "username and password", "nama pengguna dan kata laluan"
+    ],
+    "personal_details": [
+      "ic number", "nombor ic", "bank details", "butiran bank", "account details", "butiran akaun"
+    ],
+    "pay_demand": [
+      "settle", "settlement", "jelaskan", "penyelesaian", "selesaikan"
+    ],
+    "plea": [
+      "begging you", "i beg you", "i really need help", "i am in trouble", "i'm in trouble", "they are threatening me", "in hospital", "merayu", "tolonglah", "dalam masalah", "ada masalah besar", "don't be angry", "jangan marah"
+    ],
+    "held": [
+      "held", "detained", "stopped", "on hold", "ditahan", "tertahan"
+    ],
+    "release_money": [
+      "to release", "will be released", "be released after", "to receive the money", "first to receive", "untuk melepaskan", "akan dikeluarkan", "dikeluarkan selepas", "untuk terima wang", "untuk menerima wang", "dahulu untuk terima"
+    ],
+    "mule": [
+      "payment agent", "ejen pembayaran", "receive transfers in your account", "terima pindahan dalam akaun", "use your bank account", "guna akaun bank anda", "rent your bank account", "sewa akaun bank", "hiring account holders", "let us use your"
+    ],
+    "investment": [
+      "signal group", "stock signal", "trading platform", "platform dagangan", "investment group", "kumpulan pelaburan", "pelaburan saham", "gold trading", "dagangan emas", "forex", "crypto", "kripto", "profit last week", "untung minggu lepas"
+    ],
+    "gift_card": [
+      "top-up cards", "top up cards", "game cards", "gift cards", "gift card", "kad top-up", "kad hadiah", "kad permainan", "reload card"
+    ],
+    "tech_support": [
+      "virus", "infected", "malware", "security app", "aplikasi keselamatan", "tech team", "technical support"
     ]
   },
   "rules": [
@@ -337,6 +383,97 @@
       "playbook": "authority-impersonation",
       "fp_limit": 0.02,
       "all": [{"feature": "fake_jaga_label"}]
+    },
+    {
+      "id": "CREDENTIAL_REQUEST",
+      "category": "HIGH",
+      "reason": "Asks for your PIN, card number, password or banking login. No bank or official ever asks for these by message.",
+      "playbook": "bank-phishing",
+      "fp_limit": 0.02,
+      "all": [{"lex": "ask_verb"}, {"lex": "credential"}],
+      "window": 50,
+      "none_near": [{"lex": "negation", "before": 60}, {"lex": "negation_post", "after": 20}]
+    },
+    {
+      "id": "GIFT_CARD_CODES",
+      "category": "HIGH",
+      "reason": "Asks you to buy top-up or gift cards and send the codes. Once sent, the money cannot be traced or returned.",
+      "playbook": "payment-pressure",
+      "fp_limit": 0.02,
+      "all": [{"lex": "gift_card"}, {"any": [{"lex": "share_verb"}, {"lex": "money_need"}, {"lex": "transfer_verb"}]}],
+      "window": 160
+    },
+    {
+      "id": "THREAT_WITH_PAYMENT",
+      "category": "ELEVATED",
+      "reason": "Threatens arrest, charges or a case and asks you to pay or settle. Real cases are never settled by a message.",
+      "playbook": "authority-impersonation",
+      "fp_limit": 0.02,
+      "all": [{"lex": "legal_threat"}, {"any": [{"lex": "transfer_verb"}, {"lex": "fee"}, {"lex": "pay_demand"}]}],
+      "window": 200,
+      "none_near": [{"lex": "negation", "before": 60}, {"lex": "negation_post", "after": 20}]
+    },
+    {
+      "id": "EMOTIONAL_MONEY_PLEA",
+      "category": "ELEVATED",
+      "reason": "An emotional plea for money in a hurry. Call the person on a number you already know before you send anything.",
+      "playbook": "family-emergency-from-a-new-number",
+      "fp_limit": 0.02,
+      "all": [{"lex": "plea"}, {"any": [{"lex": "money_need"}, {"lex": "transfer_verb"}]}],
+      "window": 200
+    },
+    {
+      "id": "HELD_ITEM_FEE",
+      "category": "ELEVATED",
+      "reason": "Says a parcel or gift is held and asks for a fee to release it.",
+      "playbook": "parcel-scam",
+      "fp_limit": 0.02,
+      "all": [{"lex": "parcel"}, {"lex": "held"}, {"lex": "fee"}],
+      "window": 200
+    },
+    {
+      "id": "FEE_TO_RELEASE",
+      "category": "ELEVATED",
+      "reason": "Asks for a fee before releasing a loan, prize or payout. Real ones take fees from the amount, not upfront.",
+      "playbook": "prize-scam",
+      "fp_limit": 0.02,
+      "all": [{"lex": "fee"}, {"lex": "release_money"}],
+      "window": 120
+    },
+    {
+      "id": "MULE_RECRUIT",
+      "category": "ELEVATED",
+      "reason": "Asks to use your bank account to receive money for others. This makes you a money mule, which is a crime.",
+      "playbook": "job-task-scam",
+      "fp_limit": 0.02,
+      "all": [{"lex": "mule"}]
+    },
+    {
+      "id": "INVESTMENT_PUSH",
+      "category": "ELEVATED",
+      "reason": "Pushes a trading or investment group and asks you to deposit quickly.",
+      "playbook": "investment-scam",
+      "fp_limit": 0.02,
+      "all": [{"lex": "investment"}, {"any": [{"lex": "transfer_verb"}, {"lex": "urgency"}]}],
+      "window": 200
+    },
+    {
+      "id": "PRIZE_WITH_DETAILS",
+      "category": "ELEVATED",
+      "reason": "Says you won or qualify for money and asks for your bank or personal details.",
+      "playbook": "prize-scam",
+      "fp_limit": 0.02,
+      "all": [{"lex": "prize"}, {"any": [{"lex": "credential"}, {"lex": "personal_details"}]}],
+      "window": 200
+    },
+    {
+      "id": "FAKE_TECH_SUPPORT",
+      "category": "ELEVATED",
+      "reason": "Says your phone has a virus and asks you to install an app. Real support never does this by message.",
+      "playbook": "malicious-app",
+      "fp_limit": 0.02,
+      "all": [{"lex": "tech_support"}, {"lex": "install_lure"}],
+      "window": 200
     }
   ],
   "detectors": {

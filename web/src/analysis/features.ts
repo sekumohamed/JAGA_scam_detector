@@ -110,8 +110,8 @@ export class Detector {
   ]
   private accountPlain = /(?<![0-9])[0-9]{10,19}(?![0-9])/g
   private accountDashed = /(?<![0-9])[0-9]{2,6}(?:[ \-][0-9]{2,8}){1,4}(?![0-9])/g
-  private otpLong = /(?<![0-9])(?<![0-9][.,:/])[0-9]{6,8}(?![0-9])(?![.,:/][0-9])/g
-  private otpShort = /(?<![0-9])(?<![0-9][.,:/])[0-9]{4,5}(?![0-9])(?![.,:/][0-9])/g
+  private otpLong = /(?<![0-9])(?<![0-9][.,:/])[0-9]{6,8}(?![0-9])(?![.,:/][0-9])(?![A-Za-z])/g
+  private otpShort = /(?<![0-9])(?<![0-9][.,:/])[0-9]{4,5}(?![0-9])(?![.,:/][0-9])(?![A-Za-z])/g
   // links with a scheme are read before e-mail addresses (TBD-24)
   private urlScheme = new RegExp(`https?://${NS}+`, 'gi')
   // digits split by spaces, dots or dashes: "1 2 3 4 5 6" (TBD-24)

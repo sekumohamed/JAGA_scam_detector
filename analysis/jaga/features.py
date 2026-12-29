@@ -128,8 +128,8 @@ class Detector:
         ]
         self.account_plain = re.compile(r'(?<![0-9])[0-9]{10,19}(?![0-9])', F)
         self.account_dashed = re.compile(r'(?<![0-9])[0-9]{2,6}(?:[ \-][0-9]{2,8}){1,4}(?![0-9])', F)
-        self.otp_long = re.compile(r'(?<![0-9])(?<![0-9][.,:/])[0-9]{6,8}(?![0-9])(?![.,:/][0-9])', F)
-        self.otp_short = re.compile(r'(?<![0-9])(?<![0-9][.,:/])[0-9]{4,5}(?![0-9])(?![.,:/][0-9])', F)
+        self.otp_long = re.compile(r'(?<![0-9])(?<![0-9][.,:/])[0-9]{6,8}(?![0-9])(?![.,:/][0-9])(?![A-Za-z])', F)
+        self.otp_short = re.compile(r'(?<![0-9])(?<![0-9][.,:/])[0-9]{4,5}(?![0-9])(?![.,:/][0-9])(?![A-Za-z])', F)
         # links with a scheme are read before e-mail addresses, so "https://bank.com.my@x.invalid"
         # is a link (TBD-24)
         self.url_scheme = re.compile(r'https?://[^\s<>"\']+', FI)

@@ -41,7 +41,17 @@
     "PARCEL_FEE_LINK": [],
     "JOB_LURE": [],
     "GUARANTEED_RETURN": [],
-    "OFFICIAL_ON_MOBILE_NUMBER": ["authority"]
+    "OFFICIAL_ON_MOBILE_NUMBER": ["authority"],
+    "CREDENTIAL_REQUEST": ["code_request"],
+    "GIFT_CARD_CODES": ["code_request", "transfer_pressure"],
+    "THREAT_WITH_PAYMENT": ["threat", "transfer_pressure"],
+    "EMOTIONAL_MONEY_PLEA": ["emotional_pressure", "transfer_pressure"],
+    "HELD_ITEM_FEE": [],
+    "FEE_TO_RELEASE": [],
+    "MULE_RECRUIT": [],
+    "INVESTMENT_PUSH": [],
+    "PRIZE_WITH_DETAILS": [],
+    "FAKE_TECH_SUPPORT": ["install_lure"]
   },
   "checks": {
     "verified_independently": { "en": "Checked using a number you found yourself", "ms": "Semak guna nombor yang anda cari sendiri" },
