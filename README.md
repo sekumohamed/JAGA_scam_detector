@@ -78,6 +78,10 @@ This is a hackathon prototype. All test and drill messages are made up: names ar
 the reserved `.invalid` domain and phone numbers are dummies. The rules cover English, Malay,
 Manglish and some Tamil and Chinese; `docs/LANGUAGE_SUPPORT.md` says how well each is covered. JAGA
 claims English and Bahasa Melayu for this prototype; Chinese and Tamil are experimental and not claimed.
+`docs/LANGUAGE_RESULTS.md` has one result table per claimed language, each on its own frozen set of 200
+fictional messages (`python -I -X utf8 analysis/language_results.py`).
+`docs/STUDY_KIT.md` is a protocol for a task-completion study (decide scam or not, with and without JAGA,
+per language); no study with people has been run yet.
 
 **AI second opinion (English beta).** A small on-device classifier (`rules/model`, 384 KB) adds a
 calibrated possible range to English messages. It can only raise the rules' result, never lower it, and

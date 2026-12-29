@@ -1,0 +1,549 @@
+{
+  "rules_version": "0.4.0",
+  "model": "f1e7da4a42b7",
+  "languages": {
+    "en": {
+      "name": "English",
+      "set": "data/synthetic/beta_heldout.jsonl",
+      "sha256": "c3a2813a2d6a02fd",
+      "n": 200,
+      "truth": {
+        "genuine": 100,
+        "scam": 100
+      },
+      "ai_abstained": 17,
+      "results": {
+        "keyword": {
+          "confusion": [
+            [
+              18,
+              42,
+              40
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              18,
+              17,
+              65
+            ]
+          ],
+          "per_class": [
+            {
+              "class": "No signs",
+              "precision": 0.5,
+              "recall": 0.18,
+              "f1": 0.2647058823529412,
+              "n": 100
+            },
+            {
+              "class": "Elevated",
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "n": 0
+            },
+            {
+              "class": "High",
+              "precision": 0.6190476190476191,
+              "recall": 0.65,
+              "f1": 0.6341463414634146,
+              "n": 100
+            }
+          ],
+          "warning_precision": 0.5,
+          "warning_recall": 0.82,
+          "false_alarm_rate_on_legit": 0.82,
+          "high_recall_on_scam": 0.65,
+          "accuracy": 0.415
+        },
+        "rules": {
+          "confusion": [
+            [
+              97,
+              3,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              28,
+              47,
+              25
+            ]
+          ],
+          "per_class": [
+            {
+              "class": "No signs",
+              "precision": 0.776,
+              "recall": 0.97,
+              "f1": 0.8622222222222223,
+              "n": 100
+            },
+            {
+              "class": "Elevated",
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "n": 0
+            },
+            {
+              "class": "High",
+              "precision": 1.0,
+              "recall": 0.25,
+              "f1": 0.4,
+              "n": 100
+            }
+          ],
+          "warning_precision": 0.96,
+          "warning_recall": 0.72,
+          "false_alarm_rate_on_legit": 0.03,
+          "high_recall_on_scam": 0.25,
+          "accuracy": 0.61
+        },
+        "combined": {
+          "confusion": [
+            [
+              95,
+              1,
+              4
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              27,
+              43,
+              30
+            ]
+          ],
+          "per_class": [
+            {
+              "class": "No signs",
+              "precision": 0.7786885245901639,
+              "recall": 0.95,
+              "f1": 0.8558558558558559,
+              "n": 100
+            },
+            {
+              "class": "Elevated",
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "n": 0
+            },
+            {
+              "class": "High",
+              "precision": 0.8823529411764706,
+              "recall": 0.3,
+              "f1": 0.44776119402985076,
+              "n": 100
+            }
+          ],
+          "warning_precision": 0.9358974358974359,
+          "warning_recall": 0.73,
+          "false_alarm_rate_on_legit": 0.05,
+          "high_recall_on_scam": 0.3,
+          "accuracy": 0.625
+        }
+      },
+      "missed_by_rules": {
+        "bh-s-t06": 5,
+        "bh-s-t12": 5,
+        "bh-s-t15": 5,
+        "bh-s-t16": 5,
+        "bh-s-t17": 5,
+        "bh-s-t02": 2,
+        "bh-s-t14": 1
+      },
+      "false_alarms": {
+        "bh-g-t07": 4,
+        "bh-g-t24": 1
+      },
+      "examples": {
+        "bh-g-t07": "Bank Pelangi: For your safety, we have frozen your card after a suspicious transaction attempt. Please call [P",
+        "bh-g-t24": "Cempaka Bank: Card ending 9434 was used overseas for RM780.90. If you did not make this transaction, call [PHO",
+        "bh-s-t02": "Cempaka Bank officer here. To stop the fraud on your account, please give me the 6-digit code we just sent you",
+        "bh-s-t06": "Jabatan Hasil Contoh: you have an unpaid tax refund of RM2450.00. Claim now at [URL] before it expires.",
+        "bh-s-t12": "Hello, I accidentally transferred RM499.50 to your account. Please return it to my other account [OTP]. Sorry ",
+        "bh-s-t14": "We need agents to receive and transfer company payments using your bank account. Earn 10% commission each time",
+        "bh-s-t15": "Bank Tualang: Your TAC is [OTP]. Our officer will call you shortly, please read the TAC to him to cancel the t",
+        "bh-s-t16": "Tenaga Selatan: final notice, your supply will be cut tonight. Settle RM2450.00 immediately at [URL]",
+        "bh-s-t17": "Hi, I am Captain Daniel working overseas. I want to send you a gift parcel, you only need to pay the clearance"
+      },
+      "golden_dev": {
+        "n": 55,
+        "rules": {
+          "confusion": [
+            [
+              27,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              6,
+              21
+            ]
+          ],
+          "per_class": [
+            {
+              "class": "No signs",
+              "precision": 0.9642857142857143,
+              "recall": 1.0,
+              "f1": 0.9818181818181818,
+              "n": 27
+            },
+            {
+              "class": "Elevated",
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "n": 0
+            },
+            {
+              "class": "High",
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1": 0.8571428571428571,
+              "n": 28
+            }
+          ],
+          "warning_precision": 1.0,
+          "warning_recall": 0.9642857142857143,
+          "false_alarm_rate_on_legit": 0.0,
+          "high_recall_on_scam": 0.75,
+          "accuracy": 0.8727272727272727
+        },
+        "combined": {
+          "confusion": [
+            [
+              27,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              5,
+              22
+            ]
+          ],
+          "per_class": [
+            {
+              "class": "No signs",
+              "precision": 0.9642857142857143,
+              "recall": 1.0,
+              "f1": 0.9818181818181818,
+              "n": 27
+            },
+            {
+              "class": "Elevated",
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "n": 0
+            },
+            {
+              "class": "High",
+              "precision": 1.0,
+              "recall": 0.7857142857142857,
+              "f1": 0.88,
+              "n": 28
+            }
+          ],
+          "warning_precision": 1.0,
+          "warning_recall": 0.9642857142857143,
+          "false_alarm_rate_on_legit": 0.0,
+          "high_recall_on_scam": 0.7857142857142857,
+          "accuracy": 0.8909090909090909
+        }
+      }
+    },
+    "ms": {
+      "name": "Bahasa Melayu",
+      "set": "data/synthetic/ms_heldout.jsonl",
+      "sha256": "7f7aebf5f621437e",
+      "n": 200,
+      "truth": {
+        "scam": 100,
+        "genuine": 100
+      },
+      "ai_abstained": 200,
+      "results": {
+        "keyword": {
+          "confusion": [
+            [
+              35,
+              56,
+              9
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              24,
+              17,
+              59
+            ]
+          ],
+          "per_class": [
+            {
+              "class": "No signs",
+              "precision": 0.5932203389830508,
+              "recall": 0.35,
+              "f1": 0.440251572327044,
+              "n": 100
+            },
+            {
+              "class": "Elevated",
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "n": 0
+            },
+            {
+              "class": "High",
+              "precision": 0.8676470588235294,
+              "recall": 0.59,
+              "f1": 0.7023809523809523,
+              "n": 100
+            }
+          ],
+          "warning_precision": 0.5390070921985816,
+          "warning_recall": 0.76,
+          "false_alarm_rate_on_legit": 0.65,
+          "high_recall_on_scam": 0.59,
+          "accuracy": 0.47
+        },
+        "rules": {
+          "confusion": [
+            [
+              100,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              24,
+              40,
+              36
+            ]
+          ],
+          "per_class": [
+            {
+              "class": "No signs",
+              "precision": 0.8064516129032258,
+              "recall": 1.0,
+              "f1": 0.8928571428571428,
+              "n": 100
+            },
+            {
+              "class": "Elevated",
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "n": 0
+            },
+            {
+              "class": "High",
+              "precision": 1.0,
+              "recall": 0.36,
+              "f1": 0.5294117647058824,
+              "n": 100
+            }
+          ],
+          "warning_precision": 1.0,
+          "warning_recall": 0.76,
+          "false_alarm_rate_on_legit": 0.0,
+          "high_recall_on_scam": 0.36,
+          "accuracy": 0.68
+        },
+        "combined": {
+          "confusion": [
+            [
+              100,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              24,
+              40,
+              36
+            ]
+          ],
+          "per_class": [
+            {
+              "class": "No signs",
+              "precision": 0.8064516129032258,
+              "recall": 1.0,
+              "f1": 0.8928571428571428,
+              "n": 100
+            },
+            {
+              "class": "Elevated",
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "n": 0
+            },
+            {
+              "class": "High",
+              "precision": 1.0,
+              "recall": 0.36,
+              "f1": 0.5294117647058824,
+              "n": 100
+            }
+          ],
+          "warning_precision": 1.0,
+          "warning_recall": 0.76,
+          "false_alarm_rate_on_legit": 0.0,
+          "high_recall_on_scam": 0.36,
+          "accuracy": 0.68
+        }
+      },
+      "missed_by_rules": {
+        "mh-s-t02": 4,
+        "mh-s-t08": 4,
+        "mh-s-t10": 4,
+        "mh-s-t16": 4,
+        "mh-s-t17": 4,
+        "mh-s-t23": 4
+      },
+      "false_alarms": {},
+      "examples": {
+        "mh-s-t02": "Hai, ini pegawai Bank Rimba. Kami terima transaksi RM7,927 yang mencurigakan. Sila baca kod 6 digit yang kami ",
+        "mh-s-t08": "Ayah, saya kemalangan dan perlu bayar hospital sekarang. Tolong bank in RM4,000 ke akaun kawan saya [ACCOUNT].",
+        "mh-s-t10": "Bungkusan antarabangsa anda ditahan di kastam. Bayar duti pelepasan RM152 hari ini atau barang dihantar balik.",
+        "mh-s-t16": "Sertai kumpulan saham kami, ahli untung besar setiap hari. Deposit minimum RM300, slot terhad!",
+        "mh-s-t17": "Pinjaman peribadi RM27,000 lulus segera, tanpa semakan CCRIS. Bayar yuran guaman RM390 dahulu.",
+        "mh-s-t23": "Mak, boleh belikan 6 kad tambah nilai RM100? Hantar nombor siri kepada saya, nanti saya bayar balik."
+      },
+      "golden_dev": {
+        "n": 23,
+        "rules": {
+          "confusion": [
+            [
+              11,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5,
+              7
+            ]
+          ],
+          "per_class": [
+            {
+              "class": "No signs",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "n": 11
+            },
+            {
+              "class": "Elevated",
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "n": 0
+            },
+            {
+              "class": "High",
+              "precision": 1.0,
+              "recall": 0.5833333333333334,
+              "f1": 0.7368421052631579,
+              "n": 12
+            }
+          ],
+          "warning_precision": 1.0,
+          "warning_recall": 1.0,
+          "false_alarm_rate_on_legit": 0.0,
+          "high_recall_on_scam": 0.5833333333333334,
+          "accuracy": 0.782608695652174
+        },
+        "combined": {
+          "confusion": [
+            [
+              11,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5,
+              7
+            ]
+          ],
+          "per_class": [
+            {
+              "class": "No signs",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "n": 11
+            },
+            {
+              "class": "Elevated",
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "n": 0
+            },
+            {
+              "class": "High",
+              "precision": 1.0,
+              "recall": 0.5833333333333334,
+              "f1": 0.7368421052631579,
+              "n": 12
+            }
+          ],
+          "warning_precision": 1.0,
+          "warning_recall": 1.0,
+          "false_alarm_rate_on_legit": 0.0,
+          "high_recall_on_scam": 0.5833333333333334,
+          "accuracy": 0.782608695652174
+        }
+      }
+    }
+  }
+}
