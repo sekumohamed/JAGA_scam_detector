@@ -215,6 +215,11 @@ class WebBridge(private val activity: Activity, private val web: WebView) {
             })
             .put("evidence", JSONArray(r.evidence ?: "[]"))
             .put("ruleCategory", r.ruleCategory ?: r.category ?: JSONObject.NULL).put("ai", r.ai ?: JSONObject.NULL)
+            // ANA-09: the AI's range reaches High while the verdict is lower: suggest checking first (shown, never an alert)
+            .put("aiNudge", if ((r.ai == "raised" || r.ai == "same") && r.extracted != null && store.secondOpinion()) runCatching {
+                val rc = Category.valueOf(r.ruleCategory ?: r.category!!)
+                AiCheck.get(activity, analyzer.spec).apply(Extracted.fromJson(r.extracted!!).masked, rc, r.state.name).nudge
+            }.getOrDefault(false) else false)
         if (r.extracted != null) {
             val ex = Extracted.fromJson(r.extracted)
             o.put("masked", ex.masked).put("features", JSONArray(ex.features))

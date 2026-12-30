@@ -507,7 +507,6 @@
     "Beta": "Beta",
     "Voice notes are checked in the JAGA web app on this phone: in WhatsApp, long-press the voice note, tap Share and choose JAGA. It is turned into text on the phone; the audio is not saved.": "Nota suara disemak dalam aplikasi web JAGA pada telefon ini: dalam WhatsApp, tekan lama nota suara, ketik Kongsi dan pilih JAGA. Ia ditukar kepada teks pada telefon; audio tidak disimpan.",
     "Open the JAGA web app": "Buka aplikasi web JAGA",
-    "Pick a voice note you received, or share it to JAGA. JAGA turns the speech into text on this device and checks the words. English and Malay; it may mishear, so you decide.": "Pilih nota suara yang anda terima, atau kongsikannya kepada JAGA. JAGA menukar pertuturan kepada teks pada peranti ini dan menyemak perkataannya. Bahasa Inggeris dan Melayu; ia mungkin tersalah dengar, jadi anda yang membuat keputusan.",
     "No microphone and no call recording. The audio is not saved: it is deleted from memory as soon as it is text. JAGA does not tell whether a voice is real or copied.": "Tiada mikrofon dan tiada rakaman panggilan. Audio tidak disimpan: ia dipadam daripada memori sebaik sahaja menjadi teks. JAGA tidak memberitahu sama ada suara itu tulen atau tiruan.",
     "The first voice check needs JAGA's voice model: about {mb} MB, loaded once from JAGA's own site and then kept on this device. Your audio is not sent anywhere.": "Semakan suara pertama memerlukan model suara JAGA: kira-kira {mb} MB, dimuatkan sekali dari laman JAGA sendiri dan kemudian disimpan pada peranti ini. Audio anda tidak dihantar ke mana-mana.",
     "OK, load it": "OK, muatkan",
@@ -517,7 +516,17 @@
     "A voice note was shared to JAGA. Choose the language spoken in it, then check it.": "Nota suara telah dikongsi kepada JAGA. Pilih bahasa yang dituturkan, kemudian semaknya.",
     "Check this voice note": "Semak nota suara ini",
     "Choose a voice note": "Pilih nota suara",
-    "Voice notes (beta) are turned into text by Whisper tiny, a speech model released by OpenAI (MIT licence, github.com/openai/whisper), taken from OpenAI's own release and converted by JAGA to run in the browser with ONNX Runtime Web (Microsoft, MIT licence) and Transformers.js (Hugging Face, Apache-2.0). They run on this device.": "Nota suara (beta) ditukar kepada teks oleh Whisper tiny, model pertuturan yang dikeluarkan oleh OpenAI (lesen MIT, github.com/openai/whisper), diambil daripada keluaran rasmi OpenAI dan ditukar oleh JAGA untuk berjalan dalam pelayar dengan ONNX Runtime Web (Microsoft, lesen MIT) dan Transformers.js (Hugging Face, Apache-2.0). Ia berjalan pada peranti ini."
+    "Voice notes (beta) are turned into text by Whisper tiny, a speech model released by OpenAI (MIT licence, github.com/openai/whisper), taken from OpenAI's own release and converted by JAGA to run in the browser with ONNX Runtime Web (Microsoft, MIT licence) and Transformers.js (Hugging Face, Apache-2.0). They run on this device.": "Nota suara (beta) ditukar kepada teks oleh Whisper tiny, model pertuturan yang dikeluarkan oleh OpenAI (lesen MIT, github.com/openai/whisper), diambil daripada keluaran rasmi OpenAI dan ditukar oleh JAGA untuk berjalan dalam pelayar dengan ONNX Runtime Web (Microsoft, lesen MIT) dan Transformers.js (Hugging Face, Apache-2.0). Ia berjalan pada peranti ini.",
+    "Pick a voice note you received, or share it to JAGA. JAGA turns the speech into text on this device and checks the words. It may mishear, so you decide.": "Pilih nota suara yang anda terima, atau kongsikannya kepada JAGA. JAGA menukar pertuturan kepada teks pada peranti ini dan menyemak perkataannya. Ia mungkin tersalah dengar, jadi anda yang membuat keputusan.",
+    "JAGA does not check voice notes yet: that check is still being tested. Paste the message text instead.": "JAGA belum menyemak nota suara: semakan itu masih diuji. Tampal teks mesej sebagai gantinya.",
+    "JAGA's on-device AI model (English beta) thinks this message could be High risk. Check with the sender on a number you already have before you act.": "Model AI JAGA pada peranti (beta Bahasa Inggeris) berpendapat mesej ini mungkin berisiko Tinggi. Semak dengan pengirim melalui nombor yang anda sudah ada sebelum bertindak.",
+    "JAGA's rule pack expired on {d}. It still works, but update JAGA to get the latest warning signs.": "Pek peraturan JAGA tamat tempoh pada {d}. Ia masih berfungsi, tetapi kemas kini JAGA untuk mendapatkan tanda amaran terkini.",
+    "JAGA stopped checking messages: {why}. Reload JAGA, or reinstall it from its official site.": "JAGA berhenti menyemak mesej: {why}. Muat semula JAGA, atau pasang semula dari laman rasminya.",
+    "Rule pack signed and checked; valid until {d}.": "Pek peraturan ditandatangani dan disemak; sah sehingga {d}.",
+    "the rules file does not match its signature": "fail peraturan tidak sepadan dengan tandatangannya",
+    "an older rule pack than this app accepts": "pek peraturan lebih lama daripada yang diterima aplikasi ini",
+    "the rule pack signature is not valid": "tandatangan pek peraturan tidak sah",
+    "the rule pack could not be checked": "pek peraturan tidak dapat disemak"
   },
   "reasons": {
     "CREDENTIAL_REQUEST": "Meminta PIN, nombor kad, kata laluan atau log masuk perbankan anda. Bank dan pegawai tidak pernah memintanya melalui mesej.",

@@ -20,6 +20,8 @@ export interface Status {
   demoMode: boolean
   lockScreenText: string
   rulesVersion: string
+  /** SEC-01: the signed rule pack's check (web; the phone app checks its own copy) */
+  rulesPack?: { ok: boolean; version: string; expires: string; expired: boolean; error?: string }
   rulesStatus: string
   internetPermission: boolean
   apps: AppChoice[]
@@ -65,6 +67,8 @@ export interface EventDetail extends Omit<EventRow, 'rules'> {
   ruleCategory?: Category | null
   ai?: AiUse | null
   aiCell?: string | null
+  /** ANA-09: the AI's range reaches High; JAGA suggests checking first */
+  aiNudge?: boolean
 }
 
 /** raised: the AI made the result higher; same: it agreed or was lower; other: not English, rules only;

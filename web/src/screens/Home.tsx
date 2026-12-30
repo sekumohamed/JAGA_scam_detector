@@ -66,8 +66,11 @@ export function Home() {
         </Card>
       </div>
 
+      {status.rulesPack && (!status.rulesPack.ok || status.rulesPack.expired) && <p className="note warn pad" role="alert">{status.rulesPack.ok
+        ? t('JAGA\'s rule pack expired on {d}. It still works, but update JAGA to get the latest warning signs.', { d: status.rulesPack.expires })
+        : t('JAGA stopped checking messages: {why}. Reload JAGA, or reinstall it from its official site.', { why: t(status.rulesPack.error ?? 'the rule pack could not be checked') })}</p>}
       {web && <p className="pad"><a href="#/setup">{t('Settings and your data ›')}</a></p>}
-      <p className="fine pad">{t('Prototype. JAGA helps you pause and verify messages it can see; some messages may not be visible to it. Rules {v}: word lists not yet reviewed by fluent speakers, so every language is experimental.', { v: status.rulesVersion })}</p>
+      <p className="fine pad">{t('Prototype. JAGA helps you pause and verify messages it can see; some messages may not be visible to it. Rules {v}: word lists not yet reviewed by fluent speakers, so every language is experimental.', { v: status.rulesVersion })}{status.rulesPack?.ok && ' ' + t('Rule pack signed and checked; valid until {d}.', { d: status.rulesPack.expires })}</p>
     </>
   )
 }

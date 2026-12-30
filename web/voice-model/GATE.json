@@ -1,0 +1,13 @@
+{
+  "about": "Voice-note check gate (REQ-INT-12/13, OPT-01; owner 30 Dec 2026: off until tested). Written only by web/tests/voice-gate.mjs. A language is switched on in the app only when it is listed in passed.",
+  "passed": [],
+  "criteria": {
+    "set": "data/voice-test/<lang>/: at least 20 human-recorded voice notes per language (10 scam, 10 genuine), fictional wording, each with its script and label in labels.json; recorded by at least 3 different people",
+    "word_error_rate_max": 0.25,
+    "verdict_agreement_min": 0.9,
+    "verdict_agreement_means": "JAGA's verdict on the voice note equals its verdict on the typed script",
+    "scams_missed_max": 1,
+    "genuine_flagged_high_max": 0
+  },
+  "results": null
+}

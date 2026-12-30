@@ -57,3 +57,5 @@ Thumbs.db
 data/external/
 # the voice-note model, made by tools/make_whisper.py; kept so the web app builds without the conversion tools
 !web/voice-model/onnx/*.onnx
+# the rule pack's PUBLIC key (SEC-01); the private key never enters the repository
+!rules/spec/jaga-rules.pub.pem

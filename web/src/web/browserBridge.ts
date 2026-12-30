@@ -11,6 +11,7 @@ import { clearAll, kvGetAll, kvPut, netAdd, netAll, openDb, type NetEntry } from
 import { b64url, fromB64url, keyId, openEnvelope, pairCode, pairLink } from './handoff'
 import { loadModel, MODEL_GATE, secondOpinion } from '../secondOpinion'
 import type { Category } from '../types'
+import { checkPack } from '../rulesPack'
 
 const MAX_TEXT = 2000
 const DRILLS_PER_HOUR = 12
@@ -46,6 +47,8 @@ interface WebEvent {
   ruleCategory?: string
   ai?: 'raised' | 'same' | 'other' | 'off' | 'pending'
   aiCell?: string
+  /** ANA-09: the AI's range reaches High while the verdict is lower: suggest checking first (never an alarm) */
+  aiNudge?: boolean
 }
 interface DrillSession { id: number; started: number; ended: number | null; scenario: string; lang: string; outcome: string | null; log: unknown }
 
@@ -57,6 +60,8 @@ const PAIR_WINDOW = 10 * 60_000 // a pairing must be confirmed on the phone with
 
 export async function browserBridge(): Promise<Native> {
   const analyzer = new Analyzer(spec as unknown as RulesSpec)
+  // SEC-01: the signed rule pack is checked before any message is analysed; a failed check stops analysis
+  const pack = await checkPack()
   const rulesById = new Map((spec as unknown as RulesSpec).rules.map((r) => [r.id, r as unknown as { id: string; category: string; reason: string; playbook: string }]))
   const db = await openDb().catch(() => null)
   const kv = db ? await kvGetAll(db).catch(() => new Map<string, unknown>()) : new Map<string, unknown>()
@@ -73,7 +78,7 @@ export async function browserBridge(): Promise<Native> {
   const smsSpeak = (spec as unknown as { detectors: { sms_speak: Record<string, string> } }).detectors.sms_speak
   /** Applies the AI to a message once; true if the message changed. Never lowers the rules' result. */
   const applyAi = (e: WebEvent): boolean => {
-    if (e.ai && e.ai !== 'pending') return false
+    if (e.ai && e.ai !== 'pending' && (e.aiNudge !== undefined || e.ai === 'off' || e.ai === 'other')) return false
     if (settings.secondOpinion === false) { e.ai = 'off'; return true }
     if (!model || !e.masked) { const was = e.ai; e.ai = 'pending'; return was !== 'pending' }
     const rc = (e.ruleCategory ?? e.category) as Category
@@ -83,6 +88,7 @@ export async function browserBridge(): Promise<Native> {
     if (!MODEL_GATE.languages.includes(o.cell)) { e.ai = 'other'; return true }
     e.category = o.final
     e.ai = o.final !== rc ? 'raised' : 'same'
+    e.aiNudge = o.nudge
     return true
   }
   loadModel().then((m) => {
@@ -139,7 +145,7 @@ export async function browserBridge(): Promise<Native> {
       for (const e of events) counters[`checked_${e.category.toLowerCase()}`] = (counters[`checked_${e.category.toLowerCase()}`] ?? 0) + 1
       return JSON.stringify({
         platform: 'web', enabled: true, activationTime: firstUse, access: false, connected: false, canAlert: false,
-        clockChangedAt: null, demoMode: !!settings.demoMode, lockScreenText: '', rulesVersion: analyzer.spec.version,
+        clockChangedAt: null, demoMode: !!settings.demoMode, lockScreenText: '', rulesVersion: analyzer.spec.version, rulesPack: pack,
         rulesStatus: (spec as { status?: string }).status ?? '', internetPermission: true, apps: [],
         lastConnect: null, lastDisconnect: null, lastEvent: events[0]?.receiveTime ?? null, pending: 0, held: 0,
         states: {}, counters, uiLang: settings.uiLang === 'ms' ? 'ms' : 'en',
@@ -197,7 +203,7 @@ export async function browserBridge(): Promise<Native> {
       const e = events.find((x) => x.id === id)
       if (!e) return err('not_found')
       return JSON.stringify({ ...row(e), rules: e.rules.map(ruleJson), evidence: e.evidence, signals: e.signals, masked: e.masked, features: e.features, display: e.display ?? null, from: e.from ?? null,
-        ruleCategory: e.ruleCategory ?? e.category, ai: e.ai ?? null, aiCell: e.aiCell ?? null })
+        ruleCategory: e.ruleCategory ?? e.category, ai: e.ai ?? null, aiCell: e.aiCell ?? null, aiNudge: e.aiNudge === true })
     },
     receipt: (id: number) => {
       const e = events.find((x) => x.id === id)
@@ -211,8 +217,9 @@ export async function browserBridge(): Promise<Native> {
         category: e.category, demo: e.demo, maskedKept: true })
     },
     receiptOverall: () => { refreshNet(); return JSON.stringify({ ...receiptJson(0), since: firstUse }) },
-    analyse: (text: string) => text.length > MAX_TEXT ? err('too_long') : JSON.stringify(analysisJson(analyzer.analyse(text))),
+    analyse: (text: string) => !pack.ok ? err('rules_unverified') : text.length > MAX_TEXT ? err('too_long') : JSON.stringify(analysisJson(analyzer.analyse(text))),
     check: (text: string, source: string) => {
+      if (!pack.ok) return err('rules_unverified')
       if (!text.trim()) return err('empty')
       const truncated = text.length > MAX_TEXT
       const kept = truncated ? text.slice(0, MAX_TEXT) : text
@@ -274,6 +281,7 @@ export async function browserBridge(): Promise<Native> {
       return ok()
     },
     handoffImport: (text: string) => {
+      if (!pack.ok) return err('rules_unverified')
       // the first envelope signed with a just-made key completes the pairing
       const key = pairedKey() ?? pendingKey()
       const r = openEnvelope(text, key)

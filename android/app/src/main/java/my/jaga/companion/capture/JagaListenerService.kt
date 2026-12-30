@@ -11,6 +11,7 @@ import my.jaga.companion.alert.Alerter
 import my.jaga.companion.analysis.AiCheck
 import my.jaga.companion.analysis.Analyzer
 import my.jaga.companion.analysis.Extracted
+import my.jaga.companion.analysis.RulePack
 import my.jaga.companion.analysis.Spec
 import my.jaga.companion.gate.CaptureState
 import my.jaga.companion.gate.Counters
@@ -152,7 +153,7 @@ class JagaListenerService : NotificationListenerService() {
         @Volatile private var cachedAnalyzer: Analyzer? = null
 
         private fun Context.analyzer(): Analyzer = cachedAnalyzer
-            ?: Analyzer(Spec.parse(assets.open("jaga-rules.json").bufferedReader().use { it.readText() }))
+            ?: Analyzer(Spec.parse(RulePack.load(assets).second)) // SEC-01: signed pack checked first
                 .also { cachedAnalyzer = it }
 
         private fun Context.gate(): Gate =

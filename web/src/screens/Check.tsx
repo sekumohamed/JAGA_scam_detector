@@ -5,6 +5,7 @@ import { t } from '../i18n'
 import { PREFIX } from '../web/handoff'
 import { importHandoff } from './PhoneLink'
 import { VoiceCheck } from './VoiceCheck'
+import { voiceOn } from '../voice/gate'
 
 const MAX = 2000
 
@@ -28,7 +29,8 @@ export function Check({ shared }: { shared?: boolean }) {
   useEffect(() => {
     if (!shared) { area.current?.focus(); return }
     takeShared().then(({ text: got, audio: a }) => {
-      if (a) { setAudio(a); return }
+      if (a && voiceOn()) { setAudio(a); return }
+      if (a) { setNote(t('JAGA does not check voice notes yet: that check is still being tested. Paste the message text instead.')); return }
       if (got && got.trim().startsWith(PREFIX)) setNote(importHandoff(got))
       else if (got && got.trim()) run(got, 'share')
       else setNote(t('The shared message did not arrive. Copy it in your messaging app and paste it here instead.'))
@@ -55,7 +57,7 @@ export function Check({ shared }: { shared?: boolean }) {
           {'clipboard' in navigator && <button className="btn" onClick={fromClipboard}>{t('Paste from clipboard')}</button>}
         </div>
       </Card>
-      <VoiceCheck file={audio} />
+      {voiceOn() && <VoiceCheck file={audio} />}
     </>
   )
 }

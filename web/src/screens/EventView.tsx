@@ -11,7 +11,7 @@ import { Card, CATEGORY_TITLE, CategoryChip, fmtTime, go, Header } from '../ui'
 import { reasonOf, stepOf, t } from '../i18n'
 
 /** ALR-04: category, range, plain reasons and next steps. */
-export function AlertBody({ category, rules, masked, display, from, eventId, simulated, ai }: {
+export function AlertBody({ category, rules, masked, display, from, eventId, simulated, ai, nudge }: {
   category: Category | null
   rules: RuleInfo[]
   masked: string | null
@@ -22,6 +22,7 @@ export function AlertBody({ category, rules, masked, display, from, eventId, sim
   eventId?: number
   simulated?: boolean
   ai?: AiUse | null
+  nudge?: boolean
 }) {
   const strong = category === 'HIGH' || category === 'CRITICAL'
   const steps = Array.from(new Set(rules.map(r => stepOf(r.playbook, PLAYBOOK_STEP[r.playbook])).filter((s): s is string => !!s)))
@@ -49,10 +50,11 @@ export function AlertBody({ category, rules, masked, display, from, eventId, sim
 
       <Card>
         <h3>{t('Why')}</h3>
-        {rules.length === 0 && ai !== 'raised'
+        {rules.length === 0 && ai !== 'raised' && !nudge
           ? <p>{t('No rule matched. Rules alone cannot clear a message: if anything feels off, check with the sender another way.')}</p>
           : <ul className="bullets">
               {rules.map(r => <li key={r.id}>{reasonOf(r)}</li>)}
+              {nudge && <li>{t("JAGA's on-device AI model (English beta) thinks this message could be High risk. Check with the sender on a number you already have before you act.")}</li>}
               {ai === 'raised' && category && <li>{t('JAGA\'s on-device AI model (English beta) rated this message at least {level}, higher than the rules alone, so JAGA shows {level}.', { level: t(LEVEL_NAME[category]) })}</li>}
             </ul>}
       </Card>
@@ -103,7 +105,7 @@ export function EventView({ id }: { id: number }) {
       <Header back title={t('Message')} />
       <p className="pad muted">{e.app} · {fmtTime(e.receiveTime)}{e.alerted ? ' · alert shown' : ''}{e.demo ? ' · demo log' : ''}</p>
       {/* One verdict (owner, 29 Dec 2026): the stored category is max(rules, lower end of the AI's range) */}
-      <AlertBody category={e.category} rules={e.rules} masked={e.masked} display={e.display} from={e.from} evidence={e.evidence} signals={e.signals} eventId={e.id} ai={e.ai} />
+      <AlertBody category={e.category} rules={e.rules} masked={e.masked} display={e.display} from={e.from} evidence={e.evidence} signals={e.signals} eventId={e.id} ai={e.ai} nudge={e.aiNudge === true} />
       {threadOn() && <ThreadCard e={e} />}
       {e.masked !== null && <MessageReceipt id={e.id} masked={e.masked} ai={e.ai ?? null} voice={e.app === 'Voice note'} />}
       <DeleteMessage id={e.id} />

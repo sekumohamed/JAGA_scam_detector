@@ -218,7 +218,7 @@ class StatusActivity : Activity() {
             .show()
     }
 
-    private fun specRules(): Map<String, Spec.Rule> = rulesCache ?: Spec.parse(assets.open("jaga-rules.json").bufferedReader().use { it.readText() })
+    private fun specRules(): Map<String, Spec.Rule> = rulesCache ?: Spec.parse(my.jaga.companion.analysis.RulePack.load(assets).second)
         .rules.associateBy { it.id }.also { rulesCache = it }
 
     override fun onResume() { super.onResume(); handler.post(ticker) }

@@ -83,14 +83,20 @@ fictional messages (`python -I -X utf8 analysis/language_results.py`).
 `docs/STUDY_KIT.md` is a protocol for a task-completion study (decide scam or not, with and without JAGA,
 per language); no study with people has been run yet.
 
-**Voice-note check (beta, English + Malay).** On the Check screen, pick a voice note (or share one to
-the installed web app). It is turned into text in the browser by Whisper tiny (OpenAI), made into an
-8-bit ONNX model from OpenAI's own release (tiny.pt, MIT) by `tools/make_whisper.py` (sources, commit and SHA-256 in
-`web/voice-model/MANIFEST.json`), then checked like a pasted message. The model (about 75 MB) loads once,
-after the person agrees, inside JAGA's own files: the page still cannot open any connection. No
-microphone, no call recording, no voiceprint; the audio is wiped from memory once it is text, and the
-message's privacy receipt says so. The phone app does not bundle the model; it points to the web app.
-Made-up test voice notes: `data/synthetic/voice/` (Windows text-to-speech); `node web/tests/voice-run.mjs <files>`.
+**Voice-note check: built, switched off until it passes its own test.** A voice note is turned into text
+in the browser by Whisper tiny (OpenAI's own release, MIT), made into an 8-bit ONNX model by
+`tools/make_whisper.py` (sources and SHA-256 in `web/voice-model/MANIFEST.json`), then checked like a pasted
+message; no microphone, no call recording, no voiceprint, and the audio is wiped once it is text. As the plan
+requires for optional features, it stays off (no voice card, the share target takes no audio) until
+`web/tests/voice-gate.mjs` passes on at least 20 human-recorded notes per language from 3 or more people
+(word error rate ≤ 25%, same verdict as the typed script in ≥ 90%, at most 1 scam missed, no genuine note
+flagged High); the result is written to `web/voice-model/GATE.json`. The model files are on the site but
+never loaded while the gate is closed. The made-up notes in `data/synthetic/voice/` test the mechanics only.
+
+**Signed rule pack (SEC-01).** `rules/spec/jaga-rules.json` is signed with ECDSA P-256 by
+`tools/sign-rules.sh` (key kept outside the repository) into `jaga-rules.sig.json`. The web app and the phone
+app check the signature with `jaga-rules.pub.pem`, the file's SHA-256, a minimum version and the expiry
+before analysing anything; a failed check stops analysis. Re-sign after any rule change.
 
 **One verdict: rules + AI (English beta).** Each message gets one result: the higher of the rules'
 result and the low end of the calibrated range from a small on-device classifier (`rules/model`, 384 KB),

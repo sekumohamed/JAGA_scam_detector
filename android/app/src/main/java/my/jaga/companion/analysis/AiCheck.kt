@@ -21,7 +21,7 @@ class AiCheck(context: Context, private val spec: Spec) {
     private val langId by lazy { LangId(text("langid.json")) }
 
     /** raised: the AI made it higher; same: it agreed or found less; other: not English, rules only. */
-    data class Result(val category: Category, val ai: String, val cell: String)
+    data class Result(val category: Category, val ai: String, val cell: String, val nudge: Boolean = false)
 
     fun apply(masked: String, rules: Category, captureState: String): Result {
         val norm = Normaliser.normalise(masked, spec.smsSpeak)
@@ -29,7 +29,7 @@ class AiCheck(context: Context, private val spec: Spec) {
         if (cell !in LANGUAGES) return Result(rules, "other", cell)
         val u = conformal.apply(clf.probabilities(norm.cps), cell, captureState)
         val final = Conformal.finalCategory(rules, u)
-        return Result(final, if (final != rules) "raised" else "same", cell)
+        return Result(final, if (final != rules) "raised" else "same", cell, Conformal.verifyNudge(final, u))
     }
 
     companion object {

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { api, platform } from '../bridge'
 import { Card, go } from '../ui'
 import { screenLang, t } from '../i18n'
+import { VOICE_PASSED } from '../voice/gate'
 
 const MAX_BYTES = 25_000_000      // a few minutes of a messaging app's voice note
 const MAX_SECONDS = 180
@@ -17,7 +18,7 @@ export function VoiceCheck({ file: given }: { file?: File | null }) {
   const [busy, setBusy] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
   const [ask, setAsk] = useState<{ file: File; mb: number } | null>(null)
-  const [lang, setLang] = useState<'en' | 'ms'>(screenLang())
+  const [lang, setLang] = useState<'en' | 'ms'>(VOICE_PASSED.includes(screenLang()) ? screenLang() : VOICE_PASSED[0])
 
   const run = async (file: File) => {
     setNote(null); setAsk(null)
@@ -54,7 +55,7 @@ export function VoiceCheck({ file: given }: { file?: File | null }) {
   return (
     <Card className="voice">
       <h3>{t('Check a voice note')} <span className="tier tier-experimental">{t('Beta')}</span></h3>
-      <p className="muted">{t('Pick a voice note you received, or share it to JAGA. JAGA turns the speech into text on this device and checks the words. English and Malay; it may mishear, so you decide.')}</p>
+      <p className="muted">{t('Pick a voice note you received, or share it to JAGA. JAGA turns the speech into text on this device and checks the words. It may mishear, so you decide.')}</p>
       <p className="fine">{t('No microphone and no call recording. The audio is not saved: it is deleted from memory as soon as it is text. JAGA does not tell whether a voice is real or copied.')}</p>
       {ask ? (
         <div className="note">
@@ -68,7 +69,7 @@ export function VoiceCheck({ file: given }: { file?: File | null }) {
         <>
           <div className="row-gap" role="radiogroup" aria-label={t('Language spoken in the voice note')}>
             <span className="muted">{t('Spoken in:')}</span>
-            {(['en', 'ms'] as const).map((l) => (
+            {VOICE_PASSED.map((l) => (
               <label key={l} className="check"><input type="radio" name="voice-lang" checked={lang === l} onChange={() => setLang(l)} />
                 <span>{l === 'en' ? 'English' : 'Bahasa Melayu'}</span></label>
             ))}

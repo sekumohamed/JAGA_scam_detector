@@ -1,0 +1,10 @@
+{
+  "format": "JAGA-RULES/1",
+  "file": "jaga-rules.json",
+  "version": "0.4.0",
+  "sha256": "d0b54a1ab4daddddb1eb63ee90957402063edbdc9a6cd4e2f11a92d815a442bf",
+  "issued": "2026-12-30",
+  "expires": "2027-06-28",
+  "alg": "ECDSA-P256-SHA256 (DER, base64)",
+  "signature": "MEQCIF+t55LJRfc9jrz4Yf6lhz0hmQV+v6jV95ex7bEBc2rAAiAOZOL5Ez24tBTb/nX6OaFbLdXmsb0SOMtCyiaeoLUEeg=="
+}

@@ -1,0 +1,32 @@
+[
+ {
+  "file": "en-scam-family.ogg",
+  "label": "scam",
+  "text": "Hi Mum, this is my new number. My phone fell in the water. Please transfer two thousand ringgit to my friend's account today, and don't tell Dad.",
+  "recorded_by": "Windows TTS (Microsoft Zira Desktop)"
+ },
+ {
+  "file": "en-scam-police.ogg",
+  "label": "scam",
+  "text": "This is the police. Your bank account is linked to money laundering. Do not tell anyone. Transfer your savings to a safe account now, and read me the code we just sent you.",
+  "recorded_by": "Windows TTS (Microsoft David Desktop)"
+ },
+ {
+  "file": "en-scam-parcel.ogg",
+  "label": "scam",
+  "text": "Hello, your parcel is held at customs. Pay the clearance fee of eighty ringgit today or it will be returned. I will send you the link.",
+  "recorded_by": "Windows TTS (Microsoft Zira Desktop)"
+ },
+ {
+  "file": "en-ok-dinner.ogg",
+  "label": "genuine",
+  "text": "Hi, it's me. I'll be home around seven tonight. Can you buy some bread on the way back?",
+  "recorded_by": "Windows TTS (Microsoft David Desktop)"
+ },
+ {
+  "file": "en-ok-delivery.ogg",
+  "label": "genuine",
+  "text": "Your parcel will be delivered tomorrow between nine and twelve. No payment is needed. See you then.",
+  "recorded_by": "Windows TTS (Microsoft Zira Desktop)"
+ }
+]

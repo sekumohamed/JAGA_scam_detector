@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -22,6 +22,22 @@ const CSP = [
   "base-uri 'none'",
   "form-action 'self'",
 ].join('; ')
+
+/** The share target accepts voice notes only once the voice check has passed its gate (voice-model/GATE.json). */
+function voiceShare(): Plugin {
+  return {
+    name: 'jaga-voice-share',
+    apply: 'build',
+    writeBundle(opts) {
+      const gate = JSON.parse(readFileSync(resolve(import.meta.dirname, 'voice-model/GATE.json'), 'utf-8'))
+      if (gate.passed.length > 0 || process.env.VITE_VOICE_TEST === '1') return
+      const f = join(opts.dir ?? '', 'manifest.webmanifest')
+      const j = JSON.parse(readFileSync(f, 'utf-8'))
+      delete j.share_target.params.files
+      writeFileSync(f, JSON.stringify(j, null, 2) + '\n')
+    },
+  }
+}
 
 function publicFiles(dir: string, base = ''): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
@@ -64,10 +80,10 @@ function jagaPwa(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), ortWasm(), jagaPwa()],
+  plugins: [react(), ortWasm(), jagaPwa(), voiceShare()],
   base: './',
   build: {
-    outDir: 'dist/web',
+    outDir: process.env.VITE_VOICE_TEST === '1' ? 'dist/voicetest' : 'dist/web',
     emptyOutDir: true,
     assetsInlineLimit: 0,
     sourcemap: false,
