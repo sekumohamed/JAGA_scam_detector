@@ -218,6 +218,18 @@ check('one verdict: rules + AI (max, AI can only raise); English prize message r
   /No warning signs/.test(offAi) && /turned off in Settings/.test(offAi) &&
   !/Possible range|AI second opinion/.test(enAi + msAi + offAi),
   JSON.stringify([soOnByDefault, /Check this message before you act/.test(enAi), raisedLine.test(enAi), /which raised the result/.test(enAi), /not in English/.test(msAi), /No warning signs/.test(offAi), /turned off in Settings/.test(offAi), !/Possible range|AI second opinion/.test(enAi + msAi + offAi)]))
+// Voice-note check (beta): a made-up Opus voice note is turned into text in this browser and checked; the receipt says the audio was deleted
+{
+  await page.goto(BASE + '#/check'); await page.waitForSelector('text=Choose a voice note')
+  await page.setInputFiles('#voice-file', new URL('../../data/synthetic/voice/en-scam-police.ogg', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+  const ok = page.locator('text=OK, load it')
+  await ok.waitFor({ timeout: 30000 }); const askText = await page.textContent('main .voice'); await ok.click()
+  await page.waitForURL(/#\/event\/\d+/, { timeout: 240000 }); await page.waitForSelector('main .alert-head')
+  const v = await page.textContent('main')
+  check('voice note (beta): asks before the one-time model download, transcribes on this device, same verdict, receipt says the audio was deleted',
+    /about \d+ MB/.test(askText) && /Very high risk message/.test(v) && /money laundering/.test(v) && /The audio was deleted right after/.test(v) && /Voice note/.test(v),
+    JSON.stringify([/about \d+ MB/.test(askText), /Very high risk message/.test(v), /money laundering/.test(v), /The audio was deleted right after/.test(v)]))
+}
 // Ask JAGA guided chat: rules mark likely answers, the person answers, advice and a demonstration-only call card
 const histBefore = await (async () => { await page.goto(BASE + '#/history'); await page.waitForTimeout(800); return page.locator('main .event-card').count() })()
 await page.goto(BASE + '#/ask')

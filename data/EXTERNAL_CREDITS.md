@@ -26,3 +26,13 @@ Changes made by JAGA: one-time codes, card and account numbers, phone numbers an
 JAGA's analyser; duplicates removed across both sets (the Mendeley label kept); labels mapped to
 JAGA's (smishing or scam → scam, spam → suspicious, ham → legit; every IMC 2025 report is scam except its "spam" type); English or Malay rows in non-Latin scripts left out; sender, receiver and network
 columns never read; any long number JAGA's masking left is masked as [PHONE].
+
+# Voice-note model (beta)
+
+- **Whisper tiny** — OpenAI (2022), "Robust Speech Recognition via Large-Scale Weak Supervision".
+  Weights (tiny.pt) from OpenAI's own release link, listed in github.com/openai/whisper
+  (whisper/__init__.py), with its SHA-256 checked; tokenizer and language list from that repository at a
+  pinned commit. Licence: MIT. Sources and SHA-256 of every file in web/voice-model/MANIFEST.json.
+  Changes made by JAGA: converted to the Transformers layout, exported to ONNX and its weights quantised to
+  8 bits (tools/make_whisper.py). Not trained or fine-tuned on any data by JAGA.
+- **ONNX Runtime Web** (Microsoft, MIT) and **Transformers.js** (Hugging Face, Apache-2.0) run it in the browser.

@@ -1,0 +1,65 @@
+{
+  "model": "Whisper tiny (multilingual), 8-bit quantised ONNX, made on this computer from OpenAI's release",
+  "publisher": "OpenAI",
+  "licence": "MIT (github.com/openai/whisper/blob/main/LICENSE)",
+  "weights": {
+    "url": "https://openaipublic.azureedge.net/main/whisper/models/65147644a518d12f04e32d6f3b26facc3f8dd46e5390956a9424a650c0ce22b9/tiny.pt",
+    "sha256": "65147644a518d12f04e32d6f3b26facc3f8dd46e5390956a9424a650c0ce22b9",
+    "bytes": 75572083
+  },
+  "repository": {
+    "url": "https://github.com/openai/whisper",
+    "commit": "86098128c0b4f24f0e2aa2994de830614b474227",
+    "files": {
+      "whisper/assets/multilingual.tiktoken": {
+        "sha256": "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126"
+      },
+      "whisper/tokenizer.py": {
+        "sha256": "3b48e361a7e95b4ec0356ca6d72bba635778aa10269153136ee7bc34cae30b85"
+      },
+      "whisper/__init__.py": {
+        "sha256": "79ecbed714783b6230931a3dba6d5da6d386e2d44f9fc27256e4fc72751e1f62"
+      },
+      "LICENSE": {
+        "sha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d"
+      }
+    }
+  },
+  "files": {
+    "config.json": {
+      "sha256": "ab977d2d35fad9d44445142ea07cc4ebe3bd34ef7cced66d140037c8f1b093d1",
+      "bytes": 995
+    },
+    "generation_config.json": {
+      "sha256": "430456abcc8f74d9167d62331baf13e1800dcdefb1055969fc407c37fa5698a9",
+      "bytes": 2408
+    },
+    "onnx/decoder_model_merged_quantized.onnx": {
+      "sha256": "10d7e1c4aa1d7c812f3653db204f6a52cb410f2e1a975dbc369ec4357f8034fa",
+      "bytes": 49971476
+    },
+    "onnx/encoder_model_quantized.onnx": {
+      "sha256": "3ff27eb59c394c6555dc5902019be0ef1fff1ac0ea0e4303277e52ba2495a663",
+      "bytes": 10087575
+    },
+    "preprocessor_config.json": {
+      "sha256": "02381bd19c2fbe716b7acf916b0539a28d9e70f1d038b535201291efb58ea6d7",
+      "bytes": 304
+    },
+    "tokenizer.json": {
+      "sha256": "ff52675f6da120b0ad35a50cb849ba225a2b3aa7a60c84e17b6a32e345a087e3",
+      "bytes": 2561259
+    },
+    "tokenizer_config.json": {
+      "sha256": "6b0a688dfa82635d9cd05156811a0b059d4ed10a394fb65a3e10cc1d7acbb2a7",
+      "bytes": 204678
+    }
+  },
+  "tools": {
+    "torch": "2.16.0+cpu",
+    "transformers": "4.57.6",
+    "onnxruntime": "1.32.0",
+    "onnx": "1.24.0",
+    "tiktoken": "0.14.0"
+  }
+}

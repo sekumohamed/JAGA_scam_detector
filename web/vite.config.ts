@@ -11,7 +11,7 @@ import react from '@vitejs/plugin-react'
 
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'", // the on-device voice check compiles its WebAssembly engine; no network is allowed either way
   "style-src 'self' 'unsafe-inline'", // React style attributes
   "img-src 'self' data:",
   "font-src 'self'",
@@ -28,6 +28,21 @@ function publicFiles(dir: string, base = ''): string[] {
     d.isDirectory() ? publicFiles(join(dir, d.name), `${base}${d.name}/`) : [`${base}${d.name}`])
 }
 
+/** `virtual:ort-wasm`: ONNX Runtime's WebAssembly engine as a base64 data URL (src/voice/voiceEngine.ts).
+ *  The bundler's own ?inline does not handle .wasm files on Windows. */
+function ortWasm(): Plugin {
+  const id = 'virtual:ort-wasm'
+  return {
+    name: 'jaga-ort-wasm',
+    resolveId: (s) => (s === id ? '\0' + id : null),
+    load(s) {
+      if (s !== '\0' + id) return null
+      const b = readFileSync(resolve(import.meta.dirname, 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm'))
+      return `export default ${JSON.stringify('data:application/wasm;base64,' + b.toString('base64'))}`
+    },
+  }
+}
+
 /** Builds sw.js with the list of app files to keep offline, and adds the content policy. */
 function jagaPwa(): Plugin {
   return {
@@ -35,18 +50,21 @@ function jagaPwa(): Plugin {
     apply: 'build',
     transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
     generateBundle(_opts, bundle) {
-      const assets = ['./', ...Object.keys(bundle).filter((f) => f !== 'index.html'), ...publicFiles(resolve(import.meta.dirname, 'public'))].sort()
+      // Voice model files are big (about 70 MB): kept out of the offline list, loaded only when the
+      // person first checks a voice note, then kept by the service worker (sw/sw.js, VOICE).
+      const assets = ['./', ...Object.keys(bundle).filter((f) => f !== 'index.html' && !/^assets\/voice[A-Z]/.test(f) && !/^assets\/transformers/.test(f) && !/\.wasm$/.test(f)), ...publicFiles(resolve(import.meta.dirname, 'public'))].sort()
       const version = createHash('sha256').update(assets.join('\n')).digest('hex').slice(0, 12)
       const src = readFileSync(resolve(import.meta.dirname, 'sw/sw.js'), 'utf-8')
         .replace('__JAGA_ASSETS__', JSON.stringify(assets))
         .replace('__JAGA_VERSION__', JSON.stringify(version))
+        .replace('__JAGA_VOICE__', JSON.stringify(Object.keys(bundle).filter((f) => /^assets\/(voice[A-Z]|transformers)/.test(f)).sort()))
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: src })
     },
   }
 }
 
 export default defineConfig({
-  plugins: [react(), jagaPwa()],
+  plugins: [react(), ortWasm(), jagaPwa()],
   base: './',
   build: {
     outDir: 'dist/web',
@@ -57,5 +75,7 @@ export default defineConfig({
     target: 'es2022',                   // top-level await in bridge.ts
   },
   server: { fs: { allow: ['..'] } },
-  assetsInclude: ['**/*.bin'],          // the English beta model weights (rules/model), imported with ?inline
+  assetsInclude: ['**/*.bin', '**/*.onnx'], // model weights (rules/model, voice-model), imported with ?inline
+  // The voice check runs ONNX Runtime's plain WebAssembly build (no WebGPU), fed from memory (src/voice).
+  resolve: { alias: { 'onnxruntime-web/webgpu': 'onnxruntime-web/wasm' } },
 })

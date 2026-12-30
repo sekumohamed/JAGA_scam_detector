@@ -4,6 +4,7 @@ import { Card, go, Header } from '../ui'
 import { t } from '../i18n'
 import { PREFIX } from '../web/handoff'
 import { importHandoff } from './PhoneLink'
+import { VoiceCheck } from './VoiceCheck'
 
 const MAX = 2000
 
@@ -15,6 +16,7 @@ const MAX = 2000
 export function Check({ shared }: { shared?: boolean }) {
   const [text, setText] = useState('')
   const [note, setNote] = useState<string | null>(null)
+  const [audio, setAudio] = useState<File | null>(null)
   const area = useRef<HTMLTextAreaElement>(null)
 
   const run = (msg: string, source: 'paste' | 'share') => {
@@ -25,7 +27,8 @@ export function Check({ shared }: { shared?: boolean }) {
 
   useEffect(() => {
     if (!shared) { area.current?.focus(); return }
-    takeShared().then((got) => {
+    takeShared().then(({ text: got, audio: a }) => {
+      if (a) { setAudio(a); return }
       if (got && got.trim().startsWith(PREFIX)) setNote(importHandoff(got))
       else if (got && got.trim()) run(got, 'share')
       else setNote(t('The shared message did not arrive. Copy it in your messaging app and paste it here instead.'))
@@ -52,18 +55,24 @@ export function Check({ shared }: { shared?: boolean }) {
           {'clipboard' in navigator && <button className="btn" onClick={fromClipboard}>{t('Paste from clipboard')}</button>}
         </div>
       </Card>
+      <VoiceCheck file={audio} />
     </>
   )
 }
 
 /** Asks the service worker for the text that was just shared to JAGA. It hands it over once. */
-function takeShared(): Promise<string | null> {
+function takeShared(): Promise<{ text: string | null; audio: File | null }> {
+  const none = { text: null, audio: null }
   const sw = navigator.serviceWorker?.controller
-  if (!sw) return Promise.resolve(null)
+  if (!sw) return Promise.resolve(none)
   return new Promise((resolve) => {
     const ch = new MessageChannel()
-    const t = setTimeout(() => resolve(null), 3000)
-    ch.port1.onmessage = (e) => { clearTimeout(t); resolve(typeof e.data?.text === 'string' ? e.data.text : null) }
+    const t = setTimeout(() => resolve(none), 3000)
+    ch.port1.onmessage = (e) => {
+      clearTimeout(t)
+      const a = e.data?.audio
+      resolve({ text: typeof e.data?.text === 'string' ? e.data.text : null, audio: a instanceof Blob ? new File([a], 'voice-note', { type: a.type }) : null })
+    }
     sw.postMessage({ type: 'take-shared' }, [ch.port2])
   })
 }

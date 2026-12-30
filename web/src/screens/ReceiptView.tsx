@@ -43,7 +43,7 @@ const AI_NOTE: Record<AiUse, string> = {
   pending: 'Rules only so far: the on-device AI model had not loaded yet.',
 }
 
-export function MessageReceipt({ id, masked, ai }: { id: number; masked?: string; ai?: AiUse | null }) {
+export function MessageReceipt({ id, masked, ai, voice }: { id: number; masked?: string | null; ai?: AiUse | null; voice?: boolean }) {
   const lang = useMemo(() => (masked ? languageOf(masked) : null), [masked])
   let r: (Receipt & { ok?: boolean }) | null = null
   try { r = api.receipt(id) } catch { r = null }
@@ -66,6 +66,10 @@ export function MessageReceipt({ id, masked, ai }: { id: number; masked?: string
           {fromPhone && <> {t('The JAGA phone app checked it first; this web app checked it again itself.')}</>}
         </span>
       </div>
+      {voice && <div className="rc-row">
+        <span className="rc-k">{t('Voice note')}</span>
+        <span className="rc-v">{t('Turned into text on this device (beta, may mishear). The audio was deleted right after; JAGA keeps only the masked text. No voiceprint.')}</span>
+      </div>}
       <div className="rc-row">
         <span className="rc-k">{t('Checked by')}</span>
         <span className="rc-v">{t(AI_NOTE[ai ?? 'pending'])}</span>
@@ -165,6 +169,7 @@ export function NetworkActivity() {
           <li>Smishing dataset of &quot;Fishing for Smishing&quot;: S. Agarwal, A. Papasavva, G. Suarez-Tangil and M. Vasek, ACM IMC 2025.</li>
         </ul>
         <p className="fine">{t('JAGA changed them: phone numbers, links, codes and personal names masked, duplicates removed, labels mapped to JAGA\'s risk levels. Licence: https://creativecommons.org/licenses/by/4.0/')}</p>
+        <p className="fine">{t("Voice notes (beta) are turned into text by Whisper tiny, a speech model released by OpenAI (MIT licence, github.com/openai/whisper), taken from OpenAI's own release and converted by JAGA to run in the browser with ONNX Runtime Web (Microsoft, MIT licence) and Transformers.js (Hugging Face, Apache-2.0). They run on this device.")}</p>
       </Card>
     </>
   )

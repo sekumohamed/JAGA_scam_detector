@@ -8,10 +8,16 @@
 const ASSETS = __JAGA_ASSETS__
 const VERSION = __JAGA_VERSION__
 const CACHE = 'jaga-' + VERSION
+// Voice model files (about 70 MB) are not in ASSETS: they are saved here the first time the person
+// checks a voice note, and kept across app updates while their file names stay the same.
+const VOICE = 'jaga-voice'
+const VOICE_FILES = __JAGA_VOICE__
+const isVoice = (p) => /\/assets\/(voice[A-Z]|transformers)[^/]*\.js$/.test(p)
 const DB_NAME = 'jaga'          // same as web/src/web/db.ts
 const DB_VERSION = 1
 
 let shared = null               // text shared to JAGA, waiting for the page to take it
+let sharedAudio = null          // a voice note shared to JAGA, in memory only, until the page takes it
 let sharedTaken = null
 
 function openDb() {
@@ -60,7 +66,11 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('jaga-') && k !== CACHE) await caches.delete(k)
+    for (const k of await caches.keys()) if (k.startsWith('jaga-') && k !== CACHE && k !== VOICE) await caches.delete(k)
+    // drop voice files that this version no longer uses
+    const vc = await caches.open(VOICE)
+    const used = new Set(VOICE_FILES.map((a) => new URL(a, self.registration.scope).pathname))
+    for (const r of await vc.keys()) if (!used.has(new URL(r.url).pathname)) await vc.delete(r)
     await self.clients.claim()
   })())
 })
@@ -73,6 +83,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method === 'POST' && url.pathname.endsWith('/share')) {
     event.respondWith((async () => {
       const form = await req.formData()
+      const audio = form.get('audio')
+      sharedAudio = audio && typeof audio !== 'string' && audio.size > 0 && audio.size <= 25000000 ? audio : null
       const parts = ['title', 'text', 'url'].map((k) => form.get(k)).filter((v) => typeof v === 'string' && v.trim())
       const joined = parts.join('\n')
       // a signed hand-off from the JAGA phone app (masked text only) may be longer than a message
@@ -80,7 +92,7 @@ self.addEventListener('fetch', (event) => {
       return Response.redirect(new URL('./#/check/shared', self.registration.scope).href, 303)
     })())
     // stay alive until the page takes the text, or 30 s; then forget it
-    event.waitUntil(new Promise((resolve) => { sharedTaken = resolve; setTimeout(() => { shared = null; resolve() }, 30000) }))
+    event.waitUntil(new Promise((resolve) => { sharedTaken = resolve; setTimeout(() => { shared = null; sharedAudio = null; resolve() }, 30000) }))
     return
   }
   if (req.method !== 'GET') return
@@ -88,18 +100,21 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE)
     const key = req.mode === 'navigate' ? new URL('./', self.registration.scope).href : req.url
-    const hit = await cache.match(key, { ignoreSearch: true })
+    const voice = isVoice(url.pathname)
+    const hit = await (voice ? caches.open(VOICE) : Promise.resolve(cache)).then((c) => c.match(key, { ignoreSearch: true }))
     if (hit) return hit
     const res = await fetch(req)
-    event.waitUntil(logRequest(req.url, req.mode === 'navigate' ? 'load the app page' : 'load an app file', res))
+    event.waitUntil(logRequest(req.url, voice ? 'load the voice model (once)' : req.mode === 'navigate' ? 'load the app page' : 'load an app file', res))
+    if (voice && res.ok) event.waitUntil(caches.open(VOICE).then((c) => c.put(key, res.clone())))
     return res
   })())
 })
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'take-shared' && event.ports[0]) {
-    event.ports[0].postMessage({ text: shared })
+    event.ports[0].postMessage({ text: shared, audio: sharedAudio })
     shared = null
+    sharedAudio = null
     if (sharedTaken) { sharedTaken(); sharedTaken = null }
   }
 })

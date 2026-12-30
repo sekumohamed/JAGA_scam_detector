@@ -49,7 +49,7 @@ interface WebEvent {
 }
 interface DrillSession { id: number; started: number; ended: number | null; scenario: string; lang: string; outcome: string | null; log: unknown }
 
-const SOURCES: Record<string, string> = { paste: 'Pasted', share: 'Shared to JAGA', demo: 'Demo sample' }
+const SOURCES: Record<string, string> = { paste: 'Pasted', share: 'Shared to JAGA', demo: 'Demo sample', voice: 'Voice note' }
 const DAY = 86_400_000
 export const HISTORY_CHOICES = [0, 7, 30, 90, 365]
 export const DEFAULT_HISTORY_DAYS = 7

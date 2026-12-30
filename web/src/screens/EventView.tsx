@@ -105,7 +105,7 @@ export function EventView({ id }: { id: number }) {
       {/* One verdict (owner, 29 Dec 2026): the stored category is max(rules, lower end of the AI's range) */}
       <AlertBody category={e.category} rules={e.rules} masked={e.masked} display={e.display} from={e.from} evidence={e.evidence} signals={e.signals} eventId={e.id} ai={e.ai} />
       {threadOn() && <ThreadCard e={e} />}
-      {e.masked !== null && <MessageReceipt id={e.id} masked={e.masked} ai={e.ai ?? null} />}
+      {e.masked !== null && <MessageReceipt id={e.id} masked={e.masked} ai={e.ai ?? null} voice={e.app === 'Voice note'} />}
       <DeleteMessage id={e.id} />
       {e.masked === null && <p className="pad muted">{t('JAGA did not check this message ({state}), so no copy was kept.', { state: e.state.toLowerCase().replace('_', ' ') })}</p>}
     </>

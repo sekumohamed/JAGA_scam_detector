@@ -83,6 +83,15 @@ fictional messages (`python -I -X utf8 analysis/language_results.py`).
 `docs/STUDY_KIT.md` is a protocol for a task-completion study (decide scam or not, with and without JAGA,
 per language); no study with people has been run yet.
 
+**Voice-note check (beta, English + Malay).** On the Check screen, pick a voice note (or share one to
+the installed web app). It is turned into text in the browser by Whisper tiny (OpenAI), made into an
+8-bit ONNX model from OpenAI's own release (tiny.pt, MIT) by `tools/make_whisper.py` (sources, commit and SHA-256 in
+`web/voice-model/MANIFEST.json`), then checked like a pasted message. The model (about 75 MB) loads once,
+after the person agrees, inside JAGA's own files: the page still cannot open any connection. No
+microphone, no call recording, no voiceprint; the audio is wiped from memory once it is text, and the
+message's privacy receipt says so. The phone app does not bundle the model; it points to the web app.
+Made-up test voice notes: `data/synthetic/voice/` (Windows text-to-speech); `node web/tests/voice-run.mjs <files>`.
+
 **One verdict: rules + AI (English beta).** Each message gets one result: the higher of the rules'
 result and the low end of the calibrated range from a small on-device classifier (`rules/model`, 384 KB),
 for English messages (REQ-INT-02). The AI can only raise the rules' result, never lower it, and people can

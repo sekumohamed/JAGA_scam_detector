@@ -55,3 +55,5 @@ Thumbs.db
 
 # Public datasets prepared for training (real messages, masked; never pushed)
 data/external/
+# the voice-note model, made by tools/make_whisper.py; kept so the web app builds without the conversion tools
+!web/voice-model/onnx/*.onnx

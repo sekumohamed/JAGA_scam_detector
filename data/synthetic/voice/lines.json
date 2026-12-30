@@ -1,0 +1,7 @@
+[
+ {"id":"en-scam-family","label":"scam","voice":"Microsoft Zira Desktop","text":"Hi Mum, this is my new number. My phone fell in the water. Please transfer two thousand ringgit to my friend's account today, and don't tell Dad."},
+ {"id":"en-scam-police","label":"scam","voice":"Microsoft David Desktop","text":"This is the police. Your bank account is linked to money laundering. Do not tell anyone. Transfer your savings to a safe account now, and read me the code we just sent you."},
+ {"id":"en-scam-parcel","label":"scam","voice":"Microsoft Zira Desktop","text":"Hello, your parcel is held at customs. Pay the clearance fee of eighty ringgit today or it will be returned. I will send you the link."},
+ {"id":"en-ok-dinner","label":"genuine","voice":"Microsoft David Desktop","text":"Hi, it's me. I'll be home around seven tonight. Can you buy some bread on the way back?"},
+ {"id":"en-ok-delivery","label":"genuine","voice":"Microsoft Zira Desktop","text":"Your parcel will be delivered tomorrow between nine and twelve. No payment is needed. See you then."}
+]

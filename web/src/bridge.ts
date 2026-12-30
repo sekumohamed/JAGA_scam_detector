@@ -114,7 +114,7 @@ export const api = {
   drillCanStart: () => call<{ ok: boolean; startedLastHour: number; limit: number }>(n => n.drillCanStart()),
   drillSave: (session: object) => call<Result>(n => n.drillSave(JSON.stringify(session))),
   drillSessions: (limit: number) => call<DrillRow[]>(n => n.drillSessions(limit)),
-  check: (text: string, source: 'paste' | 'share' | 'demo') => call<Result & { id?: number }>(n => n.check!(text, source)),
+  check: (text: string, source: 'paste' | 'share' | 'demo' | 'voice') => call<Result & { id?: number }>(n => n.check!(text, source)),
   handoffStatus: () => native?.handoffStatus ? call<HandoffStatus>(n => n.handoffStatus!()) : null,
   handoffPair: () => call<Result & { code?: string; link?: string }>(n => n.handoffPair!()),
   handoffUnpair: () => call<Result>(n => n.handoffUnpair!()),

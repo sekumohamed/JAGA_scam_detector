@@ -29,6 +29,8 @@ android {
     sourceSets.getByName("main").assets.directories.add("../../rules/model")
     // REQ-PRV-11, D6: the React interface, built by web/ (npm run build) into web/dist/web.
     sourceSets.getByName("main").assets.directories.add("../../web/dist")
+    // The voice check (about 100 MB of model files) runs in the web app only; the phone app points there.
+    androidResources.ignoreAssetsPatterns.addAll(listOf("!voice*", "!transformers*", "!*.wasm"))
 }
 
 dependencies {
