@@ -34,8 +34,7 @@
     "params": {
       "title": "title",
       "text": "text",
-      "url": "url",
-      "files": [{ "name": "audio", "accept": ["audio/*", ".opus", ".ogg", ".m4a", ".mp3", ".wav", ".aac", ".amr"] }]
+      "url": "url"
     }
   },
   "related_applications": [

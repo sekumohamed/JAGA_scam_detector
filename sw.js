@@ -5,8 +5,8 @@
 //      hand it to the page IN MEMORY, once. The text is never written to storage or sent anywhere.
 //   3. receipt: log every request this worker sends to the network (IndexedDB "netlog"), so the
 //      Privacy Receipt can list it.
-const ASSETS = ["./","assets/browserBridge-BJ-f_7i6.js","assets/index-B1yEOHij.css","assets/index-DVJjQzIW.js","assets/modelData-DVbQCVMG.js","assets/preload-helper-zXA_Xm6D.js","assets/rolldown-runtime-BrYIpvk5.js","assets/secondOpinion-NABiUxup.js","assets/voice-DWen9OEf.js","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","manifest.webmanifest"]
-const VERSION = "0da1d484abde"
+const ASSETS = ["./","assets/browserBridge-DnCPpirj.js","assets/index-B1yEOHij.css","assets/index-BvR-W3sB.js","assets/modelData-DVbQCVMG.js","assets/preload-helper-zXA_Xm6D.js","assets/rolldown-runtime-BrYIpvk5.js","assets/secondOpinion-NABiUxup.js","assets/voice-DWen9OEf.js","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","manifest.webmanifest"]
+const VERSION = "a0dc8f2927e9"
 const CACHE = 'jaga-' + VERSION
 // Voice model files (about 70 MB) are not in ASSETS: they are saved here the first time the person
 // checks a voice note, and kept across app updates while their file names stay the same.
